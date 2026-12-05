@@ -10,61 +10,8 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8">
-    <meta name="generator" content="docmd v0.5.x">
+    <meta name="generator" content="docmd v0.10.2">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script>/**
- * --------------------------------------------------------------------
- * docmd : the zero-config documentation engine.
- *
- * @package     @docmd/core (and ecosystem)
- * @website     https://docmd.io
- * @repository  https://github.com/docmd-io/docmd
- * @license     MIT
- * @copyright   Copyright (c) 2025-present docmd.io
- *
- * [docmd-source] - Please do not remove this header.
- * --------------------------------------------------------------------
- */
-
-(function () {
-  try {
-    // 1. Determine Theme
-    var localValue = localStorage.getItem('docmd-theme');
-    var configValue = window.DOCMD_DEFAULT_MODE || 'light';
-    var theme = localValue ? localValue : configValue;
-
-    if (theme === 'system') {
-      theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    }
-
-    // 2. Apply to Root
-    document.documentElement.setAttribute('data-theme', theme);
-
-    // 3. Highlight.js Toggle Strategy
-    var lightLink = document.getElementById('hljs-light');
-    var darkLink = document.getElementById('hljs-dark');
-
-    if (lightLink && darkLink) {
-      if (theme === 'dark') {
-        lightLink.disabled = true;
-        darkLink.disabled = false;
-      } else {
-        lightLink.disabled = false;
-        darkLink.disabled = true;
-      }
-    }
-
-    document.documentElement.style.visibility = "visible";
-  } catch (e) {
-    document.documentElement.style.visibility = "visible";
-    console.error('Theme init failed', e);
-  }
-})();</script>
-    <style>
-      html {
-        visibility: hidden;
-      }
-    </style>
     
     <script>
       var root = "../../";
@@ -72,45 +19,28 @@
       if (root === '') root = './';
       window.DOCMD_ROOT = root;
 
-      var siteRoot = "../../";
-      if (siteRoot && !siteRoot.endsWith('/')) siteRoot += '/';
-      if (siteRoot === '') siteRoot = './';
-      window.DOCMD_SITE_ROOT = siteRoot;
+      window.DOCMD_SITE_ROOT = "/Satori/docs/";
 
       window.DOCMD_APPEARANCE = "system";
       window.DOCMD_VERSION_ROOT = "/";
-      window.DOCMD_BASE = "/";
+      window.DOCMD_BASE = "/Satori/docs/";
       window.DOCMD_LOCALE = "";
       window.DOCMD_DEFAULT_LOCALE = "";
     </script>
-    <title>
-      Examples : Satori
-    </title>
-    <link id="site-favicon" rel="icon" href="../../assets/icons/favicon.svg?v=mxb2d687">
-    <link rel="stylesheet" href="../../assets/css/docmd-main.css?v=mxb2d687">
-    
-    <link rel="stylesheet" href="../../assets/css/docmd-git.css?v=mxb2d687">
-    
-    <link rel="stylesheet" href="../../assets/css/docmd-highlight-light.css?v=mxb2d687" id="hljs-light" >
-    <link rel="stylesheet" href="../../assets/css/docmd-highlight-dark.css?v=mxb2d687" id="hljs-dark" disabled>
+    <style>
+      html {
+        visibility: hidden;
+      }
+    </style>
+    <title>Examples - Satori</title>
     
     
-<meta name="description" content="Real-world examples and patterns for using Satori">
-<link rel="canonical" href="https://nisoku.org/Satori/docs/guide/examples/">
-<meta property="og:title" content="Examples - Satori">
-<meta property="og:description" content="Real-world examples and patterns for using Satori">
-<meta property="og:url" content="https://nisoku.org/Satori/docs/guide/examples/">
-<meta property="og:type" content="website">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Examples - Satori">
-<meta name="twitter:description" content="Real-world examples and patterns for using Satori">
 
-
-
-<link rel="stylesheet" href="../../assets/css/docmd-theme-ruby.css?v=mxb2d687" >
-<link rel="stylesheet" href="../../assets/css/docmd-git.css?v=mxb2d687" >
-<link rel="stylesheet" href="../../assets/css/docmd-openapi.css?v=mxb2d687" >
-
+    <link id="site-favicon" rel="icon" href="../../assets/icons/favicon.svg?v=mxb2fygn">
+    <link rel="stylesheet" href="../../assets/css/docmd-main.css?v=mxb2fygn">
+    
+    <link rel="stylesheet" href="../../assets/css/docmd-highlight-light.css?v=mxb2fygn" id="hljs-light" >
+    <link rel="stylesheet" href="../../assets/css/docmd-highlight-dark.css?v=mxb2fygn" id="hljs-dark" disabled>
     
     <script>/**
  * --------------------------------------------------------------------
@@ -129,9 +59,27 @@
 (function () {
   try {
     // 1. Determine Theme
+    //
+    // Resolve from three sources, in priority order:
+    //   1. localStorage explicit user choice (light / dark)
+    //   2. window.DOCMD_APPEARANCE  (current canonical name, set by EJS templates)
+    //   3. window.DOCMD_DEFAULT_MODE (legacy alias kept for pre-0.8.7 outputs)
+    //   4. 'light' as the final fallback
+    //
+    // Note: localStorage is only honoured when it holds an explicit
+    // 'light' or 'dark' value. A stored 'system' value (from a prior
+    // session where the user picked "follow system") must NOT win over
+    // a freshly resolved config value — the resolved value will itself
+    // be 'system' in that case and the OS preference check below takes
+    // over, so this is a no-op for the in-session behaviour but keeps
+    // any future storage migration simple.
     var localValue = localStorage.getItem('docmd-theme');
-    var configValue = window.DOCMD_DEFAULT_MODE || 'light';
-    var theme = localValue ? localValue : configValue;
+    var configValue = window.DOCMD_APPEARANCE
+      || window.DOCMD_DEFAULT_MODE
+      || 'light';
+    var theme = (localValue === 'light' || localValue === 'dark')
+      ? localValue
+      : configValue;
 
     if (theme === 'system') {
       theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
@@ -160,26 +108,41 @@
     console.error('Theme init failed', e);
   }
 })();</script>
+    
+
+
+<link rel="stylesheet" href="../../assets/css/docmd-theme-ruby.css?v=mxb2fygn" >
+<link rel="stylesheet" href="../../assets/css/docmd-git.css?v=mxb2fygn" >
+<link rel="stylesheet" href="../../assets/css/docmd-openapi.css?v=mxb2fygn" >
+<link rel="stylesheet" href="../../assets/css/docmd-ai.css?v=mxb2fygn" >
+
+    
+    
   </head>
   <body
     class="sidebar-collapsible"
     data-default-collapsed="false"
     data-copy-code-enabled="true" data-spa-enabled="true" data-source-file="docs/guide/examples.md">
 
-    <a href="#main-content" class="skip-link">skipToContent</a>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    
+    
+
+    
 
     
     
       <aside class="sidebar">
         <div class="sidebar-header">
           
-            <a href="./" class="logo-link">
+<a href="" class="logo-link">
               <img
                 src="../../assets/images/satori-logo-light.svg"
-                alt="Satori" class="logo-light" >
+                alt="Satori" class="logo logo-light light-logo" >
               <img
                 src="../../assets/images/satori-logo-dark.svg"
-                alt="Satori" class="logo-dark" >
+                alt="Satori" class="logo logo-dark dark-logo" >
             </a>
           
           <span class="mobile-view sidebar-menu-button float-right">
@@ -208,10 +171,11 @@
           
           
           
+          
         </div>
         
 
-<nav class="sidebar-nav" aria-label="mainNavigation">
+<nav class="sidebar-nav" aria-label="Main Navigation">
   <ul>
     
       <li class="" >
@@ -250,7 +214,7 @@
       <li class="" >
       
         <a href="https://nisoku.org/Satori/demo/" class=" "
-          target=&quot;_blank&quot; rel=&quot;noopener&quot;>
+          target="_blank" rel="noopener">
            
 <svg class="lucide-icon icon-play-circle " width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
   class="lucide lucide-circle-play"
@@ -433,8 +397,8 @@
   stroke-linecap="round"
   stroke-linejoin="round"
 >
-  <path d="M12 7v14" />
-  <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
+  <path d="M12 5v16" />
+  <path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" />
 </svg>
 
           
@@ -613,7 +577,7 @@
   stroke-linecap="round"
   stroke-linejoin="round"
 >
-  <path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />
+  <path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" />
 </svg>
 
           
@@ -788,24 +752,8 @@
       <li class="" >
       
         <a href="https://github.com/Nisoku/Satori" class=" "
-          target=&quot;_blank&quot; rel=&quot;noopener&quot;>
+          target="_blank" rel="noopener">
            
-<svg class="lucide-icon icon-github " width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
-  class="lucide lucide-github"
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
->
-  <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
-  <path d="M9 18c-4.51 2-5-2-7-2" />
-</svg>
-
           
           <span class="nav-item-title">
             GitHub
@@ -843,17 +791,19 @@
           
           
           
+          
         </div>
       </aside>
       
       <div class="main-content-wrapper">
         
         
+        
           <header class="page-header">
             <div class="header-left">
               
                 <button id="sidebar-toggle-button" class="sidebar-toggle-button"
-                  aria-label="toggleSidebar">
+                  aria-label="Toggle Sidebar">
                   
 <svg class="lucide-icon icon-chevron-left " width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
   class="lucide lucide-chevron-left"
@@ -885,7 +835,7 @@
 
 <div class="docmd-options-menu">
     
-    <button class="docmd-search-trigger" aria-label="search">
+    <button class="docmd-search-trigger" aria-label="Search">
         
 <svg class="lucide-icon icon-search " width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
   class="lucide lucide-search"
@@ -903,7 +853,7 @@
   <circle cx="11" cy="11" r="8" />
 </svg>
 
-        <span class="search-label">search</span>
+        <span class="search-label">Search</span>
         <span class="search-keys"><kbd class="docmd-kbd">⌘</kbd><kbd class="docmd-kbd">K</kbd></span>
     </button>
     
@@ -913,7 +863,7 @@
     
 
     
-    <button class="theme-toggle-button" aria-label="toggleTheme">
+    <button class="theme-toggle-button" aria-label="Toggle theme" title="Toggle theme">
         
 <svg class="lucide-icon icon-sun icon-sun" width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
   class="lucide lucide-sun"
@@ -957,6 +907,8 @@
     
 
     
+
+    
 </div>
 
               
@@ -967,17 +919,19 @@
           <main class="content-area" id="main-content">
             <div class="content-layout">
               <div class="main-content">
-                
-                  <nav aria-label="breadcrumb" class="docmd-breadcrumbs">
-                    <ol>
-                      
-                      
-                        <li class="breadcrumb-item " >
-                          
-                            <span>Guide</span>
-                          
-                          
-                            <span class="breadcrumb-separator">
+                <div class="docmd-breadcrumbs-row">
+                  <div id="docmd-raw-markdown" data-content="---%0Atitle%3A%20%22Examples%22%0Adescription%3A%20%22Real-world%20examples%20and%20patterns%20for%20using%20Satori%22%0A---%0A%0AReal-world%20examples%20and%20patterns%20for%20using%20Satori.%0A%0A%23%23%20Table%20of%20Contents%0A%0A-%20%5BBasic%20Logging%5D(%23basic-logging)%0A-%20%5BReact%20Integration%5D(%23react-integration)%0A-%20%5BExpress.js%20Middleware%5D(%23expressjs-middleware)%0A-%20%5BState%20Management%5D(%23state-management)%0A-%20%5BError%20Tracking%5D(%23error-tracking)%0A-%20%5BUser%20Session%20Tracking%5D(%23user-session-tracking)%0A-%20%5BPerformance%20Monitoring%5D(%23performance-monitoring)%0A-%20%5BDebug%20Mode%5D(%23debug-mode)%0A%0A---%0A%0A%23%23%20Basic%20Logging%0A%0A%23%23%23%20Simple%20Application%20Logging%0A%0A%60%60%60typescript%0Aimport%20%7B%20createSatori%20%7D%20from%20&#039;%40nisoku%2Fsatori&#039;%3B%0A%0Aconst%20satori%20%3D%20createSatori(%7B%20logLevel%3A%20&#039;info&#039;%20%7D)%3B%0Aconst%20logger%20%3D%20satori.createLogger(&#039;app&#039;)%3B%0A%0Afunction%20initializeApp()%20%7B%0A%20%20logger.info(&#039;Application%20starting&#039;)%3B%0A%20%20%0A%20%20try%20%7B%0A%20%20%20%20loadConfig()%3B%0A%20%20%20%20logger.info(&#039;Configuration%20loaded&#039;)%3B%0A%20%20%20%20%0A%20%20%20%20connectDatabase()%3B%0A%20%20%20%20logger.info(&#039;Database%20connected&#039;)%3B%0A%20%20%20%20%0A%20%20%20%20startServer()%3B%0A%20%20%20%20logger.info(&#039;Server%20started&#039;%2C%20%7B%20%0A%20%20%20%20%20%20state%3A%20%7B%20port%3A%203000%20%7D%20%0A%20%20%20%20%7D)%3B%0A%20%20%7D%20catch%20(error)%20%7B%0A%20%20%20%20logger.error(&#039;Failed%20to%20initialize&#039;%2C%20%7B%20%0A%20%20%20%20%20%20state%3A%20%7B%20error%3A%20error.message%20%7D%20%0A%20%20%20%20%7D)%3B%0A%20%20%20%20process.exit(1)%3B%0A%20%20%7D%0A%7D%0A%60%60%60%0A%0A%23%23%23%20Structured%20Logging%20with%20Tags%0A%0A%60%60%60typescript%0Aconst%20authLogger%20%3D%20satori.createLogger(&#039;auth&#039;)%3B%0A%0Afunction%20login(username%3A%20string)%20%7B%0A%20%20authLogger.info(&#039;Login%20attempt&#039;%2C%20%7B%20%0A%20%20%20%20tags%3A%20%5B&#039;login&#039;%2C%20&#039;security&#039;%5D%2C%0A%20%20%20%20state%3A%20%7B%20username%20%7D%0A%20%20%7D)%3B%0A%20%20%0A%20%20if%20(validateCredentials(username))%20%7B%0A%20%20%20%20authLogger.info(&#039;Login%20successful&#039;%2C%20%7B%20%0A%20%20%20%20%20%20tags%3A%20%5B&#039;login&#039;%2C%20&#039;security&#039;%2C%20&#039;success&#039;%5D%2C%0A%20%20%20%20%20%20state%3A%20%7B%20username%20%7D%0A%20%20%20%20%7D)%3B%0A%20%20%20%20return%20true%3B%0A%20%20%7D%0A%20%20%0A%20%20authLogger.warn(&#039;Login%20failed&#039;%2C%20%7B%20%0A%20%20%20%20tags%3A%20%5B&#039;login&#039;%2C%20&#039;security&#039;%2C%20&#039;failure&#039;%5D%2C%0A%20%20%20%20state%3A%20%7B%20username%20%7D%0A%20%20%7D)%3B%0A%20%20return%20false%3B%0A%7D%0A%60%60%60%0A%0A---%0A%0A%23%23%20React%20Integration%0A%0A%23%23%23%20Custom%20Hook%20for%20Logging%0A%0A%60%60%60typescript%0A%2F%2F%20useSatoriLogger.ts%0Aimport%20%7B%20useEffect%2C%20useRef%2C%20useMemo%20%7D%20from%20&#039;react&#039;%3B%0Aimport%20%7B%20createSatori%2C%20SatoriLogger%20%7D%20from%20&#039;%40nisoku%2Fsatori&#039;%3B%0A%0A%2F%2F%20Create%20a%20single%20Satori%20instance%0Aconst%20satori%20%3D%20createSatori(%7B%0A%20%20logLevel%3A%20&#039;debug&#039;%2C%0A%20%20persistence%3A%20%7B%20enabled%3A%20true%2C%20adapter%3A%20&#039;localStorage&#039;%20%7D%0A%7D)%3B%0A%0Aexport%20function%20useSatoriLogger(scope%3A%20string)%3A%20SatoriLogger%20%7B%0A%20%20const%20loggerRef%20%3D%20useRef%3CSatoriLogger%3E()%3B%0A%20%20%0A%20%20if%20(!loggerRef.current)%20%7B%0A%20%20%20%20loggerRef.current%20%3D%20satori.createLogger(scope)%3B%0A%20%20%7D%0A%20%20%0A%20%20return%20loggerRef.current%3B%0A%7D%0A%0A%2F%2F%20Track%20component%20lifecycle%0Aexport%20function%20useComponentLogger(componentName%3A%20string)%20%7B%0A%20%20const%20logger%20%3D%20useSatoriLogger(%60ui.%24%7BcomponentName%7D%60)%3B%0A%20%20%0A%20%20useEffect(()%20%3D%3E%20%7B%0A%20%20%20%20logger.debug(&#039;Component%20mounted&#039;)%3B%0A%20%20%20%20return%20()%20%3D%3E%20logger.debug(&#039;Component%20unmounted&#039;)%3B%0A%20%20%7D%2C%20%5B%5D)%3B%0A%20%20%0A%20%20return%20logger%3B%0A%7D%0A%60%60%60%0A%0A%23%23%23%20Usage%20in%20Components%0A%0A%60%60%60typescript%0A%2F%2F%20UserProfile.tsx%0Aimport%20%7B%20useComponentLogger%20%7D%20from%20&#039;.%2FuseSatoriLogger&#039;%3B%0A%0Afunction%20UserProfile(%7B%20userId%20%7D)%20%7B%0A%20%20const%20logger%20%3D%20useComponentLogger(&#039;UserProfile&#039;)%3B%0A%20%20%0A%20%20const%20handleEdit%20%3D%20()%20%3D%3E%20%7B%0A%20%20%20%20logger.info(&#039;Edit%20profile%20clicked&#039;%2C%20%7B%20%0A%20%20%20%20%20%20tags%3A%20%5B&#039;user-action&#039;%5D%2C%0A%20%20%20%20%20%20state%3A%20%7B%20userId%20%7D%0A%20%20%20%20%7D)%3B%0A%20%20%20%20%2F%2F%20...%0A%20%20%7D%3B%0A%20%20%0A%20%20return%20(%0A%20%20%20%20%3Cdiv%3E%0A%20%20%20%20%20%20%3Cbutton%20onClick%3D%7BhandleEdit%7D%3EEdit%20Profile%3C%2Fbutton%3E%0A%20%20%20%20%3C%2Fdiv%3E%0A%20%20)%3B%0A%7D%0A%60%60%60%0A%0A%23%23%23%20Watching%20React%20State%0A%0A%60%60%60typescript%0Aimport%20%7B%20useEffect%2C%20useState%20%7D%20from%20&#039;react&#039;%3B%0Aimport%20%7B%20useSatoriLogger%20%7D%20from%20&#039;.%2FuseSatoriLogger&#039;%3B%0A%0Afunction%20ShoppingCart()%20%7B%0A%20%20const%20%5Bitems%2C%20setItems%5D%20%3D%20useState(%5B%5D)%3B%0A%20%20const%20logger%20%3D%20useSatoriLogger(&#039;cart&#039;)%3B%0A%20%20%0A%20%20%2F%2F%20Watch%20cart%20changes%0A%20%20useEffect(()%20%3D%3E%20%7B%0A%20%20%20%20const%20handle%20%3D%20logger.watch(%0A%20%20%20%20%20%20()%20%3D%3E%20items.length%2C%0A%20%20%20%20%20%20&#039;cartItemCount&#039;%0A%20%20%20%20)%3B%0A%20%20%20%20return%20()%20%3D%3E%20handle.stop()%3B%0A%20%20%7D%2C%20%5Bitems%5D)%3B%0A%20%20%0A%20%20%2F%2F%20Watch%20for%20empty%20cart%20condition%0A%20%20useEffect(()%20%3D%3E%20%7B%0A%20%20%20%20const%20handle%20%3D%20logger.when(%0A%20%20%20%20%20%20()%20%3D%3E%20items.length%20%3D%3D%3D%200%2C%0A%20%20%20%20%20%20&#039;cartEmpty&#039;%2C%0A%20%20%20%20%20%20()%20%3D%3E%20%7B%0A%20%20%20%20%20%20%20%20logger.info(&#039;Cart%20is%20now%20empty&#039;%2C%20%7B%20tags%3A%20%5B&#039;cart&#039;%2C%20&#039;state&#039;%5D%20%7D)%3B%0A%20%20%20%20%20%20%7D%0A%20%20%20%20)%3B%0A%20%20%20%20return%20()%20%3D%3E%20handle.stop()%3B%0A%20%20%7D%2C%20%5Bitems%5D)%3B%0A%20%20%0A%20%20return%20(%2F*%20...%20*%2F)%3B%0A%7D%0A%60%60%60%0A%0A---%0A%0A%23%23%20Express.js%20Middleware%0A%0A%23%23%23%20Request%20Logging%20Middleware%0A%0A%60%60%60typescript%0Aimport%20express%20from%20&#039;express&#039;%3B%0Aimport%20%7B%20createSatori%20%7D%20from%20&#039;%40nisoku%2Fsatori&#039;%3B%0A%0Aconst%20satori%20%3D%20createSatori(%7B%0A%20%20rateLimit%3A%20%7B%20enabled%3A%20true%2C%20maxEventsPerSecond%3A%201000%20%7D%0A%7D)%3B%0A%0Aconst%20logger%20%3D%20satori.createLogger(&#039;http&#039;)%3B%0A%0Aconst%20requestLogger%20%3D%20(req%2C%20res%2C%20next)%20%3D%3E%20%7B%0A%20%20const%20startTime%20%3D%20Date.now()%3B%0A%20%20const%20requestId%20%3D%20generateRequestId()%3B%0A%20%20%0A%20%20logger.info(%60%24%7Breq.method%7D%20%24%7Breq.path%7D%60%2C%20%7B%0A%20%20%20%20tags%3A%20%5B&#039;request&#039;%2C%20&#039;incoming&#039;%5D%2C%0A%20%20%20%20state%3A%20%7B%0A%20%20%20%20%20%20requestId%2C%0A%20%20%20%20%20%20method%3A%20req.method%2C%0A%20%20%20%20%20%20path%3A%20req.path%2C%0A%20%20%20%20%20%20query%3A%20req.query%2C%0A%20%20%20%20%20%20ip%3A%20req.ip%0A%20%20%20%20%7D%0A%20%20%7D)%3B%0A%20%20%0A%20%20%2F%2F%20Capture%20the%20request%20ID%20for%20causal%20linking%0A%20%20req.satoriRequestId%20%3D%20logger.lastEventId%3B%0A%20%20%0A%20%20%2F%2F%20Log%20response%0A%20%20res.on(&#039;finish&#039;%2C%20()%20%3D%3E%20%7B%0A%20%20%20%20const%20duration%20%3D%20Date.now()%20-%20startTime%3B%0A%20%20%20%20const%20level%20%3D%20res.statusCode%20%3E%3D%20400%20%3F%20&#039;error&#039;%20%3A%20&#039;info&#039;%3B%0A%20%20%20%20%0A%20%20%20%20logger.log(level%2C%20%60%24%7Breq.method%7D%20%24%7Breq.path%7D%20%24%7Bres.statusCode%7D%60%2C%20%7B%0A%20%20%20%20%20%20tags%3A%20%5B&#039;request&#039;%2C%20&#039;response&#039;%5D%2C%0A%20%20%20%20%20%20cause%3A%20req.satoriRequestId%2C%0A%20%20%20%20%20%20state%3A%20%7B%0A%20%20%20%20%20%20%20%20requestId%2C%0A%20%20%20%20%20%20%20%20statusCode%3A%20res.statusCode%2C%0A%20%20%20%20%20%20%20%20duration%0A%20%20%20%20%20%20%7D%0A%20%20%20%20%7D)%3B%0A%20%20%7D)%3B%0A%20%20%0A%20%20next()%3B%0A%7D%3B%0A%0Aconst%20app%20%3D%20express()%3B%0Aapp.use(requestLogger)%3B%0A%60%60%60%0A%0A%23%23%23%20Error%20Handling%20Middleware%0A%0A%60%60%60typescript%0Aconst%20errorLogger%20%3D%20satori.createLogger(&#039;error&#039;)%3B%0A%0Aconst%20errorHandler%20%3D%20(err%2C%20req%2C%20res%2C%20next)%20%3D%3E%20%7B%0A%20%20errorLogger.error(err.message%2C%20%7B%0A%20%20%20%20tags%3A%20%5B&#039;error&#039;%2C%20&#039;unhandled&#039;%5D%2C%0A%20%20%20%20cause%3A%20req.satoriRequestId%2C%0A%20%20%20%20state%3A%20%7B%0A%20%20%20%20%20%20stack%3A%20err.stack%2C%0A%20%20%20%20%20%20path%3A%20req.path%2C%0A%20%20%20%20%20%20method%3A%20req.method%0A%20%20%20%20%7D%0A%20%20%7D)%3B%0A%20%20%0A%20%20res.status(500).json(%7B%20error%3A%20&#039;Internal%20Server%20Error&#039;%20%7D)%3B%0A%7D%3B%0A%0Aapp.use(errorHandler)%3B%0A%60%60%60%0A%0A---%0A%0A%23%23%20State%20Management%0A%0A%23%23%23%20Redux%20Integration%0A%0A%60%60%60typescript%0A%2F%2F%20satoriMiddleware.ts%0Aimport%20%7B%20createSatori%20%7D%20from%20&#039;%40nisoku%2Fsatori&#039;%3B%0A%0Aconst%20satori%20%3D%20createSatori()%3B%0Aconst%20logger%20%3D%20satori.createLogger(&#039;redux&#039;)%3B%0A%0Aexport%20const%20satoriMiddleware%20%3D%20store%20%3D%3E%20next%20%3D%3E%20action%20%3D%3E%20%7B%0A%20%20const%20prevState%20%3D%20store.getState()%3B%0A%20%20%0A%20%20logger.debug(&#039;Action%20dispatched&#039;%2C%20%7B%0A%20%20%20%20tags%3A%20%5B&#039;redux&#039;%2C%20&#039;action&#039;%5D%2C%0A%20%20%20%20state%3A%20%7B%20type%3A%20action.type%2C%20payload%3A%20action.payload%20%7D%0A%20%20%7D)%3B%0A%20%20%0A%20%20const%20result%20%3D%20next(action)%3B%0A%20%20const%20nextState%20%3D%20store.getState()%3B%0A%20%20%0A%20%20%2F%2F%20Log%20significant%20state%20changes%0A%20%20if%20(JSON.stringify(prevState)%20!%3D%3D%20JSON.stringify(nextState))%20%7B%0A%20%20%20%20logger.info(&#039;State%20changed&#039;%2C%20%7B%0A%20%20%20%20%20%20tags%3A%20%5B&#039;redux&#039;%2C%20&#039;state-change&#039;%5D%2C%0A%20%20%20%20%20%20cause%3A%20logger.lastEventId%2C%0A%20%20%20%20%20%20state%3A%20%7B%0A%20%20%20%20%20%20%20%20action%3A%20action.type%2C%0A%20%20%20%20%20%20%20%20%2F%2F%20Include%20only%20changed%20parts%20of%20state%0A%20%20%20%20%20%20%20%20changes%3A%20computeStateDiff(prevState%2C%20nextState)%0A%20%20%20%20%20%20%7D%0A%20%20%20%20%7D)%3B%0A%20%20%7D%0A%20%20%0A%20%20return%20result%3B%0A%7D%3B%0A%60%60%60%0A%0A%23%23%23%20Zustand%20Integration%0A%0A%60%60%60typescript%0Aimport%20create%20from%20&#039;zustand&#039;%3B%0Aimport%20%7B%20createSatori%20%7D%20from%20&#039;%40nisoku%2Fsatori&#039;%3B%0A%0Aconst%20satori%20%3D%20createSatori()%3B%0Aconst%20logger%20%3D%20satori.createLogger(&#039;store&#039;)%3B%0A%0A%2F%2F%20Logging%20middleware%20for%20Zustand%0Aconst%20logMiddleware%20%3D%20(config)%20%3D%3E%20(set%2C%20get%2C%20api)%20%3D%3E%20%7B%0A%20%20return%20config(%0A%20%20%20%20(args)%20%3D%3E%20%7B%0A%20%20%20%20%20%20const%20prevState%20%3D%20get()%3B%0A%20%20%20%20%20%20set(args)%3B%0A%20%20%20%20%20%20const%20nextState%20%3D%20get()%3B%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20logger.debug(&#039;Store%20updated&#039;%2C%20%7B%0A%20%20%20%20%20%20%20%20tags%3A%20%5B&#039;zustand&#039;%2C%20&#039;state-change&#039;%5D%2C%0A%20%20%20%20%20%20%20%20state%3A%20%7B%20prevState%2C%20nextState%20%7D%0A%20%20%20%20%20%20%7D)%3B%0A%20%20%20%20%7D%2C%0A%20%20%20%20get%2C%0A%20%20%20%20api%0A%20%20)%3B%0A%7D%3B%0A%0Aconst%20useStore%20%3D%20create(%0A%20%20logMiddleware((set)%20%3D%3E%20(%7B%0A%20%20%20%20count%3A%200%2C%0A%20%20%20%20increment%3A%20()%20%3D%3E%20set((state)%20%3D%3E%20(%7B%20count%3A%20state.count%20%2B%201%20%7D))%2C%0A%20%20%20%20decrement%3A%20()%20%3D%3E%20set((state)%20%3D%3E%20(%7B%20count%3A%20state.count%20-%201%20%7D))%0A%20%20%7D))%0A)%3B%0A%60%60%60%0A%0A---%0A%0A%23%23%20Error%20Tracking%0A%0A%23%23%23%20Global%20Error%20Handler%0A%0A%60%60%60typescript%0Aconst%20errorLogger%20%3D%20satori.createLogger(&#039;errors&#039;)%3B%0A%0A%2F%2F%20Browser%0Awindow.onerror%20%3D%20(message%2C%20source%2C%20line%2C%20column%2C%20error)%20%3D%3E%20%7B%0A%20%20errorLogger.error(String(message)%2C%20%7B%0A%20%20%20%20tags%3A%20%5B&#039;error&#039;%2C%20&#039;uncaught&#039;%2C%20&#039;window&#039;%5D%2C%0A%20%20%20%20state%3A%20%7B%0A%20%20%20%20%20%20source%2C%0A%20%20%20%20%20%20line%2C%0A%20%20%20%20%20%20column%2C%0A%20%20%20%20%20%20stack%3A%20error%3F.stack%0A%20%20%20%20%7D%0A%20%20%7D)%3B%0A%7D%3B%0A%0Awindow.onunhandledrejection%20%3D%20(event)%20%3D%3E%20%7B%0A%20%20errorLogger.error(&#039;Unhandled%20Promise%20rejection&#039;%2C%20%7B%0A%20%20%20%20tags%3A%20%5B&#039;error&#039;%2C%20&#039;promise&#039;%2C%20&#039;unhandled&#039;%5D%2C%0A%20%20%20%20state%3A%20%7B%0A%20%20%20%20%20%20reason%3A%20event.reason%3F.message%20%7C%7C%20String(event.reason)%2C%0A%20%20%20%20%20%20stack%3A%20event.reason%3F.stack%0A%20%20%20%20%7D%0A%20%20%7D)%3B%0A%7D%3B%0A%0A%2F%2F%20Node.js%0Aprocess.on(&#039;uncaughtException&#039;%2C%20(error)%20%3D%3E%20%7B%0A%20%20errorLogger.error(error.message%2C%20%7B%0A%20%20%20%20tags%3A%20%5B&#039;error&#039;%2C%20&#039;uncaught&#039;%2C%20&#039;fatal&#039;%5D%2C%0A%20%20%20%20state%3A%20%7B%20stack%3A%20error.stack%20%7D%0A%20%20%7D)%3B%0A%20%20process.exit(1)%3B%0A%7D)%3B%0A%0Aprocess.on(&#039;unhandledRejection&#039;%2C%20(reason%2C%20promise)%20%3D%3E%20%7B%0A%20%20errorLogger.error(&#039;Unhandled%20Promise%20rejection&#039;%2C%20%7B%0A%20%20%20%20tags%3A%20%5B&#039;error&#039;%2C%20&#039;promise&#039;%2C%20&#039;unhandled&#039;%5D%2C%0A%20%20%20%20state%3A%20%7B%20reason%3A%20String(reason)%20%7D%0A%20%20%7D)%3B%0A%7D)%3B%0A%60%60%60%0A%0A%23%23%23%20Error%20Boundary%20(React)%0A%0A%60%60%60typescript%0Aimport%20%7B%20Component%2C%20ErrorInfo%20%7D%20from%20&#039;react&#039;%3B%0Aimport%20%7B%20createSatori%20%7D%20from%20&#039;%40nisoku%2Fsatori&#039;%3B%0A%0Aconst%20satori%20%3D%20createSatori()%3B%0Aconst%20errorLogger%20%3D%20satori.createLogger(&#039;react.error&#039;)%3B%0A%0Aclass%20SatoriErrorBoundary%20extends%20Component%20%7B%0A%20%20state%20%3D%20%7B%20hasError%3A%20false%20%7D%3B%0A%20%20%0A%20%20static%20getDerivedStateFromError(error)%20%7B%0A%20%20%20%20return%20%7B%20hasError%3A%20true%20%7D%3B%0A%20%20%7D%0A%20%20%0A%20%20componentDidCatch(error%3A%20Error%2C%20errorInfo%3A%20ErrorInfo)%20%7B%0A%20%20%20%20errorLogger.error(error.message%2C%20%7B%0A%20%20%20%20%20%20tags%3A%20%5B&#039;error&#039;%2C%20&#039;react&#039;%2C%20&#039;boundary&#039;%5D%2C%0A%20%20%20%20%20%20state%3A%20%7B%0A%20%20%20%20%20%20%20%20stack%3A%20error.stack%2C%0A%20%20%20%20%20%20%20%20componentStack%3A%20errorInfo.componentStack%0A%20%20%20%20%20%20%7D%0A%20%20%20%20%7D)%3B%0A%20%20%7D%0A%20%20%0A%20%20render()%20%7B%0A%20%20%20%20if%20(this.state.hasError)%20%7B%0A%20%20%20%20%20%20return%20%3Ch1%3ESomething%20went%20wrong.%3C%2Fh1%3E%3B%0A%20%20%20%20%7D%0A%20%20%20%20return%20this.props.children%3B%0A%20%20%7D%0A%7D%0A%60%60%60%0A%0A---%0A%0A%23%23%20User%20Session%20Tracking%0A%0A%23%23%23%20Session%20Logger%0A%0A%60%60%60typescript%0Aconst%20sessionLogger%20%3D%20satori.createLogger(&#039;session&#039;)%3B%0A%0Aclass%20SessionTracker%20%7B%0A%20%20private%20sessionId%3A%20string%3B%0A%20%20private%20userId%3F%3A%20string%3B%0A%20%20%0A%20%20startSession(userId%3F%3A%20string)%20%7B%0A%20%20%20%20this.sessionId%20%3D%20generateSessionId()%3B%0A%20%20%20%20this.userId%20%3D%20userId%3B%0A%20%20%20%20%0A%20%20%20%20sessionLogger.info(&#039;Session%20started&#039;%2C%20%7B%0A%20%20%20%20%20%20tags%3A%20%5B&#039;session&#039;%2C%20&#039;start&#039;%5D%2C%0A%20%20%20%20%20%20state%3A%20%7B%0A%20%20%20%20%20%20%20%20sessionId%3A%20this.sessionId%2C%0A%20%20%20%20%20%20%20%20userId%2C%0A%20%20%20%20%20%20%20%20userAgent%3A%20navigator.userAgent%2C%0A%20%20%20%20%20%20%20%20screenSize%3A%20%60%24%7Bwindow.innerWidth%7Dx%24%7Bwindow.innerHeight%7D%60%0A%20%20%20%20%20%20%7D%0A%20%20%20%20%7D)%3B%0A%20%20%20%20%0A%20%20%20%20%2F%2F%20Track%20visibility%20changes%0A%20%20%20%20document.addEventListener(&#039;visibilitychange&#039;%2C%20this.onVisibilityChange)%3B%0A%20%20%20%20window.addEventListener(&#039;beforeunload&#039;%2C%20this.onUnload)%3B%0A%20%20%7D%0A%20%20%0A%20%20private%20onVisibilityChange%20%3D%20()%20%3D%3E%20%7B%0A%20%20%20%20sessionLogger.info(%60Page%20%24%7Bdocument.hidden%20%3F%20&#039;hidden&#039;%20%3A%20&#039;visible&#039;%7D%60%2C%20%7B%0A%20%20%20%20%20%20tags%3A%20%5B&#039;session&#039;%2C%20&#039;visibility&#039;%5D%2C%0A%20%20%20%20%20%20state%3A%20%7B%20sessionId%3A%20this.sessionId%20%7D%0A%20%20%20%20%7D)%3B%0A%20%20%7D%3B%0A%20%20%0A%20%20private%20onUnload%20%3D%20()%20%3D%3E%20%7B%0A%20%20%20%20sessionLogger.info(&#039;Session%20ending&#039;%2C%20%7B%0A%20%20%20%20%20%20tags%3A%20%5B&#039;session&#039;%2C%20&#039;end&#039;%5D%2C%0A%20%20%20%20%20%20state%3A%20%7B%20sessionId%3A%20this.sessionId%20%7D%0A%20%20%20%20%7D)%3B%0A%20%20%7D%3B%0A%20%20%0A%20%20trackPageView(path%3A%20string)%20%7B%0A%20%20%20%20sessionLogger.info(&#039;Page%20view&#039;%2C%20%7B%0A%20%20%20%20%20%20tags%3A%20%5B&#039;session&#039;%2C%20&#039;navigation&#039;%5D%2C%0A%20%20%20%20%20%20state%3A%20%7B%0A%20%20%20%20%20%20%20%20sessionId%3A%20this.sessionId%2C%0A%20%20%20%20%20%20%20%20path%2C%0A%20%20%20%20%20%20%20%20referrer%3A%20document.referrer%0A%20%20%20%20%20%20%7D%0A%20%20%20%20%7D)%3B%0A%20%20%7D%0A%20%20%0A%20%20trackUserAction(action%3A%20string%2C%20details%3F%3A%20object)%20%7B%0A%20%20%20%20sessionLogger.info(action%2C%20%7B%0A%20%20%20%20%20%20tags%3A%20%5B&#039;session&#039;%2C%20&#039;user-action&#039;%5D%2C%0A%20%20%20%20%20%20state%3A%20%7B%0A%20%20%20%20%20%20%20%20sessionId%3A%20this.sessionId%2C%0A%20%20%20%20%20%20%20%20...details%0A%20%20%20%20%20%20%7D%0A%20%20%20%20%7D)%3B%0A%20%20%7D%0A%7D%0A%0Aconst%20tracker%20%3D%20new%20SessionTracker()%3B%0Atracker.startSession()%3B%0A%60%60%60%0A%0A---%0A%0A%23%23%20Performance%20Monitoring%0A%0A%23%23%23%20Performance%20Logger%0A%0A%60%60%60typescript%0Aconst%20perfLogger%20%3D%20satori.createLogger(&#039;performance&#039;)%3B%0A%0Aclass%20PerformanceMonitor%20%7B%0A%20%20private%20marks%3A%20Map%3Cstring%2C%20number%3E%20%3D%20new%20Map()%3B%0A%20%20%0A%20%20mark(name%3A%20string)%20%7B%0A%20%20%20%20this.marks.set(name%2C%20performance.now())%3B%0A%20%20%7D%0A%20%20%0A%20%20measure(name%3A%20string%2C%20startMark%3A%20string)%20%7B%0A%20%20%20%20const%20startTime%20%3D%20this.marks.get(startMark)%3B%0A%20%20%20%20if%20(!startTime)%20return%3B%0A%20%20%20%20%0A%20%20%20%20const%20duration%20%3D%20performance.now()%20-%20startTime%3B%0A%20%20%20%20%0A%20%20%20%20perfLogger.info(%60%24%7Bname%7D%3A%20%24%7Bduration.toFixed(2)%7Dms%60%2C%20%7B%0A%20%20%20%20%20%20tags%3A%20%5B&#039;performance&#039;%2C%20&#039;timing&#039;%5D%2C%0A%20%20%20%20%20%20state%3A%20%7B%0A%20%20%20%20%20%20%20%20name%2C%0A%20%20%20%20%20%20%20%20startMark%2C%0A%20%20%20%20%20%20%20%20duration%0A%20%20%20%20%20%20%7D%0A%20%20%20%20%7D)%3B%0A%20%20%20%20%0A%20%20%20%20return%20duration%3B%0A%20%20%7D%0A%20%20%0A%20%20measureAsync%3CT%3E(name%3A%20string%2C%20fn%3A%20()%20%3D%3E%20Promise%3CT%3E)%3A%20Promise%3CT%3E%20%7B%0A%20%20%20%20const%20mark%20%3D%20%60%24%7Bname%7D_%24%7BDate.now()%7D%60%3B%0A%20%20%20%20this.mark(mark)%3B%0A%20%20%20%20%0A%20%20%20%20return%20fn().then(result%20%3D%3E%20%7B%0A%20%20%20%20%20%20this.measure(name%2C%20mark)%3B%0A%20%20%20%20%20%20return%20result%3B%0A%20%20%20%20%7D).catch(error%20%3D%3E%20%7B%0A%20%20%20%20%20%20this.measure(%60%24%7Bname%7D_error%60%2C%20mark)%3B%0A%20%20%20%20%20%20throw%20error%3B%0A%20%20%20%20%7D)%3B%0A%20%20%7D%0A%7D%0A%0Aconst%20perf%20%3D%20new%20PerformanceMonitor()%3B%0A%0A%2F%2F%20Usage%0Aperf.mark(&#039;fetch_start&#039;)%3B%0Aconst%20data%20%3D%20await%20fetchData()%3B%0Aperf.measure(&#039;api_fetch&#039;%2C%20&#039;fetch_start&#039;)%3B%0A%0A%2F%2F%20Or%20with%20async%20wrapper%0Aconst%20result%20%3D%20await%20perf.measureAsync(&#039;api_call&#039;%2C%20()%20%3D%3E%20fetchData())%3B%0A%60%60%60%0A%0A%23%23%23%20Resource%20Timing%0A%0A%60%60%60typescript%0A%2F%2F%20Track%20slow%20resources%0Aconst%20observer%20%3D%20new%20PerformanceObserver((list)%20%3D%3E%20%7B%0A%20%20for%20(const%20entry%20of%20list.getEntries())%20%7B%0A%20%20%20%20if%20(entry.duration%20%3E%201000)%20%7B%20%20%2F%2F%20Slow%20resource%20(%3E1s)%0A%20%20%20%20%20%20perfLogger.warn(&#039;Slow%20resource&#039;%2C%20%7B%0A%20%20%20%20%20%20%20%20tags%3A%20%5B&#039;performance&#039;%2C%20&#039;slow&#039;%2C%20&#039;resource&#039;%5D%2C%0A%20%20%20%20%20%20%20%20state%3A%20%7B%0A%20%20%20%20%20%20%20%20%20%20name%3A%20entry.name%2C%0A%20%20%20%20%20%20%20%20%20%20type%3A%20entry.entryType%2C%0A%20%20%20%20%20%20%20%20%20%20duration%3A%20entry.duration%2C%0A%20%20%20%20%20%20%20%20%20%20size%3A%20entry.transferSize%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%7D)%3B%0A%20%20%20%20%7D%0A%20%20%7D%0A%7D)%3B%0A%0Aobserver.observe(%7B%20entryTypes%3A%20%5B&#039;resource&#039;%5D%20%7D)%3B%0A%60%60%60%0A%0A---%0A%0A%23%23%20Debug%20Mode%0A%0A%23%23%23%20Conditional%20Debugging%0A%0A%60%60%60typescript%0Aconst%20DEBUG%20%3D%20localStorage.getItem(&#039;satori_debug&#039;)%20%3D%3D%3D%20&#039;true&#039;%3B%0A%0Aconst%20satori%20%3D%20createSatori(%7B%0A%20%20logLevel%3A%20DEBUG%20%3F%20&#039;debug&#039;%20%3A%20&#039;info&#039;%2C%0A%20%20persistence%3A%20%7B%0A%20%20%20%20enabled%3A%20DEBUG%2C%0A%20%20%20%20adapter%3A%20&#039;console&#039;%0A%20%20%7D%0A%7D)%3B%0A%0A%2F%2F%20Enable%20debug%20mode%20from%20console%3A%0A%2F%2F%20localStorage.setItem(&#039;satori_debug&#039;%2C%20&#039;true&#039;)%0A%2F%2F%20location.reload()%0A%60%60%60%0A%0A%23%23%23%20Debug%20Utilities%0A%0A%60%60%60typescript%0A%2F%2F%20Add%20to%20window%20for%20console%20access%0Aif%20(typeof%20window%20!%3D%3D%20&#039;undefined&#039;)%20%7B%0A%20%20(window%20as%20any).satoriDebug%20%3D%20%7B%0A%20%20%20%20satori%2C%0A%20%20%20%20getEvents%3A%20()%20%3D%3E%20satori.getEvents()%2C%0A%20%20%20%20getMetrics%3A%20()%20%3D%3E%20satori.getMetrics()%2C%0A%20%20%20%20filterByLevel%3A%20(level%3A%20string)%20%3D%3E%20%0A%20%20%20%20%20%20satori.getEvents().filter(e%20%3D%3E%20e.level%20%3D%3D%3D%20level)%2C%0A%20%20%20%20filterByScope%3A%20(scope%3A%20string)%20%3D%3E%20%0A%20%20%20%20%20%20satori.getEvents().filter(e%20%3D%3E%20e.scope.startsWith(scope))%2C%0A%20%20%20%20exportEvents%3A%20()%20%3D%3E%20%7B%0A%20%20%20%20%20%20const%20blob%20%3D%20new%20Blob(%0A%20%20%20%20%20%20%20%20%5BJSON.stringify(satori.getEvents()%2C%20null%2C%202)%5D%2C%0A%20%20%20%20%20%20%20%20%7B%20type%3A%20&#039;application%2Fjson&#039;%20%7D%0A%20%20%20%20%20%20)%3B%0A%20%20%20%20%20%20const%20url%20%3D%20URL.createObjectURL(blob)%3B%0A%20%20%20%20%20%20const%20a%20%3D%20document.createElement(&#039;a&#039;)%3B%0A%20%20%20%20%20%20a.href%20%3D%20url%3B%0A%20%20%20%20%20%20a.download%20%3D%20%60satori-events-%24%7BDate.now()%7D.json%60%3B%0A%20%20%20%20%20%20a.click()%3B%0A%20%20%20%20%7D%0A%20%20%7D%3B%0A%20%20%0A%20%20console.log(&#039;Satori%20debug%20utilities%20available%20at%20window.satoriDebug&#039;)%3B%0A%7D%0A%60%60%60%0A%0A%23%23%23%20Query%20Events%20from%20Console%0A%0A%60%60%60typescript%0A%2F%2F%20In%20browser%20console%3A%0AsatoriDebug.getEvents()%0AsatoriDebug.filterByLevel(&#039;error&#039;)%0AsatoriDebug.filterByScope(&#039;auth&#039;)%0AsatoriDebug.getMetrics()%0AsatoriDebug.exportEvents()%0A%60%60%60%0A" style="display: none;"></div>
+                  
+                    <nav aria-label="breadcrumb" class="docmd-breadcrumbs">
+                      <ol>
+                        
+                        
+                          <li class="breadcrumb-item " >
+                            
+                              <span>Guide</span>
+                            
+                            
+                              <span class="breadcrumb-separator">
 <svg class="lucide-icon icon-chevron-right " width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
   class="lucide lucide-chevron-right"
   xmlns="http://www.w3.org/2000/svg"
@@ -993,19 +947,73 @@
   <path d="m9 18 6-6-6-6" />
 </svg>
 </span>
-                          
-                        </li>
+                            
+                          </li>
+                        
+                          <li class="breadcrumb-item active" aria-current=&quot;page&quot;>
+                            
+                              <span>Examples</span>
+                            
+                            
+                          </li>
+                        
+                      </ol>
+                    </nav>
+                  
+
+                  
+                  
+                    <div class="docmd-copy-widgets">
                       
-                        <li class="breadcrumb-item active" aria-current=&quot;page&quot;>
-                          
-                            <span>Examples</span>
-                          
-                          
-                        </li>
+                        <button class="docmd-copy-btn docmd-copy-raw-btn" data-copied="Copied!" title="Copy Markdown" aria-label="Copy Markdown">
+                          <span class="docmd-btn-icon">
+<svg class="lucide-icon icon-copy " width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
+  class="lucide lucide-copy"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+</svg>
+</span>
+                        </button>
                       
-                    </ol>
-                  </nav>
+                      
+                        <button class="docmd-copy-btn docmd-copy-context-btn" data-copied="Copied!" title="Copy Context">
+                          <span class="docmd-btn-icon">
+<svg class="lucide-icon icon-message-square " width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
+  class="lucide lucide-message-square"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" />
+</svg>
+</span>
+                          <span class="docmd-btn-text">Copy Context</span>
+                        </button>
+                      
+                      
+                    </div>
+                  
+                </div>
                 
+                  <h1 class="docmd-focus-title">
+                    Examples
+                  </h1>
                 
                 <p>Real-world examples and patterns for using Satori.</p>
 <h2 id="table-of-contents" class="docmd-heading"><a href="#table-of-contents" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Table of Contents</h2>
@@ -1022,10 +1030,10 @@
 <hr>
 <h2 id="basic-logging" class="docmd-heading"><a href="#basic-logging" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Basic Logging</h2>
 <h3 id="basic-logging-simple-application-logging" class="docmd-heading"><a href="#basic-logging-simple-application-logging" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Simple Application Logging</h3>
-<pre class="hljs"><code><span class="hljs-keyword">import</span> { createSatori } <span class="hljs-keyword">from</span> <span class="hljs-string">&#039;@nisoku/satori&#039;</span>;
+<pre class="hljs"><code class="language-typescript"><span class="hljs-keyword">import</span> { createSatori } <span class="hljs-keyword">from</span> <span class="hljs-string">&#039;@nisoku/satori&#039;</span>;
 
-<span class="hljs-keyword">const</span> satori <span class="hljs-punctuation">=</span> <span class="hljs-title function_">createSatori</span>({ logLevel<span class="hljs-punctuation">:</span> <span class="hljs-string">&#039;info&#039;</span> });
-<span class="hljs-keyword">const</span> logger <span class="hljs-punctuation">=</span> satori.<span class="hljs-title function_">createLogger</span>(<span class="hljs-string">&#039;app&#039;</span>);
+<span class="hljs-keyword">const</span> satori <span class="hljs-operator">=</span> <span class="hljs-title function_">createSatori</span>({ logLevel<span class="hljs-operator">:</span> <span class="hljs-string">&#039;info&#039;</span> });
+<span class="hljs-keyword">const</span> logger <span class="hljs-operator">=</span> satori.<span class="hljs-title function_">createLogger</span>(<span class="hljs-string">&#039;app&#039;</span>);
 
 <span class="hljs-keyword">function</span> <span class="hljs-title function_">initializeApp</span>() {
   logger.<span class="hljs-title function_">info</span>(<span class="hljs-string">&#039;Application starting&#039;</span>);
@@ -1039,124 +1047,124 @@
     
     <span class="hljs-title function_">startServer</span>();
     logger.<span class="hljs-title function_">info</span>(<span class="hljs-string">&#039;Server started&#039;</span>, { 
-      state<span class="hljs-punctuation">:</span> { port<span class="hljs-punctuation">:</span> <span class="hljs-number">3000</span> } 
+      state<span class="hljs-operator">:</span> { port<span class="hljs-operator">:</span> <span class="hljs-number">3000</span> } 
     });
   } <span class="hljs-keyword">catch</span> (error) {
     logger.<span class="hljs-title function_">error</span>(<span class="hljs-string">&#039;Failed to initialize&#039;</span>, { 
-      state<span class="hljs-punctuation">:</span> { error<span class="hljs-punctuation">:</span> error.<span class="hljs-attr">message</span> } 
+      state<span class="hljs-operator">:</span> { error<span class="hljs-operator">:</span> error.<span class="hljs-attr">message</span> } 
     });
     process.<span class="hljs-title function_">exit</span>(<span class="hljs-number">1</span>);
   }
 }
 </code></pre>
 <h3 id="basic-logging-structured-logging-with-tags" class="docmd-heading"><a href="#basic-logging-structured-logging-with-tags" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Structured Logging with Tags</h3>
-<pre class="hljs"><code><span class="hljs-keyword">const</span> authLogger <span class="hljs-punctuation">=</span> satori.<span class="hljs-title function_">createLogger</span>(<span class="hljs-string">&#039;auth&#039;</span>);
+<pre class="hljs"><code class="language-typescript"><span class="hljs-keyword">const</span> authLogger <span class="hljs-operator">=</span> satori.<span class="hljs-title function_">createLogger</span>(<span class="hljs-string">&#039;auth&#039;</span>);
 
-<span class="hljs-keyword">function</span> <span class="hljs-title function_">login</span>(username<span class="hljs-punctuation">:</span> string) {
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">login</span>(username<span class="hljs-operator">:</span> string) {
   authLogger.<span class="hljs-title function_">info</span>(<span class="hljs-string">&#039;Login attempt&#039;</span>, { 
-    tags<span class="hljs-punctuation">:</span> [<span class="hljs-string">&#039;login&#039;</span>, <span class="hljs-string">&#039;security&#039;</span>],
-    state<span class="hljs-punctuation">:</span> { username }
+    tags<span class="hljs-operator">:</span> [<span class="hljs-string">&#039;login&#039;</span>, <span class="hljs-string">&#039;security&#039;</span>],
+    state<span class="hljs-operator">:</span> { username }
   });
   
   <span class="hljs-keyword">if</span> (<span class="hljs-title function_">validateCredentials</span>(username)) {
     authLogger.<span class="hljs-title function_">info</span>(<span class="hljs-string">&#039;Login successful&#039;</span>, { 
-      tags<span class="hljs-punctuation">:</span> [<span class="hljs-string">&#039;login&#039;</span>, <span class="hljs-string">&#039;security&#039;</span>, <span class="hljs-string">&#039;success&#039;</span>],
-      state<span class="hljs-punctuation">:</span> { username }
+      tags<span class="hljs-operator">:</span> [<span class="hljs-string">&#039;login&#039;</span>, <span class="hljs-string">&#039;security&#039;</span>, <span class="hljs-string">&#039;success&#039;</span>],
+      state<span class="hljs-operator">:</span> { username }
     });
-    <span class="hljs-keyword">return</span> <span class="hljs-keyword">true</span>;
+    <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
   }
   
   authLogger.<span class="hljs-title function_">warn</span>(<span class="hljs-string">&#039;Login failed&#039;</span>, { 
-    tags<span class="hljs-punctuation">:</span> [<span class="hljs-string">&#039;login&#039;</span>, <span class="hljs-string">&#039;security&#039;</span>, <span class="hljs-string">&#039;failure&#039;</span>],
-    state<span class="hljs-punctuation">:</span> { username }
+    tags<span class="hljs-operator">:</span> [<span class="hljs-string">&#039;login&#039;</span>, <span class="hljs-string">&#039;security&#039;</span>, <span class="hljs-string">&#039;failure&#039;</span>],
+    state<span class="hljs-operator">:</span> { username }
   });
-  <span class="hljs-keyword">return</span> <span class="hljs-keyword">false</span>;
+  <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
 }
 </code></pre>
 <hr>
 <h2 id="react-integration" class="docmd-heading"><a href="#react-integration" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>React Integration</h2>
 <h3 id="react-integration-custom-hook-for-logging" class="docmd-heading"><a href="#react-integration-custom-hook-for-logging" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Custom Hook for Logging</h3>
-<pre class="hljs"><code><span class="hljs-comment">// useSatoriLogger.ts</span>
+<pre class="hljs"><code class="language-typescript"><span class="hljs-comment">// useSatoriLogger.ts</span>
 <span class="hljs-keyword">import</span> { useEffect, useRef, useMemo } <span class="hljs-keyword">from</span> <span class="hljs-string">&#039;react&#039;</span>;
 <span class="hljs-keyword">import</span> { createSatori, SatoriLogger } <span class="hljs-keyword">from</span> <span class="hljs-string">&#039;@nisoku/satori&#039;</span>;
 
 <span class="hljs-comment">// Create a single Satori instance</span>
-<span class="hljs-keyword">const</span> satori <span class="hljs-punctuation">=</span> <span class="hljs-title function_">createSatori</span>({
-  logLevel<span class="hljs-punctuation">:</span> <span class="hljs-string">&#039;debug&#039;</span>,
-  persistence<span class="hljs-punctuation">:</span> { enabled<span class="hljs-punctuation">:</span> <span class="hljs-keyword">true</span>, adapter<span class="hljs-punctuation">:</span> <span class="hljs-string">&#039;localStorage&#039;</span> }
+<span class="hljs-keyword">const</span> satori <span class="hljs-operator">=</span> <span class="hljs-title function_">createSatori</span>({
+  logLevel<span class="hljs-operator">:</span> <span class="hljs-string">&#039;debug&#039;</span>,
+  persistence<span class="hljs-operator">:</span> { enabled<span class="hljs-operator">:</span> <span class="hljs-literal">true</span>, adapter<span class="hljs-operator">:</span> <span class="hljs-string">&#039;localStorage&#039;</span> }
 });
 
-<span class="hljs-keyword">export</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">useSatoriLogger</span>(scope<span class="hljs-punctuation">:</span> string)<span class="hljs-punctuation">:</span> SatoriLogger {
-  <span class="hljs-keyword">const</span> loggerRef <span class="hljs-punctuation">=</span> useRef<span class="hljs-punctuation">&lt;</span>SatoriLogger<span class="hljs-punctuation">&gt;</span>();
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">useSatoriLogger</span>(scope<span class="hljs-operator">:</span> string)<span class="hljs-operator">:</span> SatoriLogger {
+  <span class="hljs-keyword">const</span> loggerRef <span class="hljs-operator">=</span> useRef<span class="hljs-operator">&lt;</span>SatoriLogger<span class="hljs-operator">&gt;</span>();
   
-  <span class="hljs-keyword">if</span> (<span class="hljs-punctuation">!</span>loggerRef.<span class="hljs-attr">current</span>) {
-    loggerRef.<span class="hljs-attr">current</span> <span class="hljs-punctuation">=</span> satori.<span class="hljs-title function_">createLogger</span>(scope);
+  <span class="hljs-keyword">if</span> (<span class="hljs-operator">!</span>loggerRef.<span class="hljs-attr">current</span>) {
+    loggerRef.<span class="hljs-attr">current</span> <span class="hljs-operator">=</span> satori.<span class="hljs-title function_">createLogger</span>(scope);
   }
   
   <span class="hljs-keyword">return</span> loggerRef.<span class="hljs-attr">current</span>;
 }
 
 <span class="hljs-comment">// Track component lifecycle</span>
-<span class="hljs-keyword">export</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">useComponentLogger</span>(componentName<span class="hljs-punctuation">:</span> string) {
-  <span class="hljs-keyword">const</span> logger <span class="hljs-punctuation">=</span> <span class="hljs-title function_">useSatoriLogger</span>(<span class="hljs-string">`ui.${componentName}`</span>);
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">useComponentLogger</span>(componentName<span class="hljs-operator">:</span> string) {
+  <span class="hljs-keyword">const</span> logger <span class="hljs-operator">=</span> <span class="hljs-title function_">useSatoriLogger</span>(<span class="hljs-string">`ui.${componentName}`</span>);
   
-  <span class="hljs-title function_">useEffect</span>(() <span class="hljs-punctuation">=&gt;</span> {
+  <span class="hljs-title function_">useEffect</span>(() <span class="hljs-operator">=&gt;</span> {
     logger.<span class="hljs-title function_">debug</span>(<span class="hljs-string">&#039;Component mounted&#039;</span>);
-    <span class="hljs-keyword">return</span> () <span class="hljs-punctuation">=&gt;</span> logger.<span class="hljs-title function_">debug</span>(<span class="hljs-string">&#039;Component unmounted&#039;</span>);
+    <span class="hljs-keyword">return</span> () <span class="hljs-operator">=&gt;</span> logger.<span class="hljs-title function_">debug</span>(<span class="hljs-string">&#039;Component unmounted&#039;</span>);
   }, []);
   
   <span class="hljs-keyword">return</span> logger;
 }
 </code></pre>
 <h3 id="react-integration-usage-in-components" class="docmd-heading"><a href="#react-integration-usage-in-components" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Usage in Components</h3>
-<pre class="hljs"><code><span class="hljs-comment">// UserProfile.tsx</span>
+<pre class="hljs"><code class="language-typescript"><span class="hljs-comment">// UserProfile.tsx</span>
 <span class="hljs-keyword">import</span> { useComponentLogger } <span class="hljs-keyword">from</span> <span class="hljs-string">&#039;./useSatoriLogger&#039;</span>;
 
 <span class="hljs-keyword">function</span> <span class="hljs-title function_">UserProfile</span>({ userId }) {
-  <span class="hljs-keyword">const</span> logger <span class="hljs-punctuation">=</span> <span class="hljs-title function_">useComponentLogger</span>(<span class="hljs-string">&#039;UserProfile&#039;</span>);
+  <span class="hljs-keyword">const</span> logger <span class="hljs-operator">=</span> <span class="hljs-title function_">useComponentLogger</span>(<span class="hljs-string">&#039;UserProfile&#039;</span>);
   
-  <span class="hljs-keyword">const</span> handleEdit <span class="hljs-punctuation">=</span> () <span class="hljs-punctuation">=&gt;</span> {
+  <span class="hljs-keyword">const</span> handleEdit <span class="hljs-operator">=</span> () <span class="hljs-operator">=&gt;</span> {
     logger.<span class="hljs-title function_">info</span>(<span class="hljs-string">&#039;Edit profile clicked&#039;</span>, { 
-      tags<span class="hljs-punctuation">:</span> [<span class="hljs-string">&#039;user-action&#039;</span>],
-      state<span class="hljs-punctuation">:</span> { userId }
+      tags<span class="hljs-operator">:</span> [<span class="hljs-string">&#039;user-action&#039;</span>],
+      state<span class="hljs-operator">:</span> { userId }
     });
     <span class="hljs-comment">// ...</span>
   };
   
   <span class="hljs-keyword">return</span> (
-    <span class="hljs-punctuation">&lt;</span>div<span class="hljs-punctuation">&gt;</span>
-      <span class="hljs-punctuation">&lt;</span>button onClick<span class="hljs-punctuation">=</span>{handleEdit}<span class="hljs-punctuation">&gt;</span>Edit Profile<span class="hljs-punctuation">&lt;/</span>button<span class="hljs-punctuation">&gt;</span>
-    <span class="hljs-punctuation">&lt;/</span>div<span class="hljs-punctuation">&gt;</span>
+    <span class="hljs-operator">&lt;</span>div<span class="hljs-operator">&gt;</span>
+      <span class="hljs-operator">&lt;</span>button onClick<span class="hljs-operator">=</span>{handleEdit}<span class="hljs-operator">&gt;</span>Edit Profile<span class="hljs-operator">&lt;/</span>button<span class="hljs-operator">&gt;</span>
+    <span class="hljs-operator">&lt;/</span>div<span class="hljs-operator">&gt;</span>
   );
 }
 </code></pre>
 <h3 id="react-integration-watching-react-state" class="docmd-heading"><a href="#react-integration-watching-react-state" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Watching React State</h3>
-<pre class="hljs"><code><span class="hljs-keyword">import</span> { useEffect, useState } <span class="hljs-keyword">from</span> <span class="hljs-string">&#039;react&#039;</span>;
+<pre class="hljs"><code class="language-typescript"><span class="hljs-keyword">import</span> { useEffect, useState } <span class="hljs-keyword">from</span> <span class="hljs-string">&#039;react&#039;</span>;
 <span class="hljs-keyword">import</span> { useSatoriLogger } <span class="hljs-keyword">from</span> <span class="hljs-string">&#039;./useSatoriLogger&#039;</span>;
 
 <span class="hljs-keyword">function</span> <span class="hljs-title function_">ShoppingCart</span>() {
-  <span class="hljs-keyword">const</span> [items, setItems] <span class="hljs-punctuation">=</span> <span class="hljs-title function_">useState</span>([]);
-  <span class="hljs-keyword">const</span> logger <span class="hljs-punctuation">=</span> <span class="hljs-title function_">useSatoriLogger</span>(<span class="hljs-string">&#039;cart&#039;</span>);
+  <span class="hljs-keyword">const</span> [items, setItems] <span class="hljs-operator">=</span> <span class="hljs-title function_">useState</span>([]);
+  <span class="hljs-keyword">const</span> logger <span class="hljs-operator">=</span> <span class="hljs-title function_">useSatoriLogger</span>(<span class="hljs-string">&#039;cart&#039;</span>);
   
   <span class="hljs-comment">// Watch cart changes</span>
-  <span class="hljs-title function_">useEffect</span>(() <span class="hljs-punctuation">=&gt;</span> {
-    <span class="hljs-keyword">const</span> handle <span class="hljs-punctuation">=</span> logger.<span class="hljs-title function_">watch</span>(
-      () <span class="hljs-punctuation">=&gt;</span> items.<span class="hljs-attr">length</span>,
+  <span class="hljs-title function_">useEffect</span>(() <span class="hljs-operator">=&gt;</span> {
+    <span class="hljs-keyword">const</span> handle <span class="hljs-operator">=</span> logger.<span class="hljs-title function_">watch</span>(
+      () <span class="hljs-operator">=&gt;</span> items.<span class="hljs-attr">length</span>,
       <span class="hljs-string">&#039;cartItemCount&#039;</span>
     );
-    <span class="hljs-keyword">return</span> () <span class="hljs-punctuation">=&gt;</span> handle.<span class="hljs-title function_">stop</span>();
+    <span class="hljs-keyword">return</span> () <span class="hljs-operator">=&gt;</span> handle.<span class="hljs-title function_">stop</span>();
   }, [items]);
   
   <span class="hljs-comment">// Watch for empty cart condition</span>
-  <span class="hljs-title function_">useEffect</span>(() <span class="hljs-punctuation">=&gt;</span> {
-    <span class="hljs-keyword">const</span> handle <span class="hljs-punctuation">=</span> logger.<span class="hljs-title function_">when</span>(
-      () <span class="hljs-punctuation">=&gt;</span> items.<span class="hljs-attr">length</span> <span class="hljs-punctuation">===</span> <span class="hljs-number">0</span>,
+  <span class="hljs-title function_">useEffect</span>(() <span class="hljs-operator">=&gt;</span> {
+    <span class="hljs-keyword">const</span> handle <span class="hljs-operator">=</span> logger.<span class="hljs-title function_">when</span>(
+      () <span class="hljs-operator">=&gt;</span> items.<span class="hljs-attr">length</span> <span class="hljs-operator">===</span> <span class="hljs-number">0</span>,
       <span class="hljs-string">&#039;cartEmpty&#039;</span>,
-      () <span class="hljs-punctuation">=&gt;</span> {
-        logger.<span class="hljs-title function_">info</span>(<span class="hljs-string">&#039;Cart is now empty&#039;</span>, { tags<span class="hljs-punctuation">:</span> [<span class="hljs-string">&#039;cart&#039;</span>, <span class="hljs-string">&#039;state&#039;</span>] });
+      () <span class="hljs-operator">=&gt;</span> {
+        logger.<span class="hljs-title function_">info</span>(<span class="hljs-string">&#039;Cart is now empty&#039;</span>, { tags<span class="hljs-operator">:</span> [<span class="hljs-string">&#039;cart&#039;</span>, <span class="hljs-string">&#039;state&#039;</span>] });
       }
     );
-    <span class="hljs-keyword">return</span> () <span class="hljs-punctuation">=&gt;</span> handle.<span class="hljs-title function_">stop</span>();
+    <span class="hljs-keyword">return</span> () <span class="hljs-operator">=&gt;</span> handle.<span class="hljs-title function_">stop</span>();
   }, [items]);
   
   <span class="hljs-keyword">return</span> (<span class="hljs-comment">/* ... */</span>);
@@ -1165,44 +1173,44 @@
 <hr>
 <h2 id="expressjs-middleware" class="docmd-heading"><a href="#expressjs-middleware" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Express.js Middleware</h2>
 <h3 id="expressjs-middleware-request-logging-middleware" class="docmd-heading"><a href="#expressjs-middleware-request-logging-middleware" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Request Logging Middleware</h3>
-<pre class="hljs"><code><span class="hljs-keyword">import</span> express <span class="hljs-keyword">from</span> <span class="hljs-string">&#039;express&#039;</span>;
+<pre class="hljs"><code class="language-typescript"><span class="hljs-keyword">import</span> express <span class="hljs-keyword">from</span> <span class="hljs-string">&#039;express&#039;</span>;
 <span class="hljs-keyword">import</span> { createSatori } <span class="hljs-keyword">from</span> <span class="hljs-string">&#039;@nisoku/satori&#039;</span>;
 
-<span class="hljs-keyword">const</span> satori <span class="hljs-punctuation">=</span> <span class="hljs-title function_">createSatori</span>({
-  rateLimit<span class="hljs-punctuation">:</span> { enabled<span class="hljs-punctuation">:</span> <span class="hljs-keyword">true</span>, maxEventsPerSecond<span class="hljs-punctuation">:</span> <span class="hljs-number">1000</span> }
+<span class="hljs-keyword">const</span> satori <span class="hljs-operator">=</span> <span class="hljs-title function_">createSatori</span>({
+  rateLimit<span class="hljs-operator">:</span> { enabled<span class="hljs-operator">:</span> <span class="hljs-literal">true</span>, maxEventsPerSecond<span class="hljs-operator">:</span> <span class="hljs-number">1000</span> }
 });
 
-<span class="hljs-keyword">const</span> logger <span class="hljs-punctuation">=</span> satori.<span class="hljs-title function_">createLogger</span>(<span class="hljs-string">&#039;http&#039;</span>);
+<span class="hljs-keyword">const</span> logger <span class="hljs-operator">=</span> satori.<span class="hljs-title function_">createLogger</span>(<span class="hljs-string">&#039;http&#039;</span>);
 
-<span class="hljs-keyword">const</span> requestLogger <span class="hljs-punctuation">=</span> (req, res, next) <span class="hljs-punctuation">=&gt;</span> {
-  <span class="hljs-keyword">const</span> startTime <span class="hljs-punctuation">=</span> Date.<span class="hljs-title function_">now</span>();
-  <span class="hljs-keyword">const</span> requestId <span class="hljs-punctuation">=</span> <span class="hljs-title function_">generateRequestId</span>();
+<span class="hljs-keyword">const</span> requestLogger <span class="hljs-operator">=</span> (req, res, next) <span class="hljs-operator">=&gt;</span> {
+  <span class="hljs-keyword">const</span> startTime <span class="hljs-operator">=</span> Date.<span class="hljs-title function_">now</span>();
+  <span class="hljs-keyword">const</span> requestId <span class="hljs-operator">=</span> <span class="hljs-title function_">generateRequestId</span>();
   
   logger.<span class="hljs-title function_">info</span>(<span class="hljs-string">`${req.method} ${req.path}`</span>, {
-    tags<span class="hljs-punctuation">:</span> [<span class="hljs-string">&#039;request&#039;</span>, <span class="hljs-string">&#039;incoming&#039;</span>],
-    state<span class="hljs-punctuation">:</span> {
+    tags<span class="hljs-operator">:</span> [<span class="hljs-string">&#039;request&#039;</span>, <span class="hljs-string">&#039;incoming&#039;</span>],
+    state<span class="hljs-operator">:</span> {
       requestId,
-      method<span class="hljs-punctuation">:</span> req.<span class="hljs-attr">method</span>,
-      path<span class="hljs-punctuation">:</span> req.<span class="hljs-attr">path</span>,
-      query<span class="hljs-punctuation">:</span> req.<span class="hljs-attr">query</span>,
-      <span class="hljs-keyword">ip</span><span class="hljs-punctuation">:</span> req.<span class="hljs-keyword">ip</span>
+      method<span class="hljs-operator">:</span> req.<span class="hljs-attr">method</span>,
+      path<span class="hljs-operator">:</span> req.<span class="hljs-attr">path</span>,
+      query<span class="hljs-operator">:</span> req.<span class="hljs-attr">query</span>,
+      <span class="hljs-keyword">ip</span><span class="hljs-operator">:</span> req.<span class="hljs-keyword">ip</span>
     }
   });
   
   <span class="hljs-comment">// Capture the request ID for causal linking</span>
-  req.<span class="hljs-attr">satoriRequestId</span> <span class="hljs-punctuation">=</span> logger.<span class="hljs-attr">lastEventId</span>;
+  req.<span class="hljs-attr">satoriRequestId</span> <span class="hljs-operator">=</span> logger.<span class="hljs-attr">lastEventId</span>;
   
   <span class="hljs-comment">// Log response</span>
-  res.<span class="hljs-title function_">on</span>(<span class="hljs-string">&#039;finish&#039;</span>, () <span class="hljs-punctuation">=&gt;</span> {
-    <span class="hljs-keyword">const</span> duration <span class="hljs-punctuation">=</span> Date.<span class="hljs-title function_">now</span>() <span class="hljs-punctuation">-</span> startTime;
-    <span class="hljs-keyword">const</span> level <span class="hljs-punctuation">=</span> res.<span class="hljs-attr">statusCode</span> <span class="hljs-punctuation">&gt;=</span> <span class="hljs-number">400</span> <span class="hljs-punctuation">?</span> <span class="hljs-string">&#039;error&#039;</span> <span class="hljs-punctuation">:</span> <span class="hljs-string">&#039;info&#039;</span>;
+  res.<span class="hljs-title function_">on</span>(<span class="hljs-string">&#039;finish&#039;</span>, () <span class="hljs-operator">=&gt;</span> {
+    <span class="hljs-keyword">const</span> duration <span class="hljs-operator">=</span> Date.<span class="hljs-title function_">now</span>() <span class="hljs-operator">-</span> startTime;
+    <span class="hljs-keyword">const</span> level <span class="hljs-operator">=</span> res.<span class="hljs-attr">statusCode</span> <span class="hljs-operator">&gt;=</span> <span class="hljs-number">400</span> <span class="hljs-operator">?</span> <span class="hljs-string">&#039;error&#039;</span> <span class="hljs-operator">:</span> <span class="hljs-string">&#039;info&#039;</span>;
     
     logger.<span class="hljs-title function_">log</span>(level, <span class="hljs-string">`${req.method} ${req.path} ${res.statusCode}`</span>, {
-      tags<span class="hljs-punctuation">:</span> [<span class="hljs-string">&#039;request&#039;</span>, <span class="hljs-string">&#039;response&#039;</span>],
-      cause<span class="hljs-punctuation">:</span> req.<span class="hljs-attr">satoriRequestId</span>,
-      state<span class="hljs-punctuation">:</span> {
+      tags<span class="hljs-operator">:</span> [<span class="hljs-string">&#039;request&#039;</span>, <span class="hljs-string">&#039;response&#039;</span>],
+      cause<span class="hljs-operator">:</span> req.<span class="hljs-attr">satoriRequestId</span>,
+      state<span class="hljs-operator">:</span> {
         requestId,
-        statusCode<span class="hljs-punctuation">:</span> res.<span class="hljs-attr">statusCode</span>,
+        statusCode<span class="hljs-operator">:</span> res.<span class="hljs-attr">statusCode</span>,
         duration
       }
     });
@@ -1211,24 +1219,24 @@
   <span class="hljs-title function_">next</span>();
 };
 
-<span class="hljs-keyword">const</span> app <span class="hljs-punctuation">=</span> <span class="hljs-title function_">express</span>();
+<span class="hljs-keyword">const</span> app <span class="hljs-operator">=</span> <span class="hljs-title function_">express</span>();
 app.<span class="hljs-keyword">use</span>(requestLogger);
 </code></pre>
 <h3 id="expressjs-middleware-error-handling-middleware" class="docmd-heading"><a href="#expressjs-middleware-error-handling-middleware" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Error Handling Middleware</h3>
-<pre class="hljs"><code><span class="hljs-keyword">const</span> errorLogger <span class="hljs-punctuation">=</span> satori.<span class="hljs-title function_">createLogger</span>(<span class="hljs-string">&#039;error&#039;</span>);
+<pre class="hljs"><code class="language-typescript"><span class="hljs-keyword">const</span> errorLogger <span class="hljs-operator">=</span> satori.<span class="hljs-title function_">createLogger</span>(<span class="hljs-string">&#039;error&#039;</span>);
 
-<span class="hljs-keyword">const</span> errorHandler <span class="hljs-punctuation">=</span> (err, req, res, next) <span class="hljs-punctuation">=&gt;</span> {
+<span class="hljs-keyword">const</span> errorHandler <span class="hljs-operator">=</span> (err, req, res, next) <span class="hljs-operator">=&gt;</span> {
   errorLogger.<span class="hljs-title function_">error</span>(err.<span class="hljs-attr">message</span>, {
-    tags<span class="hljs-punctuation">:</span> [<span class="hljs-string">&#039;error&#039;</span>, <span class="hljs-string">&#039;unhandled&#039;</span>],
-    cause<span class="hljs-punctuation">:</span> req.<span class="hljs-attr">satoriRequestId</span>,
-    state<span class="hljs-punctuation">:</span> {
-      stack<span class="hljs-punctuation">:</span> err.<span class="hljs-attr">stack</span>,
-      path<span class="hljs-punctuation">:</span> req.<span class="hljs-attr">path</span>,
-      method<span class="hljs-punctuation">:</span> req.<span class="hljs-attr">method</span>
+    tags<span class="hljs-operator">:</span> [<span class="hljs-string">&#039;error&#039;</span>, <span class="hljs-string">&#039;unhandled&#039;</span>],
+    cause<span class="hljs-operator">:</span> req.<span class="hljs-attr">satoriRequestId</span>,
+    state<span class="hljs-operator">:</span> {
+      stack<span class="hljs-operator">:</span> err.<span class="hljs-attr">stack</span>,
+      path<span class="hljs-operator">:</span> req.<span class="hljs-attr">path</span>,
+      method<span class="hljs-operator">:</span> req.<span class="hljs-attr">method</span>
     }
   });
   
-  res.<span class="hljs-title function_">status</span>(<span class="hljs-number">500</span>).<span class="hljs-title function_">json</span>({ error<span class="hljs-punctuation">:</span> <span class="hljs-string">&#039;Internal Server Error&#039;</span> });
+  res.<span class="hljs-title function_">status</span>(<span class="hljs-number">500</span>).<span class="hljs-title function_">json</span>({ error<span class="hljs-operator">:</span> <span class="hljs-string">&#039;Internal Server Error&#039;</span> });
 };
 
 app.<span class="hljs-keyword">use</span>(errorHandler);
@@ -1236,32 +1244,32 @@ app.<span class="hljs-keyword">use</span>(errorHandler);
 <hr>
 <h2 id="state-management" class="docmd-heading"><a href="#state-management" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>State Management</h2>
 <h3 id="state-management-redux-integration" class="docmd-heading"><a href="#state-management-redux-integration" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Redux Integration</h3>
-<pre class="hljs"><code><span class="hljs-comment">// satoriMiddleware.ts</span>
+<pre class="hljs"><code class="language-typescript"><span class="hljs-comment">// satoriMiddleware.ts</span>
 <span class="hljs-keyword">import</span> { createSatori } <span class="hljs-keyword">from</span> <span class="hljs-string">&#039;@nisoku/satori&#039;</span>;
 
-<span class="hljs-keyword">const</span> satori <span class="hljs-punctuation">=</span> <span class="hljs-title function_">createSatori</span>();
-<span class="hljs-keyword">const</span> logger <span class="hljs-punctuation">=</span> satori.<span class="hljs-title function_">createLogger</span>(<span class="hljs-string">&#039;redux&#039;</span>);
+<span class="hljs-keyword">const</span> satori <span class="hljs-operator">=</span> <span class="hljs-title function_">createSatori</span>();
+<span class="hljs-keyword">const</span> logger <span class="hljs-operator">=</span> satori.<span class="hljs-title function_">createLogger</span>(<span class="hljs-string">&#039;redux&#039;</span>);
 
-<span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> satoriMiddleware <span class="hljs-punctuation">=</span> store <span class="hljs-punctuation">=&gt;</span> next <span class="hljs-punctuation">=&gt;</span> action <span class="hljs-punctuation">=&gt;</span> {
-  <span class="hljs-keyword">const</span> prevState <span class="hljs-punctuation">=</span> store.<span class="hljs-title function_">getState</span>();
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> satoriMiddleware <span class="hljs-operator">=</span> store <span class="hljs-operator">=&gt;</span> next <span class="hljs-operator">=&gt;</span> action <span class="hljs-operator">=&gt;</span> {
+  <span class="hljs-keyword">const</span> prevState <span class="hljs-operator">=</span> store.<span class="hljs-title function_">getState</span>();
   
   logger.<span class="hljs-title function_">debug</span>(<span class="hljs-string">&#039;Action dispatched&#039;</span>, {
-    tags<span class="hljs-punctuation">:</span> [<span class="hljs-string">&#039;redux&#039;</span>, <span class="hljs-string">&#039;action&#039;</span>],
-    state<span class="hljs-punctuation">:</span> { <span class="hljs-keyword">type</span><span class="hljs-punctuation">:</span> action.<span class="hljs-keyword">type</span>, payload<span class="hljs-punctuation">:</span> action.<span class="hljs-attr">payload</span> }
+    tags<span class="hljs-operator">:</span> [<span class="hljs-string">&#039;redux&#039;</span>, <span class="hljs-string">&#039;action&#039;</span>],
+    state<span class="hljs-operator">:</span> { <span class="hljs-keyword">type</span><span class="hljs-operator">:</span> action.<span class="hljs-keyword">type</span>, payload<span class="hljs-operator">:</span> action.<span class="hljs-attr">payload</span> }
   });
   
-  <span class="hljs-keyword">const</span> result <span class="hljs-punctuation">=</span> <span class="hljs-title function_">next</span>(action);
-  <span class="hljs-keyword">const</span> nextState <span class="hljs-punctuation">=</span> store.<span class="hljs-title function_">getState</span>();
+  <span class="hljs-keyword">const</span> result <span class="hljs-operator">=</span> <span class="hljs-title function_">next</span>(action);
+  <span class="hljs-keyword">const</span> nextState <span class="hljs-operator">=</span> store.<span class="hljs-title function_">getState</span>();
   
   <span class="hljs-comment">// Log significant state changes</span>
-  <span class="hljs-keyword">if</span> (JSON.<span class="hljs-title function_">stringify</span>(prevState) <span class="hljs-punctuation">!==</span> JSON.<span class="hljs-title function_">stringify</span>(nextState)) {
+  <span class="hljs-keyword">if</span> (JSON.<span class="hljs-title function_">stringify</span>(prevState) <span class="hljs-operator">!==</span> JSON.<span class="hljs-title function_">stringify</span>(nextState)) {
     logger.<span class="hljs-title function_">info</span>(<span class="hljs-string">&#039;State changed&#039;</span>, {
-      tags<span class="hljs-punctuation">:</span> [<span class="hljs-string">&#039;redux&#039;</span>, <span class="hljs-string">&#039;state-change&#039;</span>],
-      cause<span class="hljs-punctuation">:</span> logger.<span class="hljs-attr">lastEventId</span>,
-      state<span class="hljs-punctuation">:</span> {
-        action<span class="hljs-punctuation">:</span> action.<span class="hljs-keyword">type</span>,
+      tags<span class="hljs-operator">:</span> [<span class="hljs-string">&#039;redux&#039;</span>, <span class="hljs-string">&#039;state-change&#039;</span>],
+      cause<span class="hljs-operator">:</span> logger.<span class="hljs-attr">lastEventId</span>,
+      state<span class="hljs-operator">:</span> {
+        action<span class="hljs-operator">:</span> action.<span class="hljs-keyword">type</span>,
         <span class="hljs-comment">// Include only changed parts of state</span>
-        changes<span class="hljs-punctuation">:</span> <span class="hljs-title function_">computeStateDiff</span>(prevState, nextState)
+        changes<span class="hljs-operator">:</span> <span class="hljs-title function_">computeStateDiff</span>(prevState, nextState)
       }
     });
   }
@@ -1270,23 +1278,23 @@ app.<span class="hljs-keyword">use</span>(errorHandler);
 };
 </code></pre>
 <h3 id="state-management-zustand-integration" class="docmd-heading"><a href="#state-management-zustand-integration" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Zustand Integration</h3>
-<pre class="hljs"><code><span class="hljs-keyword">import</span> create <span class="hljs-keyword">from</span> <span class="hljs-string">&#039;zustand&#039;</span>;
+<pre class="hljs"><code class="language-typescript"><span class="hljs-keyword">import</span> create <span class="hljs-keyword">from</span> <span class="hljs-string">&#039;zustand&#039;</span>;
 <span class="hljs-keyword">import</span> { createSatori } <span class="hljs-keyword">from</span> <span class="hljs-string">&#039;@nisoku/satori&#039;</span>;
 
-<span class="hljs-keyword">const</span> satori <span class="hljs-punctuation">=</span> <span class="hljs-title function_">createSatori</span>();
-<span class="hljs-keyword">const</span> logger <span class="hljs-punctuation">=</span> satori.<span class="hljs-title function_">createLogger</span>(<span class="hljs-string">&#039;store&#039;</span>);
+<span class="hljs-keyword">const</span> satori <span class="hljs-operator">=</span> <span class="hljs-title function_">createSatori</span>();
+<span class="hljs-keyword">const</span> logger <span class="hljs-operator">=</span> satori.<span class="hljs-title function_">createLogger</span>(<span class="hljs-string">&#039;store&#039;</span>);
 
 <span class="hljs-comment">// Logging middleware for Zustand</span>
-<span class="hljs-keyword">const</span> logMiddleware <span class="hljs-punctuation">=</span> (config) <span class="hljs-punctuation">=&gt;</span> (<span class="hljs-keyword">set</span>, get, api) <span class="hljs-punctuation">=&gt;</span> {
+<span class="hljs-keyword">const</span> logMiddleware <span class="hljs-operator">=</span> (config) <span class="hljs-operator">=&gt;</span> (<span class="hljs-keyword">set</span>, get, api) <span class="hljs-operator">=&gt;</span> {
   <span class="hljs-keyword">return</span> <span class="hljs-title function_">config</span>(
-    (args) <span class="hljs-punctuation">=&gt;</span> {
-      <span class="hljs-keyword">const</span> prevState <span class="hljs-punctuation">=</span> <span class="hljs-title function_">get</span>();
+    (args) <span class="hljs-operator">=&gt;</span> {
+      <span class="hljs-keyword">const</span> prevState <span class="hljs-operator">=</span> <span class="hljs-title function_">get</span>();
       <span class="hljs-keyword">set</span>(args);
-      <span class="hljs-keyword">const</span> nextState <span class="hljs-punctuation">=</span> <span class="hljs-title function_">get</span>();
+      <span class="hljs-keyword">const</span> nextState <span class="hljs-operator">=</span> <span class="hljs-title function_">get</span>();
       
       logger.<span class="hljs-title function_">debug</span>(<span class="hljs-string">&#039;Store updated&#039;</span>, {
-        tags<span class="hljs-punctuation">:</span> [<span class="hljs-string">&#039;zustand&#039;</span>, <span class="hljs-string">&#039;state-change&#039;</span>],
-        state<span class="hljs-punctuation">:</span> { prevState, nextState }
+        tags<span class="hljs-operator">:</span> [<span class="hljs-string">&#039;zustand&#039;</span>, <span class="hljs-string">&#039;state-change&#039;</span>],
+        state<span class="hljs-operator">:</span> { prevState, nextState }
       });
     },
     get,
@@ -1294,85 +1302,85 @@ app.<span class="hljs-keyword">use</span>(errorHandler);
   );
 };
 
-<span class="hljs-keyword">const</span> useStore <span class="hljs-punctuation">=</span> <span class="hljs-title function_">create</span>(
-  <span class="hljs-title function_">logMiddleware</span>((<span class="hljs-keyword">set</span>) <span class="hljs-punctuation">=&gt;</span> ({
-    count<span class="hljs-punctuation">:</span> <span class="hljs-number">0</span>,
-    increment<span class="hljs-punctuation">:</span> () <span class="hljs-punctuation">=&gt;</span> <span class="hljs-keyword">set</span>((state) <span class="hljs-punctuation">=&gt;</span> ({ count<span class="hljs-punctuation">:</span> state.<span class="hljs-attr">count</span> <span class="hljs-punctuation">+</span> <span class="hljs-number">1</span> })),
-    decrement<span class="hljs-punctuation">:</span> () <span class="hljs-punctuation">=&gt;</span> <span class="hljs-keyword">set</span>((state) <span class="hljs-punctuation">=&gt;</span> ({ count<span class="hljs-punctuation">:</span> state.<span class="hljs-attr">count</span> <span class="hljs-punctuation">-</span> <span class="hljs-number">1</span> }))
+<span class="hljs-keyword">const</span> useStore <span class="hljs-operator">=</span> <span class="hljs-title function_">create</span>(
+  <span class="hljs-title function_">logMiddleware</span>((<span class="hljs-keyword">set</span>) <span class="hljs-operator">=&gt;</span> ({
+    count<span class="hljs-operator">:</span> <span class="hljs-number">0</span>,
+    increment<span class="hljs-operator">:</span> () <span class="hljs-operator">=&gt;</span> <span class="hljs-keyword">set</span>((state) <span class="hljs-operator">=&gt;</span> ({ count<span class="hljs-operator">:</span> state.<span class="hljs-attr">count</span> <span class="hljs-operator">+</span> <span class="hljs-number">1</span> })),
+    decrement<span class="hljs-operator">:</span> () <span class="hljs-operator">=&gt;</span> <span class="hljs-keyword">set</span>((state) <span class="hljs-operator">=&gt;</span> ({ count<span class="hljs-operator">:</span> state.<span class="hljs-attr">count</span> <span class="hljs-operator">-</span> <span class="hljs-number">1</span> }))
   }))
 );
 </code></pre>
 <hr>
 <h2 id="error-tracking" class="docmd-heading"><a href="#error-tracking" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Error Tracking</h2>
 <h3 id="error-tracking-global-error-handler" class="docmd-heading"><a href="#error-tracking-global-error-handler" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Global Error Handler</h3>
-<pre class="hljs"><code><span class="hljs-keyword">const</span> errorLogger <span class="hljs-punctuation">=</span> satori.<span class="hljs-title function_">createLogger</span>(<span class="hljs-string">&#039;errors&#039;</span>);
+<pre class="hljs"><code class="language-typescript"><span class="hljs-keyword">const</span> errorLogger <span class="hljs-operator">=</span> satori.<span class="hljs-title function_">createLogger</span>(<span class="hljs-string">&#039;errors&#039;</span>);
 
 <span class="hljs-comment">// Browser</span>
-window.<span class="hljs-attr">onerror</span> <span class="hljs-punctuation">=</span> (message, <span class="hljs-keyword">source</span>, line, column, error) <span class="hljs-punctuation">=&gt;</span> {
+window.<span class="hljs-attr">onerror</span> <span class="hljs-operator">=</span> (message, <span class="hljs-keyword">source</span>, line, column, error) <span class="hljs-operator">=&gt;</span> {
   errorLogger.<span class="hljs-title function_">error</span>(<span class="hljs-title function_">String</span>(message), {
-    tags<span class="hljs-punctuation">:</span> [<span class="hljs-string">&#039;error&#039;</span>, <span class="hljs-string">&#039;uncaught&#039;</span>, <span class="hljs-string">&#039;window&#039;</span>],
-    state<span class="hljs-punctuation">:</span> {
+    tags<span class="hljs-operator">:</span> [<span class="hljs-string">&#039;error&#039;</span>, <span class="hljs-string">&#039;uncaught&#039;</span>, <span class="hljs-string">&#039;window&#039;</span>],
+    state<span class="hljs-operator">:</span> {
       <span class="hljs-keyword">source</span>,
       line,
       column,
-      stack<span class="hljs-punctuation">:</span> error<span class="hljs-punctuation">?</span>.<span class="hljs-attr">stack</span>
+      stack<span class="hljs-operator">:</span> error<span class="hljs-operator">?</span>.<span class="hljs-attr">stack</span>
     }
   });
 };
 
-window.<span class="hljs-attr">onunhandledrejection</span> <span class="hljs-punctuation">=</span> (event) <span class="hljs-punctuation">=&gt;</span> {
+window.<span class="hljs-attr">onunhandledrejection</span> <span class="hljs-operator">=</span> (event) <span class="hljs-operator">=&gt;</span> {
   errorLogger.<span class="hljs-title function_">error</span>(<span class="hljs-string">&#039;Unhandled Promise rejection&#039;</span>, {
-    tags<span class="hljs-punctuation">:</span> [<span class="hljs-string">&#039;error&#039;</span>, <span class="hljs-string">&#039;promise&#039;</span>, <span class="hljs-string">&#039;unhandled&#039;</span>],
-    state<span class="hljs-punctuation">:</span> {
-      reason<span class="hljs-punctuation">:</span> event.<span class="hljs-attr">reason</span><span class="hljs-punctuation">?</span>.<span class="hljs-attr">message</span> <span class="hljs-punctuation">||</span> <span class="hljs-title function_">String</span>(event.<span class="hljs-attr">reason</span>),
-      stack<span class="hljs-punctuation">:</span> event.<span class="hljs-attr">reason</span><span class="hljs-punctuation">?</span>.<span class="hljs-attr">stack</span>
+    tags<span class="hljs-operator">:</span> [<span class="hljs-string">&#039;error&#039;</span>, <span class="hljs-string">&#039;promise&#039;</span>, <span class="hljs-string">&#039;unhandled&#039;</span>],
+    state<span class="hljs-operator">:</span> {
+      reason<span class="hljs-operator">:</span> event.<span class="hljs-attr">reason</span><span class="hljs-operator">?</span>.<span class="hljs-attr">message</span> <span class="hljs-operator">||</span> <span class="hljs-title function_">String</span>(event.<span class="hljs-attr">reason</span>),
+      stack<span class="hljs-operator">:</span> event.<span class="hljs-attr">reason</span><span class="hljs-operator">?</span>.<span class="hljs-attr">stack</span>
     }
   });
 };
 
 <span class="hljs-comment">// Node.js</span>
-process.<span class="hljs-title function_">on</span>(<span class="hljs-string">&#039;uncaughtException&#039;</span>, (error) <span class="hljs-punctuation">=&gt;</span> {
+process.<span class="hljs-title function_">on</span>(<span class="hljs-string">&#039;uncaughtException&#039;</span>, (error) <span class="hljs-operator">=&gt;</span> {
   errorLogger.<span class="hljs-title function_">error</span>(error.<span class="hljs-attr">message</span>, {
-    tags<span class="hljs-punctuation">:</span> [<span class="hljs-string">&#039;error&#039;</span>, <span class="hljs-string">&#039;uncaught&#039;</span>, <span class="hljs-string">&#039;fatal&#039;</span>],
-    state<span class="hljs-punctuation">:</span> { stack<span class="hljs-punctuation">:</span> error.<span class="hljs-attr">stack</span> }
+    tags<span class="hljs-operator">:</span> [<span class="hljs-string">&#039;error&#039;</span>, <span class="hljs-string">&#039;uncaught&#039;</span>, <span class="hljs-string">&#039;fatal&#039;</span>],
+    state<span class="hljs-operator">:</span> { stack<span class="hljs-operator">:</span> error.<span class="hljs-attr">stack</span> }
   });
   process.<span class="hljs-title function_">exit</span>(<span class="hljs-number">1</span>);
 });
 
-process.<span class="hljs-title function_">on</span>(<span class="hljs-string">&#039;unhandledRejection&#039;</span>, (reason, promise) <span class="hljs-punctuation">=&gt;</span> {
+process.<span class="hljs-title function_">on</span>(<span class="hljs-string">&#039;unhandledRejection&#039;</span>, (reason, promise) <span class="hljs-operator">=&gt;</span> {
   errorLogger.<span class="hljs-title function_">error</span>(<span class="hljs-string">&#039;Unhandled Promise rejection&#039;</span>, {
-    tags<span class="hljs-punctuation">:</span> [<span class="hljs-string">&#039;error&#039;</span>, <span class="hljs-string">&#039;promise&#039;</span>, <span class="hljs-string">&#039;unhandled&#039;</span>],
-    state<span class="hljs-punctuation">:</span> { reason<span class="hljs-punctuation">:</span> <span class="hljs-title function_">String</span>(reason) }
+    tags<span class="hljs-operator">:</span> [<span class="hljs-string">&#039;error&#039;</span>, <span class="hljs-string">&#039;promise&#039;</span>, <span class="hljs-string">&#039;unhandled&#039;</span>],
+    state<span class="hljs-operator">:</span> { reason<span class="hljs-operator">:</span> <span class="hljs-title function_">String</span>(reason) }
   });
 });
 </code></pre>
 <h3 id="error-tracking-error-boundary-react" class="docmd-heading"><a href="#error-tracking-error-boundary-react" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Error Boundary (React)</h3>
-<pre class="hljs"><code><span class="hljs-keyword">import</span> { Component, ErrorInfo } <span class="hljs-keyword">from</span> <span class="hljs-string">&#039;react&#039;</span>;
+<pre class="hljs"><code class="language-typescript"><span class="hljs-keyword">import</span> { Component, ErrorInfo } <span class="hljs-keyword">from</span> <span class="hljs-string">&#039;react&#039;</span>;
 <span class="hljs-keyword">import</span> { createSatori } <span class="hljs-keyword">from</span> <span class="hljs-string">&#039;@nisoku/satori&#039;</span>;
 
-<span class="hljs-keyword">const</span> satori <span class="hljs-punctuation">=</span> <span class="hljs-title function_">createSatori</span>();
-<span class="hljs-keyword">const</span> errorLogger <span class="hljs-punctuation">=</span> satori.<span class="hljs-title function_">createLogger</span>(<span class="hljs-string">&#039;react.error&#039;</span>);
+<span class="hljs-keyword">const</span> satori <span class="hljs-operator">=</span> <span class="hljs-title function_">createSatori</span>();
+<span class="hljs-keyword">const</span> errorLogger <span class="hljs-operator">=</span> satori.<span class="hljs-title function_">createLogger</span>(<span class="hljs-string">&#039;react.error&#039;</span>);
 
 <span class="hljs-keyword">class</span> SatoriErrorBoundary <span class="hljs-keyword">extends</span> Component {
-  state <span class="hljs-punctuation">=</span> { hasError<span class="hljs-punctuation">:</span> <span class="hljs-keyword">false</span> };
+  state <span class="hljs-operator">=</span> { hasError<span class="hljs-operator">:</span> <span class="hljs-literal">false</span> };
   
   <span class="hljs-keyword">static</span> <span class="hljs-title function_">getDerivedStateFromError</span>(error) {
-    <span class="hljs-keyword">return</span> { hasError<span class="hljs-punctuation">:</span> <span class="hljs-keyword">true</span> };
+    <span class="hljs-keyword">return</span> { hasError<span class="hljs-operator">:</span> <span class="hljs-literal">true</span> };
   }
   
-  <span class="hljs-title function_">componentDidCatch</span>(error<span class="hljs-punctuation">:</span> Error, errorInfo<span class="hljs-punctuation">:</span> ErrorInfo) {
+  <span class="hljs-title function_">componentDidCatch</span>(error<span class="hljs-operator">:</span> Error, errorInfo<span class="hljs-operator">:</span> ErrorInfo) {
     errorLogger.<span class="hljs-title function_">error</span>(error.<span class="hljs-attr">message</span>, {
-      tags<span class="hljs-punctuation">:</span> [<span class="hljs-string">&#039;error&#039;</span>, <span class="hljs-string">&#039;react&#039;</span>, <span class="hljs-string">&#039;boundary&#039;</span>],
-      state<span class="hljs-punctuation">:</span> {
-        stack<span class="hljs-punctuation">:</span> error.<span class="hljs-attr">stack</span>,
-        componentStack<span class="hljs-punctuation">:</span> errorInfo.<span class="hljs-attr">componentStack</span>
+      tags<span class="hljs-operator">:</span> [<span class="hljs-string">&#039;error&#039;</span>, <span class="hljs-string">&#039;react&#039;</span>, <span class="hljs-string">&#039;boundary&#039;</span>],
+      state<span class="hljs-operator">:</span> {
+        stack<span class="hljs-operator">:</span> error.<span class="hljs-attr">stack</span>,
+        componentStack<span class="hljs-operator">:</span> errorInfo.<span class="hljs-attr">componentStack</span>
       }
     });
   }
   
   <span class="hljs-title function_">render</span>() {
     <span class="hljs-keyword">if</span> (<span class="hljs-keyword">this</span>.<span class="hljs-attr">state</span>.<span class="hljs-attr">hasError</span>) {
-      <span class="hljs-keyword">return</span> <span class="hljs-punctuation">&lt;</span>h1<span class="hljs-punctuation">&gt;</span>Something went wrong.<span class="hljs-punctuation">&lt;/</span>h1<span class="hljs-punctuation">&gt;</span>;
+      <span class="hljs-keyword">return</span> <span class="hljs-operator">&lt;</span>h1<span class="hljs-operator">&gt;</span>Something went wrong.<span class="hljs-operator">&lt;/</span>h1<span class="hljs-operator">&gt;</span>;
     }
     <span class="hljs-keyword">return</span> <span class="hljs-keyword">this</span>.<span class="hljs-attr">props</span>.<span class="hljs-attr">children</span>;
   }
@@ -1381,23 +1389,23 @@ process.<span class="hljs-title function_">on</span>(<span class="hljs-string">&
 <hr>
 <h2 id="user-session-tracking" class="docmd-heading"><a href="#user-session-tracking" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>User Session Tracking</h2>
 <h3 id="user-session-tracking-session-logger" class="docmd-heading"><a href="#user-session-tracking-session-logger" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Session Logger</h3>
-<pre class="hljs"><code><span class="hljs-keyword">const</span> sessionLogger <span class="hljs-punctuation">=</span> satori.<span class="hljs-title function_">createLogger</span>(<span class="hljs-string">&#039;session&#039;</span>);
+<pre class="hljs"><code class="language-typescript"><span class="hljs-keyword">const</span> sessionLogger <span class="hljs-operator">=</span> satori.<span class="hljs-title function_">createLogger</span>(<span class="hljs-string">&#039;session&#039;</span>);
 
 <span class="hljs-keyword">class</span> SessionTracker {
-  <span class="hljs-keyword">private</span> sessionId<span class="hljs-punctuation">:</span> string;
-  <span class="hljs-keyword">private</span> userId<span class="hljs-punctuation">?:</span> string;
+  <span class="hljs-keyword">private</span> sessionId<span class="hljs-operator">:</span> string;
+  <span class="hljs-keyword">private</span> userId<span class="hljs-operator">?:</span> string;
   
-  <span class="hljs-title function_">startSession</span>(userId<span class="hljs-punctuation">?:</span> string) {
-    <span class="hljs-keyword">this</span>.<span class="hljs-attr">sessionId</span> <span class="hljs-punctuation">=</span> <span class="hljs-title function_">generateSessionId</span>();
-    <span class="hljs-keyword">this</span>.<span class="hljs-attr">userId</span> <span class="hljs-punctuation">=</span> userId;
+  <span class="hljs-title function_">startSession</span>(userId<span class="hljs-operator">?:</span> string) {
+    <span class="hljs-keyword">this</span>.<span class="hljs-attr">sessionId</span> <span class="hljs-operator">=</span> <span class="hljs-title function_">generateSessionId</span>();
+    <span class="hljs-keyword">this</span>.<span class="hljs-attr">userId</span> <span class="hljs-operator">=</span> userId;
     
     sessionLogger.<span class="hljs-title function_">info</span>(<span class="hljs-string">&#039;Session started&#039;</span>, {
-      tags<span class="hljs-punctuation">:</span> [<span class="hljs-string">&#039;session&#039;</span>, <span class="hljs-string">&#039;start&#039;</span>],
-      state<span class="hljs-punctuation">:</span> {
-        sessionId<span class="hljs-punctuation">:</span> <span class="hljs-keyword">this</span>.<span class="hljs-attr">sessionId</span>,
+      tags<span class="hljs-operator">:</span> [<span class="hljs-string">&#039;session&#039;</span>, <span class="hljs-string">&#039;start&#039;</span>],
+      state<span class="hljs-operator">:</span> {
+        sessionId<span class="hljs-operator">:</span> <span class="hljs-keyword">this</span>.<span class="hljs-attr">sessionId</span>,
         userId,
-        userAgent<span class="hljs-punctuation">:</span> navigator.<span class="hljs-attr">userAgent</span>,
-        screenSize<span class="hljs-punctuation">:</span> <span class="hljs-string">`${window.innerWidth}x${window.innerHeight}`</span>
+        userAgent<span class="hljs-operator">:</span> navigator.<span class="hljs-attr">userAgent</span>,
+        screenSize<span class="hljs-operator">:</span> <span class="hljs-string">`${window.innerWidth}x${window.innerHeight}`</span>
       }
     });
     
@@ -1406,66 +1414,66 @@ process.<span class="hljs-title function_">on</span>(<span class="hljs-string">&
     window.<span class="hljs-title function_">addEventListener</span>(<span class="hljs-string">&#039;beforeunload&#039;</span>, <span class="hljs-keyword">this</span>.<span class="hljs-attr">onUnload</span>);
   }
   
-  <span class="hljs-keyword">private</span> onVisibilityChange <span class="hljs-punctuation">=</span> () <span class="hljs-punctuation">=&gt;</span> {
+  <span class="hljs-keyword">private</span> onVisibilityChange <span class="hljs-operator">=</span> () <span class="hljs-operator">=&gt;</span> {
     sessionLogger.<span class="hljs-title function_">info</span>(<span class="hljs-string">`Page ${document.hidden ? &#039;hidden&#039; : &#039;visible&#039;}`</span>, {
-      tags<span class="hljs-punctuation">:</span> [<span class="hljs-string">&#039;session&#039;</span>, <span class="hljs-string">&#039;visibility&#039;</span>],
-      state<span class="hljs-punctuation">:</span> { sessionId<span class="hljs-punctuation">:</span> <span class="hljs-keyword">this</span>.<span class="hljs-attr">sessionId</span> }
+      tags<span class="hljs-operator">:</span> [<span class="hljs-string">&#039;session&#039;</span>, <span class="hljs-string">&#039;visibility&#039;</span>],
+      state<span class="hljs-operator">:</span> { sessionId<span class="hljs-operator">:</span> <span class="hljs-keyword">this</span>.<span class="hljs-attr">sessionId</span> }
     });
   };
   
-  <span class="hljs-keyword">private</span> onUnload <span class="hljs-punctuation">=</span> () <span class="hljs-punctuation">=&gt;</span> {
+  <span class="hljs-keyword">private</span> onUnload <span class="hljs-operator">=</span> () <span class="hljs-operator">=&gt;</span> {
     sessionLogger.<span class="hljs-title function_">info</span>(<span class="hljs-string">&#039;Session ending&#039;</span>, {
-      tags<span class="hljs-punctuation">:</span> [<span class="hljs-string">&#039;session&#039;</span>, <span class="hljs-string">&#039;end&#039;</span>],
-      state<span class="hljs-punctuation">:</span> { sessionId<span class="hljs-punctuation">:</span> <span class="hljs-keyword">this</span>.<span class="hljs-attr">sessionId</span> }
+      tags<span class="hljs-operator">:</span> [<span class="hljs-string">&#039;session&#039;</span>, <span class="hljs-string">&#039;end&#039;</span>],
+      state<span class="hljs-operator">:</span> { sessionId<span class="hljs-operator">:</span> <span class="hljs-keyword">this</span>.<span class="hljs-attr">sessionId</span> }
     });
   };
   
-  <span class="hljs-title function_">trackPageView</span>(path<span class="hljs-punctuation">:</span> string) {
+  <span class="hljs-title function_">trackPageView</span>(path<span class="hljs-operator">:</span> string) {
     sessionLogger.<span class="hljs-title function_">info</span>(<span class="hljs-string">&#039;Page view&#039;</span>, {
-      tags<span class="hljs-punctuation">:</span> [<span class="hljs-string">&#039;session&#039;</span>, <span class="hljs-string">&#039;navigation&#039;</span>],
-      state<span class="hljs-punctuation">:</span> {
-        sessionId<span class="hljs-punctuation">:</span> <span class="hljs-keyword">this</span>.<span class="hljs-attr">sessionId</span>,
+      tags<span class="hljs-operator">:</span> [<span class="hljs-string">&#039;session&#039;</span>, <span class="hljs-string">&#039;navigation&#039;</span>],
+      state<span class="hljs-operator">:</span> {
+        sessionId<span class="hljs-operator">:</span> <span class="hljs-keyword">this</span>.<span class="hljs-attr">sessionId</span>,
         path,
-        referrer<span class="hljs-punctuation">:</span> document.<span class="hljs-attr">referrer</span>
+        referrer<span class="hljs-operator">:</span> document.<span class="hljs-attr">referrer</span>
       }
     });
   }
   
-  <span class="hljs-title function_">trackUserAction</span>(action<span class="hljs-punctuation">:</span> string, details<span class="hljs-punctuation">?:</span> object) {
+  <span class="hljs-title function_">trackUserAction</span>(action<span class="hljs-operator">:</span> string, details<span class="hljs-operator">?:</span> object) {
     sessionLogger.<span class="hljs-title function_">info</span>(action, {
-      tags<span class="hljs-punctuation">:</span> [<span class="hljs-string">&#039;session&#039;</span>, <span class="hljs-string">&#039;user-action&#039;</span>],
-      state<span class="hljs-punctuation">:</span> {
-        sessionId<span class="hljs-punctuation">:</span> <span class="hljs-keyword">this</span>.<span class="hljs-attr">sessionId</span>,
+      tags<span class="hljs-operator">:</span> [<span class="hljs-string">&#039;session&#039;</span>, <span class="hljs-string">&#039;user-action&#039;</span>],
+      state<span class="hljs-operator">:</span> {
+        sessionId<span class="hljs-operator">:</span> <span class="hljs-keyword">this</span>.<span class="hljs-attr">sessionId</span>,
         ...<span class="hljs-attr">details</span>
       }
     });
   }
 }
 
-<span class="hljs-keyword">const</span> tracker <span class="hljs-punctuation">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title function_">SessionTracker</span>();
+<span class="hljs-keyword">const</span> tracker <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title function_">SessionTracker</span>();
 tracker.<span class="hljs-title function_">startSession</span>();
 </code></pre>
 <hr>
 <h2 id="performance-monitoring" class="docmd-heading"><a href="#performance-monitoring" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Performance Monitoring</h2>
 <h3 id="performance-monitoring-performance-logger" class="docmd-heading"><a href="#performance-monitoring-performance-logger" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Performance Logger</h3>
-<pre class="hljs"><code><span class="hljs-keyword">const</span> perfLogger <span class="hljs-punctuation">=</span> satori.<span class="hljs-title function_">createLogger</span>(<span class="hljs-string">&#039;performance&#039;</span>);
+<pre class="hljs"><code class="language-typescript"><span class="hljs-keyword">const</span> perfLogger <span class="hljs-operator">=</span> satori.<span class="hljs-title function_">createLogger</span>(<span class="hljs-string">&#039;performance&#039;</span>);
 
 <span class="hljs-keyword">class</span> PerformanceMonitor {
-  <span class="hljs-keyword">private</span> marks<span class="hljs-punctuation">:</span> Map<span class="hljs-punctuation">&lt;</span>string, number<span class="hljs-punctuation">&gt;</span> <span class="hljs-punctuation">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title function_">Map</span>();
+  <span class="hljs-keyword">private</span> marks<span class="hljs-operator">:</span> Map<span class="hljs-operator">&lt;</span>string, number<span class="hljs-operator">&gt;</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title function_">Map</span>();
   
-  <span class="hljs-title function_">mark</span>(name<span class="hljs-punctuation">:</span> string) {
+  <span class="hljs-title function_">mark</span>(name<span class="hljs-operator">:</span> string) {
     <span class="hljs-keyword">this</span>.<span class="hljs-attr">marks</span>.<span class="hljs-keyword">set</span>(name, performance.<span class="hljs-title function_">now</span>());
   }
   
-  <span class="hljs-title function_">measure</span>(name<span class="hljs-punctuation">:</span> string, startMark<span class="hljs-punctuation">:</span> string) {
-    <span class="hljs-keyword">const</span> startTime <span class="hljs-punctuation">=</span> <span class="hljs-keyword">this</span>.<span class="hljs-attr">marks</span>.<span class="hljs-title function_">get</span>(startMark);
-    <span class="hljs-keyword">if</span> (<span class="hljs-punctuation">!</span>startTime) <span class="hljs-keyword">return</span>;
+  <span class="hljs-title function_">measure</span>(name<span class="hljs-operator">:</span> string, startMark<span class="hljs-operator">:</span> string) {
+    <span class="hljs-keyword">const</span> startTime <span class="hljs-operator">=</span> <span class="hljs-keyword">this</span>.<span class="hljs-attr">marks</span>.<span class="hljs-title function_">get</span>(startMark);
+    <span class="hljs-keyword">if</span> (<span class="hljs-operator">!</span>startTime) <span class="hljs-keyword">return</span>;
     
-    <span class="hljs-keyword">const</span> duration <span class="hljs-punctuation">=</span> performance.<span class="hljs-title function_">now</span>() <span class="hljs-punctuation">-</span> startTime;
+    <span class="hljs-keyword">const</span> duration <span class="hljs-operator">=</span> performance.<span class="hljs-title function_">now</span>() <span class="hljs-operator">-</span> startTime;
     
     perfLogger.<span class="hljs-title function_">info</span>(<span class="hljs-string">`${name}: ${duration.toFixed(2)}ms`</span>, {
-      tags<span class="hljs-punctuation">:</span> [<span class="hljs-string">&#039;performance&#039;</span>, <span class="hljs-string">&#039;timing&#039;</span>],
-      state<span class="hljs-punctuation">:</span> {
+      tags<span class="hljs-operator">:</span> [<span class="hljs-string">&#039;performance&#039;</span>, <span class="hljs-string">&#039;timing&#039;</span>],
+      state<span class="hljs-operator">:</span> {
         name,
         startMark,
         duration
@@ -1475,60 +1483,60 @@ tracker.<span class="hljs-title function_">startSession</span>();
     <span class="hljs-keyword">return</span> duration;
   }
   
-  measureAsync<span class="hljs-punctuation">&lt;</span>T<span class="hljs-punctuation">&gt;</span>(name<span class="hljs-punctuation">:</span> string, <span class="hljs-keyword">fn</span><span class="hljs-punctuation">:</span> () <span class="hljs-punctuation">=&gt;</span> Promise<span class="hljs-punctuation">&lt;</span>T<span class="hljs-punctuation">&gt;</span>)<span class="hljs-punctuation">:</span> Promise<span class="hljs-punctuation">&lt;</span>T<span class="hljs-punctuation">&gt;</span> {
-    <span class="hljs-keyword">const</span> mark <span class="hljs-punctuation">=</span> <span class="hljs-string">`${name}_${Date.now()}`</span>;
+  measureAsync<span class="hljs-operator">&lt;</span>T<span class="hljs-operator">&gt;</span>(name<span class="hljs-operator">:</span> string, <span class="hljs-keyword">fn</span><span class="hljs-operator">:</span> () <span class="hljs-operator">=&gt;</span> Promise<span class="hljs-operator">&lt;</span>T<span class="hljs-operator">&gt;</span>)<span class="hljs-operator">:</span> Promise<span class="hljs-operator">&lt;</span>T<span class="hljs-operator">&gt;</span> {
+    <span class="hljs-keyword">const</span> mark <span class="hljs-operator">=</span> <span class="hljs-string">`${name}_${Date.now()}`</span>;
     <span class="hljs-keyword">this</span>.<span class="hljs-title function_">mark</span>(mark);
     
-    <span class="hljs-keyword">return</span> <span class="hljs-keyword">fn</span>().<span class="hljs-title function_">then</span>(result <span class="hljs-punctuation">=&gt;</span> {
+    <span class="hljs-keyword">return</span> <span class="hljs-keyword">fn</span>().<span class="hljs-title function_">then</span>(result <span class="hljs-operator">=&gt;</span> {
       <span class="hljs-keyword">this</span>.<span class="hljs-title function_">measure</span>(name, mark);
       <span class="hljs-keyword">return</span> result;
-    }).<span class="hljs-keyword">catch</span>(error <span class="hljs-punctuation">=&gt;</span> {
+    }).<span class="hljs-keyword">catch</span>(error <span class="hljs-operator">=&gt;</span> {
       <span class="hljs-keyword">this</span>.<span class="hljs-title function_">measure</span>(<span class="hljs-string">`${name}_error`</span>, mark);
       <span class="hljs-keyword">throw</span> error;
     });
   }
 }
 
-<span class="hljs-keyword">const</span> perf <span class="hljs-punctuation">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title function_">PerformanceMonitor</span>();
+<span class="hljs-keyword">const</span> perf <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title function_">PerformanceMonitor</span>();
 
 <span class="hljs-comment">// Usage</span>
 perf.<span class="hljs-title function_">mark</span>(<span class="hljs-string">&#039;fetch_start&#039;</span>);
-<span class="hljs-keyword">const</span> data <span class="hljs-punctuation">=</span> <span class="hljs-keyword">await</span> <span class="hljs-title function_">fetchData</span>();
+<span class="hljs-keyword">const</span> data <span class="hljs-operator">=</span> <span class="hljs-keyword">await</span> <span class="hljs-title function_">fetchData</span>();
 perf.<span class="hljs-title function_">measure</span>(<span class="hljs-string">&#039;api_fetch&#039;</span>, <span class="hljs-string">&#039;fetch_start&#039;</span>);
 
 <span class="hljs-comment">// Or with async wrapper</span>
-<span class="hljs-keyword">const</span> result <span class="hljs-punctuation">=</span> <span class="hljs-keyword">await</span> perf.<span class="hljs-title function_">measureAsync</span>(<span class="hljs-string">&#039;api_call&#039;</span>, () <span class="hljs-punctuation">=&gt;</span> <span class="hljs-title function_">fetchData</span>());
+<span class="hljs-keyword">const</span> result <span class="hljs-operator">=</span> <span class="hljs-keyword">await</span> perf.<span class="hljs-title function_">measureAsync</span>(<span class="hljs-string">&#039;api_call&#039;</span>, () <span class="hljs-operator">=&gt;</span> <span class="hljs-title function_">fetchData</span>());
 </code></pre>
 <h3 id="performance-monitoring-resource-timing" class="docmd-heading"><a href="#performance-monitoring-resource-timing" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Resource Timing</h3>
-<pre class="hljs"><code><span class="hljs-comment">// Track slow resources</span>
-<span class="hljs-keyword">const</span> observer <span class="hljs-punctuation">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title function_">PerformanceObserver</span>((list) <span class="hljs-punctuation">=&gt;</span> {
+<pre class="hljs"><code class="language-typescript"><span class="hljs-comment">// Track slow resources</span>
+<span class="hljs-keyword">const</span> observer <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title function_">PerformanceObserver</span>((list) <span class="hljs-operator">=&gt;</span> {
   <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> entry <span class="hljs-keyword">of</span> list.<span class="hljs-title function_">getEntries</span>()) {
-    <span class="hljs-keyword">if</span> (entry.<span class="hljs-attr">duration</span> <span class="hljs-punctuation">&gt;</span> <span class="hljs-number">1000</span>) {  <span class="hljs-comment">// Slow resource (&gt;1s)</span>
+    <span class="hljs-keyword">if</span> (entry.<span class="hljs-attr">duration</span> <span class="hljs-operator">&gt;</span> <span class="hljs-number">1000</span>) {  <span class="hljs-comment">// Slow resource (&gt;1s)</span>
       perfLogger.<span class="hljs-title function_">warn</span>(<span class="hljs-string">&#039;Slow resource&#039;</span>, {
-        tags<span class="hljs-punctuation">:</span> [<span class="hljs-string">&#039;performance&#039;</span>, <span class="hljs-string">&#039;slow&#039;</span>, <span class="hljs-string">&#039;resource&#039;</span>],
-        state<span class="hljs-punctuation">:</span> {
-          name<span class="hljs-punctuation">:</span> entry.<span class="hljs-attr">name</span>,
-          <span class="hljs-keyword">type</span><span class="hljs-punctuation">:</span> entry.<span class="hljs-attr">entryType</span>,
-          duration<span class="hljs-punctuation">:</span> entry.<span class="hljs-attr">duration</span>,
-          size<span class="hljs-punctuation">:</span> entry.<span class="hljs-attr">transferSize</span>
+        tags<span class="hljs-operator">:</span> [<span class="hljs-string">&#039;performance&#039;</span>, <span class="hljs-string">&#039;slow&#039;</span>, <span class="hljs-string">&#039;resource&#039;</span>],
+        state<span class="hljs-operator">:</span> {
+          name<span class="hljs-operator">:</span> entry.<span class="hljs-attr">name</span>,
+          <span class="hljs-keyword">type</span><span class="hljs-operator">:</span> entry.<span class="hljs-attr">entryType</span>,
+          duration<span class="hljs-operator">:</span> entry.<span class="hljs-attr">duration</span>,
+          size<span class="hljs-operator">:</span> entry.<span class="hljs-attr">transferSize</span>
         }
       });
     }
   }
 });
 
-observer.<span class="hljs-title function_">observe</span>({ entryTypes<span class="hljs-punctuation">:</span> [<span class="hljs-string">&#039;resource&#039;</span>] });
+observer.<span class="hljs-title function_">observe</span>({ entryTypes<span class="hljs-operator">:</span> [<span class="hljs-string">&#039;resource&#039;</span>] });
 </code></pre>
 <hr>
 <h2 id="debug-mode" class="docmd-heading"><a href="#debug-mode" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Debug Mode</h2>
 <h3 id="debug-mode-conditional-debugging" class="docmd-heading"><a href="#debug-mode-conditional-debugging" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Conditional Debugging</h3>
-<pre class="hljs"><code><span class="hljs-keyword">const</span> DEBUG <span class="hljs-punctuation">=</span> localStorage.<span class="hljs-title function_">getItem</span>(<span class="hljs-string">&#039;satori_debug&#039;</span>) <span class="hljs-punctuation">===</span> <span class="hljs-string">&#039;true&#039;</span>;
+<pre class="hljs"><code class="language-typescript"><span class="hljs-keyword">const</span> DEBUG <span class="hljs-operator">=</span> localStorage.<span class="hljs-title function_">getItem</span>(<span class="hljs-string">&#039;satori_debug&#039;</span>) <span class="hljs-operator">===</span> <span class="hljs-string">&#039;true&#039;</span>;
 
-<span class="hljs-keyword">const</span> satori <span class="hljs-punctuation">=</span> <span class="hljs-title function_">createSatori</span>({
-  logLevel<span class="hljs-punctuation">:</span> DEBUG <span class="hljs-punctuation">?</span> <span class="hljs-string">&#039;debug&#039;</span> <span class="hljs-punctuation">:</span> <span class="hljs-string">&#039;info&#039;</span>,
-  persistence<span class="hljs-punctuation">:</span> {
-    enabled<span class="hljs-punctuation">:</span> DEBUG,
-    adapter<span class="hljs-punctuation">:</span> <span class="hljs-string">&#039;console&#039;</span>
+<span class="hljs-keyword">const</span> satori <span class="hljs-operator">=</span> <span class="hljs-title function_">createSatori</span>({
+  logLevel<span class="hljs-operator">:</span> DEBUG <span class="hljs-operator">?</span> <span class="hljs-string">&#039;debug&#039;</span> <span class="hljs-operator">:</span> <span class="hljs-string">&#039;info&#039;</span>,
+  persistence<span class="hljs-operator">:</span> {
+    enabled<span class="hljs-operator">:</span> DEBUG,
+    adapter<span class="hljs-operator">:</span> <span class="hljs-string">&#039;console&#039;</span>
   }
 });
 
@@ -1537,25 +1545,25 @@ observer.<span class="hljs-title function_">observe</span>({ entryTypes<span cla
 <span class="hljs-comment">// location.reload()</span>
 </code></pre>
 <h3 id="debug-mode-debug-utilities" class="docmd-heading"><a href="#debug-mode-debug-utilities" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Debug Utilities</h3>
-<pre class="hljs"><code><span class="hljs-comment">// Add to window for console access</span>
-<span class="hljs-keyword">if</span> (<span class="hljs-keyword">typeof</span> window <span class="hljs-punctuation">!==</span> <span class="hljs-string">&#039;undefined&#039;</span>) {
-  (window <span class="hljs-keyword">as</span> any).<span class="hljs-attr">satoriDebug</span> <span class="hljs-punctuation">=</span> {
+<pre class="hljs"><code class="language-typescript"><span class="hljs-comment">// Add to window for console access</span>
+<span class="hljs-keyword">if</span> (<span class="hljs-keyword">typeof</span> window <span class="hljs-operator">!==</span> <span class="hljs-string">&#039;undefined&#039;</span>) {
+  (window <span class="hljs-keyword">as</span> any).<span class="hljs-attr">satoriDebug</span> <span class="hljs-operator">=</span> {
     satori,
-    getEvents<span class="hljs-punctuation">:</span> () <span class="hljs-punctuation">=&gt;</span> satori.<span class="hljs-title function_">getEvents</span>(),
-    getMetrics<span class="hljs-punctuation">:</span> () <span class="hljs-punctuation">=&gt;</span> satori.<span class="hljs-title function_">getMetrics</span>(),
-    filterByLevel<span class="hljs-punctuation">:</span> (level<span class="hljs-punctuation">:</span> string) <span class="hljs-punctuation">=&gt;</span> 
-      satori.<span class="hljs-title function_">getEvents</span>().<span class="hljs-title function_">filter</span>(e <span class="hljs-punctuation">=&gt;</span> e.<span class="hljs-attr">level</span> <span class="hljs-punctuation">===</span> level),
-    filterByScope<span class="hljs-punctuation">:</span> (scope<span class="hljs-punctuation">:</span> string) <span class="hljs-punctuation">=&gt;</span> 
-      satori.<span class="hljs-title function_">getEvents</span>().<span class="hljs-title function_">filter</span>(e <span class="hljs-punctuation">=&gt;</span> e.<span class="hljs-attr">scope</span>.<span class="hljs-title function_">startsWith</span>(scope)),
-    exportEvents<span class="hljs-punctuation">:</span> () <span class="hljs-punctuation">=&gt;</span> {
-      <span class="hljs-keyword">const</span> blob <span class="hljs-punctuation">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title function_">Blob</span>(
-        [JSON.<span class="hljs-title function_">stringify</span>(satori.<span class="hljs-title function_">getEvents</span>(), <span class="hljs-keyword">null</span>, <span class="hljs-number">2</span>)],
-        { <span class="hljs-keyword">type</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&#039;application/json&#039;</span> }
+    getEvents<span class="hljs-operator">:</span> () <span class="hljs-operator">=&gt;</span> satori.<span class="hljs-title function_">getEvents</span>(),
+    getMetrics<span class="hljs-operator">:</span> () <span class="hljs-operator">=&gt;</span> satori.<span class="hljs-title function_">getMetrics</span>(),
+    filterByLevel<span class="hljs-operator">:</span> (level<span class="hljs-operator">:</span> string) <span class="hljs-operator">=&gt;</span> 
+      satori.<span class="hljs-title function_">getEvents</span>().<span class="hljs-title function_">filter</span>(e <span class="hljs-operator">=&gt;</span> e.<span class="hljs-attr">level</span> <span class="hljs-operator">===</span> level),
+    filterByScope<span class="hljs-operator">:</span> (scope<span class="hljs-operator">:</span> string) <span class="hljs-operator">=&gt;</span> 
+      satori.<span class="hljs-title function_">getEvents</span>().<span class="hljs-title function_">filter</span>(e <span class="hljs-operator">=&gt;</span> e.<span class="hljs-attr">scope</span>.<span class="hljs-title function_">startsWith</span>(scope)),
+    exportEvents<span class="hljs-operator">:</span> () <span class="hljs-operator">=&gt;</span> {
+      <span class="hljs-keyword">const</span> blob <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title function_">Blob</span>(
+        [JSON.<span class="hljs-title function_">stringify</span>(satori.<span class="hljs-title function_">getEvents</span>(), <span class="hljs-literal">null</span>, <span class="hljs-number">2</span>)],
+        { <span class="hljs-keyword">type</span><span class="hljs-operator">:</span> <span class="hljs-string">&#039;application/json&#039;</span> }
       );
-      <span class="hljs-keyword">const</span> url <span class="hljs-punctuation">=</span> URL.<span class="hljs-title function_">createObjectURL</span>(blob);
-      <span class="hljs-keyword">const</span> a <span class="hljs-punctuation">=</span> document.<span class="hljs-title function_">createElement</span>(<span class="hljs-string">&#039;a&#039;</span>);
-      a.<span class="hljs-attr">href</span> <span class="hljs-punctuation">=</span> url;
-      a.<span class="hljs-attr">download</span> <span class="hljs-punctuation">=</span> <span class="hljs-string">`satori-events-${Date.now()}.json`</span>;
+      <span class="hljs-keyword">const</span> url <span class="hljs-operator">=</span> URL.<span class="hljs-title function_">createObjectURL</span>(blob);
+      <span class="hljs-keyword">const</span> a <span class="hljs-operator">=</span> document.<span class="hljs-title function_">createElement</span>(<span class="hljs-string">&#039;a&#039;</span>);
+      a.<span class="hljs-attr">href</span> <span class="hljs-operator">=</span> url;
+      a.<span class="hljs-attr">download</span> <span class="hljs-operator">=</span> <span class="hljs-string">`satori-events-${Date.now()}.json`</span>;
       a.<span class="hljs-title function_">click</span>();
     }
   };
@@ -1564,7 +1572,7 @@ observer.<span class="hljs-title function_">observe</span>({ entryTypes<span cla
 }
 </code></pre>
 <h3 id="debug-mode-query-events-from-console" class="docmd-heading"><a href="#debug-mode-query-events-from-console" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Query Events from Console</h3>
-<pre class="hljs"><code><span class="hljs-comment">// In browser console:</span>
+<pre class="hljs"><code class="language-typescript"><span class="hljs-comment">// In browser console:</span>
 satoriDebug.<span class="hljs-title function_">getEvents</span>()
 satoriDebug.<span class="hljs-title function_">filterByLevel</span>(<span class="hljs-string">&#039;error&#039;</span>)
 satoriDebug.<span class="hljs-title function_">filterByScope</span>(<span class="hljs-string">&#039;auth&#039;</span>)
@@ -1593,14 +1601,14 @@ satoriDebug.<span class="hljs-title function_">exportEvents</span>()
   <path d="M19 12H5" />
 </svg>
 
-                        <span><small>previous</small><strong>
+                        <span><small>Previous</small><strong>
                             Advanced Features
                           </strong></span>
                       </a>
                     
                     
                       <a href="../../api/core/" class="next-page">
-                        <span><small>next</small>
+                        <span><small>Next</small>
                           <strong>
                             Core API
                           </strong></span>
@@ -1626,12 +1634,16 @@ satoriDebug.<span class="hljs-title function_">exportEvents</span>()
                   </div>
                 
               </div>
+              
+              
               <div class="toc-sidebar">
                 
+                
+                  
 
 
   <div class="toc-container">
-    <h2 class="toc-title">onThisPage<span class="mobile-view toc-menu-button float-right">
+    <h2 class="toc-title">On This Page<span class="mobile-view toc-menu-button float-right">
 <svg class="lucide-icon icon-chevron-down " width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
   class="lucide lucide-chevron-down"
   xmlns="http://www.w3.org/2000/svg"
@@ -1756,18 +1768,21 @@ satoriDebug.<span class="hljs-title function_">exportEvents</span>()
     </ul>
   </div>
 
+                
+                
               </div>
+              
             </div>
             <div class="page-footer-actions">
               
               
-                <span class="git-last-updated" data-timestamp="1796514502000">
+                <span class="git-last-updated" data-timestamp="1796514611000">
                   <svg class="git-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10"></circle>
                     <polyline points="12 6 12 12 16 14"></polyline>
                   </svg>
                   <span class="git-label">Last updated:</span>
-                  <span class="git-time" data-timestamp="1796514502000"></span>
+                  <span class="git-time" data-timestamp="1796514611000"></span>
                   
                   <div class="git-commit-tooltip" role="tooltip">
                     <div class="git-tooltip-title">Recent commits</div>
@@ -1780,10 +1795,10 @@ satoriDebug.<span class="hljs-title function_">exportEvents</span>()
                             
                           </div>
                           <div class="git-commit-details">
-                            <div class="git-commit-message" title="Update dependency ts-jest to v29.4.15 (#26)">Update dependency ts-jest to v29.4.15...</div>
+                            <div class="git-commit-message" title="Update dependency @docmd/core to ^0.10.0 (#27)">Update dependency @docmd/core to ^0.1...</div>
                             <div class="git-commit-meta">
                               <span class="git-commit-author">renovate[bot]</span>
-                              <span class="git-commit-date" data-timestamp="1796514502000"></span>
+                              <span class="git-commit-date" data-timestamp="1796514611000"></span>
                             </div>
                           </div>
                         </li>
@@ -1826,7 +1841,7 @@ satoriDebug.<span class="hljs-title function_">exportEvents</span>()
     <div class="user-footer">Built with <a href="https://docmd.io">docmd</a>. <a href="https://github.com/Nisoku/Satori">View on GitHub</a>.</div>
     
       <div class="branding-footer">
-        builtWith <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path><path d="M12 5 9.04 7.96a2.17 2.17 0 0 0 0 3.08c.82.82 2.13.85 3 .07l2.07-1.9a2.82 2.82 0 0 1 3.79 0l2.96 2.66"></path><path d="m18 15-2-2"></path><path d="m15 18-2-2"></path></svg> <a href="https://docmd.io" target="_blank" rel="noopener">docmd.</a>
+        Built with <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path><path d="M12 5 9.04 7.96a2.17 2.17 0 0 0 0 3.08c.82.82 2.13.85 3 .07l2.07-1.9a2.82 2.82 0 0 1 3.79 0l2.96 2.66"></path><path d="m18 15-2-2"></path><path d="m15 18-2-2"></path></svg> <a href="https://docmd.io" target="_blank" rel="noopener">docmd.</a>
       </div>
     
   </div>
@@ -1835,38 +1850,16 @@ satoriDebug.<span class="hljs-title function_">exportEvents</span>()
         </div>
       </div>
       
-      <script src="../../assets/js/docmd-main.js?v=mxb2d687"></script>
       
-      <script src="../../assets/js/docmd-git.js?v=mxb2d687"></script>
-      <script src="../../assets/js/docmd-image-lightbox.js?v=mxb2d687" ></script>
-<script src="https://cdn.jsdelivr.net/npm/minisearch@7.2.0/dist/umd/index.min.js" ></script>
-<script src="../../assets/js/docmd-search.js?v=mxb2d687" ></script>
-<script src="../../assets/js/init-mermaid.js?v=mxb2d687" type="module"></script>
-<script src="../../assets/js/docmd-git.js?v=mxb2d687" type="module"></script>
-
-  <!-- Search Modal (Injected by @docmd/plugin-search) -->
-  <div id="docmd-search-modal" class="docmd-search-modal" style="display: none;" data-semantic="true" data-show-confidence="false" data-show-filters="true"
-       data-search-placeholder="Search documentation..."
-       data-search-no-results="No results found."
-       data-search-error="Failed to load search index."
-       data-search-initial="Type to start searching..."
-       data-search-navigate="to navigate"
-       data-search-escape="to close">
-      <div class="docmd-search-box">
-          <div class="docmd-search-header">
-              <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-icon icon-search"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
-              <input type="text" id="docmd-search-input" placeholder="Search documentation..." autocomplete="off" spellcheck="false">
-              <button onclick="window.closeDocmdSearch()" class="docmd-search-close" aria-label="Close search">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-icon icon-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
-              </button>
-          </div>
-          <div id="docmd-search-results" class="docmd-search-results"></div>
-          <div class="docmd-search-footer">
-              <span><kbd class="docmd-kbd">↑</kbd> <kbd class="docmd-kbd">↓</kbd> to navigate</span>
-              <span><kbd class="docmd-kbd">ESC</kbd> to close</span>
-          </div>
-      </div>
-  </div>
+      <script>window.__DOCMD_VARIABLES__ = {"docmd":{"version":"0.10.2","buildTime":"2026-12-05T23:50:58.933Z","buildDate":"2026-12-05","buildYear":"2026","gitCommit":"f8d64d8","gitBranch":"main"},"DOCMD_VERSION":"0.10.2","BUILD_YEAR":"2026","BUILD_DATE":"2026-12-05","GIT_COMMIT":"f8d64d8","GIT_BRANCH":"main","git":{"commit":"f8d64d8","branch":"main"},"site":{"title":"Satori","base":"/Satori/docs/"},"page":{"title":"Examples","slug":"/Satori/docs/guide/examples/","path":"guide/examples/index.html"},"frontmatter":{"title":"Examples","description":"Real-world examples and patterns for using Satori","_git":{"lastUpdated":"2026-12-05T23:50:11.000Z","lastUpdatedTimestamp":1796514611000,"commits":[{"hash":"f8d64d8a988754759ebefb1317eb5ea343d501e2","shortHash":"f8d64d8","author":"renovate[bot]","email":"29139614+renovate[bot]@users.noreply.github.com","date":"2026-12-05T23:50:11.000Z","timestamp":1796514611000,"message":"Update dependency @docmd/core to ^0.10.0 (#27)","avatarUrl":"https://www.gravatar.com/avatar/8555d8629c2fc48c5a5a2280a4715590?d=mp&s=64"}]}}};</script>
+      
+      <script src="../../assets/js/docmd-runtime.js?v=mxb2fygn"></script>
+      <script src="../../assets/js/docmd-main.js?v=mxb2fygn"></script>
+      
+      <script src="../../assets/js/docmd-git.js?v=mxb2fygn"></script>
+      <script src="../../assets/js/docmd-image-lightbox.js?v=mxb2fygn" ></script>
+<script src="../../assets/js/docmd-git.js?v=mxb2fygn" ></script>
+<script src="../../assets/js/docmd-ai.js?v=mxb2fygn" ></script>
 
     <script>
       (function() {
@@ -1916,6 +1909,9 @@ satoriDebug.<span class="hljs-title function_">exportEvents</span>()
     </script>
 
 <script>window.__git_config={"repo":"https://github.com/Nisoku/Satori/edit/main/Docs/docs","branch":"main","editLink":true,"lastUpdated":true,"commitHistory":true,"maxCommits":5,"dateFormat":"relative"};window.__git_i18n={"lastUpdated":"Last updated","recentCommits":"Recent commits","viewCommitHistory":"View commit history","editOnGitHub":"Edit on GitHub","editOnGitLab":"Edit on GitLab","editOnBitbucket":"Edit on Bitbucket","editThisPage":"Edit this page","justNow":"just now","minutesAgo":"{n}m ago","hoursAgo":"{n}h ago","daysAgo":"{n}d ago"}</script>
+<div id="docmd-ai-root"></div><script>window.__docmd_ai_config={"endpoint":"","cloud":{},"captcha":true,"position":"bottom-center","siteTitle":"Satori","siteBase":"/Satori/docs/","siteUrl":"https://nisoku.org/Satori/docs","versions":null,"i18n":null,"navigation":[{"title":"Home","path":"/","icon":"home"},{"title":"Interactive Demo","path":"https://nisoku.org/Satori/demo/","icon":"play-circle","external":true},{"title":"Getting Started","icon":"rocket","children":[{"title":"Quick Start","path":"/getting-started/quickstart/","icon":"play"},{"title":"Configuration","path":"/getting-started/configuration/","icon":"settings"}]},{"title":"Guide","icon":"book-open","children":[{"title":"Overview","path":"/guide/","icon":"book"},{"title":"State Watching","path":"/guide/watching/","icon":"eye"},{"title":"Causal Linking","path":"/guide/causal/","icon":"git-branch"},{"title":"Filtering Events","path":"/guide/filtering/","icon":"filter"},{"title":"Advanced Features","path":"/guide/advanced/","icon":"zap"},{"title":"Examples","path":"/guide/examples/","icon":"code"}]},{"title":"API Reference","icon":"file-code","children":[{"title":"Core API","path":"/api/core/","icon":"box"},{"title":"Filters","path":"/api/filters/","icon":"filter"}]},{"title":"GitHub","path":"https://github.com/Nisoku/Satori","icon":"github","external":true}],"searchCapabilities":{"keyword":true,"semantic":false},"isWorkspace":false,"workspaceProjects":[],"messageActions":false,"fetchExternalUrls":false,"contextLimit":5};</script>
+      
+      
       
   </body>
 </html>

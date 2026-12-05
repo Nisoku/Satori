@@ -1,5 +1,0 @@
-User-agent: *
-Allow: /
-
-# Sitemap
-Sitemap: https://nisoku.org/Satori/docs/sitemap.xml

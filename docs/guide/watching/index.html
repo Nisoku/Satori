@@ -10,61 +10,8 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8">
-    <meta name="generator" content="docmd v0.5.x">
+    <meta name="generator" content="docmd v0.10.2">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script>/**
- * --------------------------------------------------------------------
- * docmd : the zero-config documentation engine.
- *
- * @package     @docmd/core (and ecosystem)
- * @website     https://docmd.io
- * @repository  https://github.com/docmd-io/docmd
- * @license     MIT
- * @copyright   Copyright (c) 2025-present docmd.io
- *
- * [docmd-source] - Please do not remove this header.
- * --------------------------------------------------------------------
- */
-
-(function () {
-  try {
-    // 1. Determine Theme
-    var localValue = localStorage.getItem('docmd-theme');
-    var configValue = window.DOCMD_DEFAULT_MODE || 'light';
-    var theme = localValue ? localValue : configValue;
-
-    if (theme === 'system') {
-      theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    }
-
-    // 2. Apply to Root
-    document.documentElement.setAttribute('data-theme', theme);
-
-    // 3. Highlight.js Toggle Strategy
-    var lightLink = document.getElementById('hljs-light');
-    var darkLink = document.getElementById('hljs-dark');
-
-    if (lightLink && darkLink) {
-      if (theme === 'dark') {
-        lightLink.disabled = true;
-        darkLink.disabled = false;
-      } else {
-        lightLink.disabled = false;
-        darkLink.disabled = true;
-      }
-    }
-
-    document.documentElement.style.visibility = "visible";
-  } catch (e) {
-    document.documentElement.style.visibility = "visible";
-    console.error('Theme init failed', e);
-  }
-})();</script>
-    <style>
-      html {
-        visibility: hidden;
-      }
-    </style>
     
     <script>
       var root = "../../";
@@ -72,45 +19,28 @@
       if (root === '') root = './';
       window.DOCMD_ROOT = root;
 
-      var siteRoot = "../../";
-      if (siteRoot && !siteRoot.endsWith('/')) siteRoot += '/';
-      if (siteRoot === '') siteRoot = './';
-      window.DOCMD_SITE_ROOT = siteRoot;
+      window.DOCMD_SITE_ROOT = "/Satori/docs/";
 
       window.DOCMD_APPEARANCE = "system";
       window.DOCMD_VERSION_ROOT = "/";
-      window.DOCMD_BASE = "/";
+      window.DOCMD_BASE = "/Satori/docs/";
       window.DOCMD_LOCALE = "";
       window.DOCMD_DEFAULT_LOCALE = "";
     </script>
-    <title>
-      State Watching : Satori
-    </title>
-    <link id="site-favicon" rel="icon" href="../../assets/icons/favicon.svg?v=mxb2d687">
-    <link rel="stylesheet" href="../../assets/css/docmd-main.css?v=mxb2d687">
-    
-    <link rel="stylesheet" href="../../assets/css/docmd-git.css?v=mxb2d687">
-    
-    <link rel="stylesheet" href="../../assets/css/docmd-highlight-light.css?v=mxb2d687" id="hljs-light" >
-    <link rel="stylesheet" href="../../assets/css/docmd-highlight-dark.css?v=mxb2d687" id="hljs-dark" disabled>
+    <style>
+      html {
+        visibility: hidden;
+      }
+    </style>
+    <title>State Watching - Satori</title>
     
     
-<meta name="description" content="Automatically track and log state changes">
-<link rel="canonical" href="https://nisoku.org/Satori/docs/guide/watching/">
-<meta property="og:title" content="State Watching - Satori">
-<meta property="og:description" content="Automatically track and log state changes">
-<meta property="og:url" content="https://nisoku.org/Satori/docs/guide/watching/">
-<meta property="og:type" content="website">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="State Watching - Satori">
-<meta name="twitter:description" content="Automatically track and log state changes">
 
-
-
-<link rel="stylesheet" href="../../assets/css/docmd-theme-ruby.css?v=mxb2d687" >
-<link rel="stylesheet" href="../../assets/css/docmd-git.css?v=mxb2d687" >
-<link rel="stylesheet" href="../../assets/css/docmd-openapi.css?v=mxb2d687" >
-
+    <link id="site-favicon" rel="icon" href="../../assets/icons/favicon.svg?v=mxb2fygn">
+    <link rel="stylesheet" href="../../assets/css/docmd-main.css?v=mxb2fygn">
+    
+    <link rel="stylesheet" href="../../assets/css/docmd-highlight-light.css?v=mxb2fygn" id="hljs-light" >
+    <link rel="stylesheet" href="../../assets/css/docmd-highlight-dark.css?v=mxb2fygn" id="hljs-dark" disabled>
     
     <script>/**
  * --------------------------------------------------------------------
@@ -129,9 +59,27 @@
 (function () {
   try {
     // 1. Determine Theme
+    //
+    // Resolve from three sources, in priority order:
+    //   1. localStorage explicit user choice (light / dark)
+    //   2. window.DOCMD_APPEARANCE  (current canonical name, set by EJS templates)
+    //   3. window.DOCMD_DEFAULT_MODE (legacy alias kept for pre-0.8.7 outputs)
+    //   4. 'light' as the final fallback
+    //
+    // Note: localStorage is only honoured when it holds an explicit
+    // 'light' or 'dark' value. A stored 'system' value (from a prior
+    // session where the user picked "follow system") must NOT win over
+    // a freshly resolved config value — the resolved value will itself
+    // be 'system' in that case and the OS preference check below takes
+    // over, so this is a no-op for the in-session behaviour but keeps
+    // any future storage migration simple.
     var localValue = localStorage.getItem('docmd-theme');
-    var configValue = window.DOCMD_DEFAULT_MODE || 'light';
-    var theme = localValue ? localValue : configValue;
+    var configValue = window.DOCMD_APPEARANCE
+      || window.DOCMD_DEFAULT_MODE
+      || 'light';
+    var theme = (localValue === 'light' || localValue === 'dark')
+      ? localValue
+      : configValue;
 
     if (theme === 'system') {
       theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
@@ -160,26 +108,41 @@
     console.error('Theme init failed', e);
   }
 })();</script>
+    
+
+
+<link rel="stylesheet" href="../../assets/css/docmd-theme-ruby.css?v=mxb2fygn" >
+<link rel="stylesheet" href="../../assets/css/docmd-git.css?v=mxb2fygn" >
+<link rel="stylesheet" href="../../assets/css/docmd-openapi.css?v=mxb2fygn" >
+<link rel="stylesheet" href="../../assets/css/docmd-ai.css?v=mxb2fygn" >
+
+    
+    
   </head>
   <body
     class="sidebar-collapsible"
     data-default-collapsed="false"
     data-copy-code-enabled="true" data-spa-enabled="true" data-source-file="docs/guide/watching.md">
 
-    <a href="#main-content" class="skip-link">skipToContent</a>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    
+    
+
+    
 
     
     
       <aside class="sidebar">
         <div class="sidebar-header">
           
-            <a href="./" class="logo-link">
+<a href="" class="logo-link">
               <img
                 src="../../assets/images/satori-logo-light.svg"
-                alt="Satori" class="logo-light" >
+                alt="Satori" class="logo logo-light light-logo" >
               <img
                 src="../../assets/images/satori-logo-dark.svg"
-                alt="Satori" class="logo-dark" >
+                alt="Satori" class="logo logo-dark dark-logo" >
             </a>
           
           <span class="mobile-view sidebar-menu-button float-right">
@@ -208,10 +171,11 @@
           
           
           
+          
         </div>
         
 
-<nav class="sidebar-nav" aria-label="mainNavigation">
+<nav class="sidebar-nav" aria-label="Main Navigation">
   <ul>
     
       <li class="" >
@@ -250,7 +214,7 @@
       <li class="" >
       
         <a href="https://nisoku.org/Satori/demo/" class=" "
-          target=&quot;_blank&quot; rel=&quot;noopener&quot;>
+          target="_blank" rel="noopener">
            
 <svg class="lucide-icon icon-play-circle " width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
   class="lucide lucide-circle-play"
@@ -433,8 +397,8 @@
   stroke-linecap="round"
   stroke-linejoin="round"
 >
-  <path d="M12 7v14" />
-  <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
+  <path d="M12 5v16" />
+  <path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" />
 </svg>
 
           
@@ -613,7 +577,7 @@
   stroke-linecap="round"
   stroke-linejoin="round"
 >
-  <path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />
+  <path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" />
 </svg>
 
           
@@ -788,24 +752,8 @@
       <li class="" >
       
         <a href="https://github.com/Nisoku/Satori" class=" "
-          target=&quot;_blank&quot; rel=&quot;noopener&quot;>
+          target="_blank" rel="noopener">
            
-<svg class="lucide-icon icon-github " width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
-  class="lucide lucide-github"
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
->
-  <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
-  <path d="M9 18c-4.51 2-5-2-7-2" />
-</svg>
-
           
           <span class="nav-item-title">
             GitHub
@@ -843,17 +791,19 @@
           
           
           
+          
         </div>
       </aside>
       
       <div class="main-content-wrapper">
         
         
+        
           <header class="page-header">
             <div class="header-left">
               
                 <button id="sidebar-toggle-button" class="sidebar-toggle-button"
-                  aria-label="toggleSidebar">
+                  aria-label="Toggle Sidebar">
                   
 <svg class="lucide-icon icon-chevron-left " width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
   class="lucide lucide-chevron-left"
@@ -885,7 +835,7 @@
 
 <div class="docmd-options-menu">
     
-    <button class="docmd-search-trigger" aria-label="search">
+    <button class="docmd-search-trigger" aria-label="Search">
         
 <svg class="lucide-icon icon-search " width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
   class="lucide lucide-search"
@@ -903,7 +853,7 @@
   <circle cx="11" cy="11" r="8" />
 </svg>
 
-        <span class="search-label">search</span>
+        <span class="search-label">Search</span>
         <span class="search-keys"><kbd class="docmd-kbd">⌘</kbd><kbd class="docmd-kbd">K</kbd></span>
     </button>
     
@@ -913,7 +863,7 @@
     
 
     
-    <button class="theme-toggle-button" aria-label="toggleTheme">
+    <button class="theme-toggle-button" aria-label="Toggle theme" title="Toggle theme">
         
 <svg class="lucide-icon icon-sun icon-sun" width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
   class="lucide lucide-sun"
@@ -957,6 +907,8 @@
     
 
     
+
+    
 </div>
 
               
@@ -967,17 +919,19 @@
           <main class="content-area" id="main-content">
             <div class="content-layout">
               <div class="main-content">
-                
-                  <nav aria-label="breadcrumb" class="docmd-breadcrumbs">
-                    <ol>
-                      
-                      
-                        <li class="breadcrumb-item " >
-                          
-                            <span>Guide</span>
-                          
-                          
-                            <span class="breadcrumb-separator">
+                <div class="docmd-breadcrumbs-row">
+                  <div id="docmd-raw-markdown" data-content="---%0Atitle%3A%20%22State%20Watching%22%0Adescription%3A%20%22Automatically%20track%20and%20log%20state%20changes%22%0A---%0A%0AOne%20of%20Satori&#039;s%20most%20powerful%20features%20is%20the%20ability%20to%20automatically%20detect%20and%20log%20state%20changes.%0A%0A%23%23%20Basic%20Watching%0A%0AUse%20%60watch()%60%20to%20monitor%20a%20value%20and%20automatically%20log%20when%20it%20changes%3A%0A%0A%60%60%60typescript%0Aconst%20store%20%3D%20%7B%20count%3A%200%20%7D%3B%0A%0A%2F%2F%20Watch%20the%20count%20value%0Aconst%20handle%20%3D%20logger.watch(()%20%3D%3E%20store.count%2C%20&#039;counter&#039;)%3B%0A%0A%2F%2F%20Changes%20are%20automatically%20logged%0Astore.count%20%3D%201%3B%20%20%2F%2F%20Logs%3A%20%22counter%3A%200%20-%3E%201%22%0Astore.count%20%3D%205%3B%20%20%2F%2F%20Logs%3A%20%22counter%3A%201%20-%3E%205%22%0A%0A%2F%2F%20Stop%20watching%20when%20done%0Ahandle.dispose()%3B%0A%60%60%60%0A%0A%23%23%20How%20It%20Works%0A%0ASatori%20polls%20the%20watched%20value%20at%20a%20configurable%20interval%20(default%3A%20250ms).%20When%20it%20detects%20a%20change%20using%20deep%20equality%20comparison%2C%20it%20automatically%20creates%20a%20log%20entry.%0A%0A%60%60%60typescript%0Aconst%20satori%20%3D%20createSatori(%7B%0A%20%20pollingInterval%3A%20100%20%20%2F%2F%20Check%20every%20100ms%0A%7D)%3B%0A%60%60%60%0A%0A%23%23%20Watching%20Objects%0A%0AWatch%20complex%20objects.%20Satori%20uses%20deep%20equality%3A%0A%0A%60%60%60typescript%0Aconst%20user%20%3D%20%7B%20name%3A%20&#039;Alice&#039;%2C%20settings%3A%20%7B%20theme%3A%20&#039;dark&#039;%20%7D%20%7D%3B%0A%0Alogger.watch(()%20%3D%3E%20user%2C%20&#039;user&#039;)%3B%0A%0A%2F%2F%20Deep%20changes%20are%20detected%0Auser.settings.theme%20%3D%20&#039;light&#039;%3B%20%20%2F%2F%20Logs%20the%20change%0A%60%60%60%0A%0A%23%23%20Watching%20Computed%20Values%0A%0AWatch%20derived%20or%20computed%20values%3A%0A%0A%60%60%60typescript%0Aconst%20items%20%3D%20%5B1%2C%202%2C%203%2C%204%2C%205%5D%3B%0A%0A%2F%2F%20Watch%20the%20sum%0Alogger.watch(()%20%3D%3E%20items.reduce((a%2C%20b)%20%3D%3E%20a%20%2B%20b%2C%200)%2C%20&#039;total&#039;)%3B%0A%0A%2F%2F%20Watch%20the%20length%0Alogger.watch(()%20%3D%3E%20items.length%2C%20&#039;itemCount&#039;)%3B%0A%0Aitems.push(6)%3B%20%20%2F%2F%20Both%20watchers%20will%20log%0A%60%60%60%0A%0A%23%23%20Conditional%20Watching%20with%20%60when()%60%0A%0AUse%20%60when()%60%20to%20watch%20for%20a%20condition%20and%20trigger%20a%20callback%3A%0A%0A%60%60%60typescript%0Alet%20temperature%20%3D%2020%3B%0A%0A%2F%2F%20Trigger%20when%20temperature%20exceeds%20threshold%0Alogger.when(%0A%20%20()%20%3D%3E%20temperature%2C%0A%20%20(prev%2C%20current)%20%3D%3E%20current%20%3E%2030%2C%0A%20%20()%20%3D%3E%20%7B%0A%20%20%20%20sendAlert(&#039;Temperature%20too%20high!&#039;)%3B%0A%20%20%7D%0A)%3B%0A%0Atemperature%20%3D%2035%3B%20%20%2F%2F%20Triggers%20the%20callback%0A%60%60%60%0A%0A%23%23%20Multiple%20Watchers%0A%0ACreate%20multiple%20watchers%20for%20different%20values%3A%0A%0A%60%60%60typescript%0Aconst%20state%20%3D%20%7B%0A%20%20user%3A%20null%2C%0A%20%20cart%3A%20%5B%5D%2C%0A%20%20notifications%3A%200%0A%7D%3B%0A%0A%2F%2F%20Watch%20each%20independently%0Alogger.watch(()%20%3D%3E%20state.user%2C%20&#039;user&#039;)%3B%0Alogger.watch(()%20%3D%3E%20state.cart.length%2C%20&#039;cartSize&#039;)%3B%0Alogger.watch(()%20%3D%3E%20state.notifications%2C%20&#039;notifications&#039;)%3B%0A%60%60%60%0A%0A%23%23%20Watcher%20Handles%0A%0AEach%20watcher%20returns%20a%20handle%20for%20control%3A%0A%0A%60%60%60typescript%0Aconst%20handle%20%3D%20logger.watch(()%20%3D%3E%20value%2C%20&#039;myValue&#039;)%3B%0A%0A%2F%2F%20Stop%20this%20specific%20watcher%0Ahandle.dispose()%3B%0A%60%60%60%0A%0A%23%23%20Disposing%20All%20Watchers%0A%0ADispose%20the%20logger%20to%20stop%20all%20its%20watchers%3A%0A%0A%60%60%60typescript%0Aconst%20logger%20%3D%20satori.createLogger(&#039;app&#039;)%3B%0A%0Alogger.watch(()%20%3D%3E%20a%2C%20&#039;a&#039;)%3B%0Alogger.watch(()%20%3D%3E%20b%2C%20&#039;b&#039;)%3B%0Alogger.watch(()%20%3D%3E%20c%2C%20&#039;c&#039;)%3B%0A%0A%2F%2F%20Stop%20all%20watchers%20for%20this%20logger%0Alogger.dispose()%3B%0A%60%60%60%0A%0AOr%20dispose%20the%20entire%20Satori%20instance%3A%0A%0A%60%60%60typescript%0A%2F%2F%20Stop%20everything%0Asatori.dispose()%3B%0A%60%60%60%0A%0A%23%23%20Deep%20Equality%0A%0ASatori&#039;s%20watcher%20uses%20sophisticated%20deep%20equality%20that%20handles%3A%0A%0A-%20Primitive%20values%0A-%20Objects%20and%20nested%20objects%0A-%20Arrays%20(including%20sparse%20arrays)%0A-%20%60Map%60%20and%20%60Set%60%0A-%20%60Date%60%20and%20%60RegExp%60%0A-%20%60NaN%60%20values%20(NaN%20equals%20NaN)%0A-%20Circular%20references%20(safe%20handling)%0A%0A%60%60%60typescript%0A%2F%2F%20All%20of%20these%20are%20properly%20compared%0Alogger.watch(()%20%3D%3E%20new%20Map(%5B%5B&#039;a&#039;%2C%201%5D%5D)%2C%20&#039;map&#039;)%3B%0Alogger.watch(()%20%3D%3E%20new%20Set(%5B1%2C%202%2C%203%5D)%2C%20&#039;set&#039;)%3B%0Alogger.watch(()%20%3D%3E%20(%7B%20nested%3A%20%7B%20deep%3A%20%7B%20value%3A%201%20%7D%20%7D%20%7D)%2C%20&#039;nested&#039;)%3B%0A%60%60%60%0A%0A%23%23%20Performance%20Considerations%0A%0A%3A%3A%3A%20callout%20info%0A**Polling%20Interval**%3A%20Lower%20intervals%20mean%20faster%20detection%20but%20higher%20CPU%20usage.%20The%20default%20250ms%20is%20a%20good%20balance.%0A%3A%3A%3A%0A%0A%60%60%60typescript%0A%2F%2F%20For%20real-time%20UI%20updates%0Aconst%20satori%20%3D%20createSatori(%7B%20pollingInterval%3A%2050%20%7D)%3B%0A%0A%2F%2F%20For%20background%20monitoring%20%20%0Aconst%20satori%20%3D%20createSatori(%7B%20pollingInterval%3A%201000%20%7D)%3B%0A%60%60%60%0A%0A%23%23%20Error%20Handling%0A%0AIf%20a%20watcher%20throws%20an%20error%2C%20Satori%20handles%20it%20gracefully%3A%0A%0A%60%60%60typescript%0Alogger.watch(()%20%3D%3E%20%7B%0A%20%20if%20(Math.random()%20%3E%200.9)%20throw%20new%20Error(&#039;Random%20failure&#039;)%3B%0A%20%20return%20value%3B%0A%7D%2C%20&#039;flaky&#039;)%3B%0A%0A%2F%2F%20Errors%20are%20logged%20but%20don&#039;t%20crash%20the%20watcher%0A%2F%2F%20After%2050%20consecutive%20errors%2C%20the%20watcher%20auto-disposes%0A%60%60%60%0A%0A%23%23%20Next%20Steps%0A%0A-%20%5BCausal%20Linking%5D(%2FSatori%2Fdocs%2Fguide%2Fcausal)%3A%20Connect%20related%20events%0A-%20%5BFiltering%20Events%5D(%2FSatori%2Fdocs%2Fguide%2Ffiltering)%3A%20Query%20and%20filter%20events%0A-%20%5BExamples%5D(%2FSatori%2Fdocs%2Fguide%2Fexamples)%3A%20Real-world%20patterns%0A" style="display: none;"></div>
+                  
+                    <nav aria-label="breadcrumb" class="docmd-breadcrumbs">
+                      <ol>
+                        
+                        
+                          <li class="breadcrumb-item " >
+                            
+                              <span>Guide</span>
+                            
+                            
+                              <span class="breadcrumb-separator">
 <svg class="lucide-icon icon-chevron-right " width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
   class="lucide lucide-chevron-right"
   xmlns="http://www.w3.org/2000/svg"
@@ -993,110 +947,164 @@
   <path d="m9 18 6-6-6-6" />
 </svg>
 </span>
-                          
-                        </li>
+                            
+                          </li>
+                        
+                          <li class="breadcrumb-item active" aria-current=&quot;page&quot;>
+                            
+                              <span>State Watching</span>
+                            
+                            
+                          </li>
+                        
+                      </ol>
+                    </nav>
+                  
+
+                  
+                  
+                    <div class="docmd-copy-widgets">
                       
-                        <li class="breadcrumb-item active" aria-current=&quot;page&quot;>
-                          
-                            <span>State Watching</span>
-                          
-                          
-                        </li>
+                        <button class="docmd-copy-btn docmd-copy-raw-btn" data-copied="Copied!" title="Copy Markdown" aria-label="Copy Markdown">
+                          <span class="docmd-btn-icon">
+<svg class="lucide-icon icon-copy " width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
+  class="lucide lucide-copy"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+</svg>
+</span>
+                        </button>
                       
-                    </ol>
-                  </nav>
+                      
+                        <button class="docmd-copy-btn docmd-copy-context-btn" data-copied="Copied!" title="Copy Context">
+                          <span class="docmd-btn-icon">
+<svg class="lucide-icon icon-message-square " width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
+  class="lucide lucide-message-square"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" />
+</svg>
+</span>
+                          <span class="docmd-btn-text">Copy Context</span>
+                        </button>
+                      
+                      
+                    </div>
+                  
+                </div>
                 
+                  <h1 class="docmd-focus-title">
+                    State Watching
+                  </h1>
                 
                 <p>One of Satori’s most powerful features is the ability to automatically detect and log state changes.</p>
 <h2 id="basic-watching" class="docmd-heading"><a href="#basic-watching" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Basic Watching</h2>
 <p>Use <code>watch()</code> to monitor a value and automatically log when it changes:</p>
-<pre class="hljs"><code><span class="hljs-keyword">const</span> store <span class="hljs-punctuation">=</span> { count<span class="hljs-punctuation">:</span> <span class="hljs-number">0</span> };
+<pre class="hljs"><code class="language-typescript"><span class="hljs-keyword">const</span> store <span class="hljs-operator">=</span> { count<span class="hljs-operator">:</span> <span class="hljs-number">0</span> };
 
 <span class="hljs-comment">// Watch the count value</span>
-<span class="hljs-keyword">const</span> handle <span class="hljs-punctuation">=</span> logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-punctuation">=&gt;</span> store.<span class="hljs-attr">count</span>, <span class="hljs-string">&#039;counter&#039;</span>);
+<span class="hljs-keyword">const</span> handle <span class="hljs-operator">=</span> logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-operator">=&gt;</span> store.<span class="hljs-attr">count</span>, <span class="hljs-string">&#039;counter&#039;</span>);
 
 <span class="hljs-comment">// Changes are automatically logged</span>
-store.<span class="hljs-attr">count</span> <span class="hljs-punctuation">=</span> <span class="hljs-number">1</span>;  <span class="hljs-comment">// Logs: &quot;counter: 0 -&gt; 1&quot;</span>
-store.<span class="hljs-attr">count</span> <span class="hljs-punctuation">=</span> <span class="hljs-number">5</span>;  <span class="hljs-comment">// Logs: &quot;counter: 1 -&gt; 5&quot;</span>
+store.<span class="hljs-attr">count</span> <span class="hljs-operator">=</span> <span class="hljs-number">1</span>;  <span class="hljs-comment">// Logs: &quot;counter: 0 -&gt; 1&quot;</span>
+store.<span class="hljs-attr">count</span> <span class="hljs-operator">=</span> <span class="hljs-number">5</span>;  <span class="hljs-comment">// Logs: &quot;counter: 1 -&gt; 5&quot;</span>
 
 <span class="hljs-comment">// Stop watching when done</span>
 handle.<span class="hljs-title function_">dispose</span>();
 </code></pre>
 <h2 id="how-it-works" class="docmd-heading"><a href="#how-it-works" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>How It Works</h2>
 <p>Satori polls the watched value at a configurable interval (default: 250ms). When it detects a change using deep equality comparison, it automatically creates a log entry.</p>
-<pre class="hljs"><code><span class="hljs-keyword">const</span> satori <span class="hljs-punctuation">=</span> <span class="hljs-title function_">createSatori</span>({
-  pollingInterval<span class="hljs-punctuation">:</span> <span class="hljs-number">100</span>  <span class="hljs-comment">// Check every 100ms</span>
+<pre class="hljs"><code class="language-typescript"><span class="hljs-keyword">const</span> satori <span class="hljs-operator">=</span> <span class="hljs-title function_">createSatori</span>({
+  pollingInterval<span class="hljs-operator">:</span> <span class="hljs-number">100</span>  <span class="hljs-comment">// Check every 100ms</span>
 });
 </code></pre>
 <h2 id="watching-objects" class="docmd-heading"><a href="#watching-objects" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Watching Objects</h2>
 <p>Watch complex objects. Satori uses deep equality:</p>
-<pre class="hljs"><code><span class="hljs-keyword">const</span> user <span class="hljs-punctuation">=</span> { name<span class="hljs-punctuation">:</span> <span class="hljs-string">&#039;Alice&#039;</span>, settings<span class="hljs-punctuation">:</span> { theme<span class="hljs-punctuation">:</span> <span class="hljs-string">&#039;dark&#039;</span> } };
+<pre class="hljs"><code class="language-typescript"><span class="hljs-keyword">const</span> user <span class="hljs-operator">=</span> { name<span class="hljs-operator">:</span> <span class="hljs-string">&#039;Alice&#039;</span>, settings<span class="hljs-operator">:</span> { theme<span class="hljs-operator">:</span> <span class="hljs-string">&#039;dark&#039;</span> } };
 
-logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-punctuation">=&gt;</span> user, <span class="hljs-string">&#039;user&#039;</span>);
+logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-operator">=&gt;</span> user, <span class="hljs-string">&#039;user&#039;</span>);
 
 <span class="hljs-comment">// Deep changes are detected</span>
-user.<span class="hljs-attr">settings</span>.<span class="hljs-attr">theme</span> <span class="hljs-punctuation">=</span> <span class="hljs-string">&#039;light&#039;</span>;  <span class="hljs-comment">// Logs the change</span>
+user.<span class="hljs-attr">settings</span>.<span class="hljs-attr">theme</span> <span class="hljs-operator">=</span> <span class="hljs-string">&#039;light&#039;</span>;  <span class="hljs-comment">// Logs the change</span>
 </code></pre>
 <h2 id="watching-computed-values" class="docmd-heading"><a href="#watching-computed-values" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Watching Computed Values</h2>
 <p>Watch derived or computed values:</p>
-<pre class="hljs"><code><span class="hljs-keyword">const</span> items <span class="hljs-punctuation">=</span> [<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>, <span class="hljs-number">5</span>];
+<pre class="hljs"><code class="language-typescript"><span class="hljs-keyword">const</span> items <span class="hljs-operator">=</span> [<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>, <span class="hljs-number">5</span>];
 
 <span class="hljs-comment">// Watch the sum</span>
-logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-punctuation">=&gt;</span> items.<span class="hljs-title function_">reduce</span>((a, b) <span class="hljs-punctuation">=&gt;</span> a <span class="hljs-punctuation">+</span> b, <span class="hljs-number">0</span>), <span class="hljs-string">&#039;total&#039;</span>);
+logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-operator">=&gt;</span> items.<span class="hljs-title function_">reduce</span>((a, b) <span class="hljs-operator">=&gt;</span> a <span class="hljs-operator">+</span> b, <span class="hljs-number">0</span>), <span class="hljs-string">&#039;total&#039;</span>);
 
 <span class="hljs-comment">// Watch the length</span>
-logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-punctuation">=&gt;</span> items.<span class="hljs-attr">length</span>, <span class="hljs-string">&#039;itemCount&#039;</span>);
+logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-operator">=&gt;</span> items.<span class="hljs-attr">length</span>, <span class="hljs-string">&#039;itemCount&#039;</span>);
 
 items.<span class="hljs-title function_">push</span>(<span class="hljs-number">6</span>);  <span class="hljs-comment">// Both watchers will log</span>
 </code></pre>
 <h2 id="conditional-watching-with-when" class="docmd-heading"><a href="#conditional-watching-with-when" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Conditional Watching with <code>when()</code></h2>
 <p>Use <code>when()</code> to watch for a condition and trigger a callback:</p>
-<pre class="hljs"><code><span class="hljs-keyword">let</span> temperature <span class="hljs-punctuation">=</span> <span class="hljs-number">20</span>;
+<pre class="hljs"><code class="language-typescript"><span class="hljs-keyword">let</span> temperature <span class="hljs-operator">=</span> <span class="hljs-number">20</span>;
 
 <span class="hljs-comment">// Trigger when temperature exceeds threshold</span>
 logger.<span class="hljs-title function_">when</span>(
-  () <span class="hljs-punctuation">=&gt;</span> temperature,
-  (prev, current) <span class="hljs-punctuation">=&gt;</span> current <span class="hljs-punctuation">&gt;</span> <span class="hljs-number">30</span>,
-  () <span class="hljs-punctuation">=&gt;</span> {
+  () <span class="hljs-operator">=&gt;</span> temperature,
+  (prev, current) <span class="hljs-operator">=&gt;</span> current <span class="hljs-operator">&gt;</span> <span class="hljs-number">30</span>,
+  () <span class="hljs-operator">=&gt;</span> {
     <span class="hljs-title function_">sendAlert</span>(<span class="hljs-string">&#039;Temperature too high!&#039;</span>);
   }
 );
 
-temperature <span class="hljs-punctuation">=</span> <span class="hljs-number">35</span>;  <span class="hljs-comment">// Triggers the callback</span>
+temperature <span class="hljs-operator">=</span> <span class="hljs-number">35</span>;  <span class="hljs-comment">// Triggers the callback</span>
 </code></pre>
 <h2 id="multiple-watchers" class="docmd-heading"><a href="#multiple-watchers" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Multiple Watchers</h2>
 <p>Create multiple watchers for different values:</p>
-<pre class="hljs"><code><span class="hljs-keyword">const</span> state <span class="hljs-punctuation">=</span> {
-  user<span class="hljs-punctuation">:</span> <span class="hljs-keyword">null</span>,
-  cart<span class="hljs-punctuation">:</span> [],
-  notifications<span class="hljs-punctuation">:</span> <span class="hljs-number">0</span>
+<pre class="hljs"><code class="language-typescript"><span class="hljs-keyword">const</span> state <span class="hljs-operator">=</span> {
+  user<span class="hljs-operator">:</span> <span class="hljs-literal">null</span>,
+  cart<span class="hljs-operator">:</span> [],
+  notifications<span class="hljs-operator">:</span> <span class="hljs-number">0</span>
 };
 
 <span class="hljs-comment">// Watch each independently</span>
-logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-punctuation">=&gt;</span> state.<span class="hljs-attr">user</span>, <span class="hljs-string">&#039;user&#039;</span>);
-logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-punctuation">=&gt;</span> state.<span class="hljs-attr">cart</span>.<span class="hljs-attr">length</span>, <span class="hljs-string">&#039;cartSize&#039;</span>);
-logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-punctuation">=&gt;</span> state.<span class="hljs-attr">notifications</span>, <span class="hljs-string">&#039;notifications&#039;</span>);
+logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-operator">=&gt;</span> state.<span class="hljs-attr">user</span>, <span class="hljs-string">&#039;user&#039;</span>);
+logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-operator">=&gt;</span> state.<span class="hljs-attr">cart</span>.<span class="hljs-attr">length</span>, <span class="hljs-string">&#039;cartSize&#039;</span>);
+logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-operator">=&gt;</span> state.<span class="hljs-attr">notifications</span>, <span class="hljs-string">&#039;notifications&#039;</span>);
 </code></pre>
 <h2 id="watcher-handles" class="docmd-heading"><a href="#watcher-handles" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Watcher Handles</h2>
 <p>Each watcher returns a handle for control:</p>
-<pre class="hljs"><code><span class="hljs-keyword">const</span> handle <span class="hljs-punctuation">=</span> logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-punctuation">=&gt;</span> value, <span class="hljs-string">&#039;myValue&#039;</span>);
+<pre class="hljs"><code class="language-typescript"><span class="hljs-keyword">const</span> handle <span class="hljs-operator">=</span> logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-operator">=&gt;</span> value, <span class="hljs-string">&#039;myValue&#039;</span>);
 
 <span class="hljs-comment">// Stop this specific watcher</span>
 handle.<span class="hljs-title function_">dispose</span>();
 </code></pre>
 <h2 id="disposing-all-watchers" class="docmd-heading"><a href="#disposing-all-watchers" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Disposing All Watchers</h2>
 <p>Dispose the logger to stop all its watchers:</p>
-<pre class="hljs"><code><span class="hljs-keyword">const</span> logger <span class="hljs-punctuation">=</span> satori.<span class="hljs-title function_">createLogger</span>(<span class="hljs-string">&#039;app&#039;</span>);
+<pre class="hljs"><code class="language-typescript"><span class="hljs-keyword">const</span> logger <span class="hljs-operator">=</span> satori.<span class="hljs-title function_">createLogger</span>(<span class="hljs-string">&#039;app&#039;</span>);
 
-logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-punctuation">=&gt;</span> a, <span class="hljs-string">&#039;a&#039;</span>);
-logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-punctuation">=&gt;</span> b, <span class="hljs-string">&#039;b&#039;</span>);
-logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-punctuation">=&gt;</span> c, <span class="hljs-string">&#039;c&#039;</span>);
+logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-operator">=&gt;</span> a, <span class="hljs-string">&#039;a&#039;</span>);
+logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-operator">=&gt;</span> b, <span class="hljs-string">&#039;b&#039;</span>);
+logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-operator">=&gt;</span> c, <span class="hljs-string">&#039;c&#039;</span>);
 
 <span class="hljs-comment">// Stop all watchers for this logger</span>
 logger.<span class="hljs-title function_">dispose</span>();
 </code></pre>
 <p>Or dispose the entire Satori instance:</p>
-<pre class="hljs"><code><span class="hljs-comment">// Stop everything</span>
+<pre class="hljs"><code class="language-typescript"><span class="hljs-comment">// Stop everything</span>
 satori.<span class="hljs-title function_">dispose</span>();
 </code></pre>
 <h2 id="deep-equality" class="docmd-heading"><a href="#deep-equality" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Deep Equality</h2>
@@ -1110,25 +1118,25 @@ satori.<span class="hljs-title function_">dispose</span>();
 <li><code>NaN</code> values (NaN equals NaN)</li>
 <li>Circular references (safe handling)</li>
 </ul>
-<pre class="hljs"><code><span class="hljs-comment">// All of these are properly compared</span>
-logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-punctuation">=&gt;</span> <span class="hljs-keyword">new</span> <span class="hljs-title function_">Map</span>([[<span class="hljs-string">&#039;a&#039;</span>, <span class="hljs-number">1</span>]]), <span class="hljs-string">&#039;map&#039;</span>);
-logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-punctuation">=&gt;</span> <span class="hljs-keyword">new</span> <span class="hljs-title function_">Set</span>([<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>]), <span class="hljs-string">&#039;set&#039;</span>);
-logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-punctuation">=&gt;</span> ({ nested<span class="hljs-punctuation">:</span> { deep<span class="hljs-punctuation">:</span> { value<span class="hljs-punctuation">:</span> <span class="hljs-number">1</span> } } }), <span class="hljs-string">&#039;nested&#039;</span>);
+<pre class="hljs"><code class="language-typescript"><span class="hljs-comment">// All of these are properly compared</span>
+logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-operator">=&gt;</span> <span class="hljs-keyword">new</span> <span class="hljs-title function_">Map</span>([[<span class="hljs-string">&#039;a&#039;</span>, <span class="hljs-number">1</span>]]), <span class="hljs-string">&#039;map&#039;</span>);
+logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-operator">=&gt;</span> <span class="hljs-keyword">new</span> <span class="hljs-title function_">Set</span>([<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>]), <span class="hljs-string">&#039;set&#039;</span>);
+logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-operator">=&gt;</span> ({ nested<span class="hljs-operator">:</span> { deep<span class="hljs-operator">:</span> { value<span class="hljs-operator">:</span> <span class="hljs-number">1</span> } } }), <span class="hljs-string">&#039;nested&#039;</span>);
 </code></pre>
 <h2 id="performance-considerations" class="docmd-heading"><a href="#performance-considerations" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Performance Considerations</h2>
 <div class="docmd-container callout callout-info"><div class="callout-content">
 <p><strong>Polling Interval</strong>: Lower intervals mean faster detection but higher CPU usage. The default 250ms is a good balance.</p>
 </div></div>
-<pre class="hljs"><code><span class="hljs-comment">// For real-time UI updates</span>
-<span class="hljs-keyword">const</span> satori <span class="hljs-punctuation">=</span> <span class="hljs-title function_">createSatori</span>({ pollingInterval<span class="hljs-punctuation">:</span> <span class="hljs-number">50</span> });
+<pre class="hljs"><code class="language-typescript"><span class="hljs-comment">// For real-time UI updates</span>
+<span class="hljs-keyword">const</span> satori <span class="hljs-operator">=</span> <span class="hljs-title function_">createSatori</span>({ pollingInterval<span class="hljs-operator">:</span> <span class="hljs-number">50</span> });
 
 <span class="hljs-comment">// For background monitoring  </span>
-<span class="hljs-keyword">const</span> satori <span class="hljs-punctuation">=</span> <span class="hljs-title function_">createSatori</span>({ pollingInterval<span class="hljs-punctuation">:</span> <span class="hljs-number">1000</span> });
+<span class="hljs-keyword">const</span> satori <span class="hljs-operator">=</span> <span class="hljs-title function_">createSatori</span>({ pollingInterval<span class="hljs-operator">:</span> <span class="hljs-number">1000</span> });
 </code></pre>
 <h2 id="error-handling" class="docmd-heading"><a href="#error-handling" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Error Handling</h2>
 <p>If a watcher throws an error, Satori handles it gracefully:</p>
-<pre class="hljs"><code>logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-punctuation">=&gt;</span> {
-  <span class="hljs-keyword">if</span> (Math.<span class="hljs-title function_">random</span>() <span class="hljs-punctuation">&gt;</span> <span class="hljs-number">0.9</span>) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title function_">Error</span>(<span class="hljs-string">&#039;Random failure&#039;</span>);
+<pre class="hljs"><code class="language-typescript">logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-operator">=&gt;</span> {
+  <span class="hljs-keyword">if</span> (Math.<span class="hljs-title function_">random</span>() <span class="hljs-operator">&gt;</span> <span class="hljs-number">0.9</span>) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title function_">Error</span>(<span class="hljs-string">&#039;Random failure&#039;</span>);
   <span class="hljs-keyword">return</span> value;
 }, <span class="hljs-string">&#039;flaky&#039;</span>);
 
@@ -1137,9 +1145,9 @@ logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-punc
 </code></pre>
 <h2 id="next-steps" class="docmd-heading"><a href="#next-steps" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Next Steps</h2>
 <ul>
-<li><a href="/Satori/docs/guide/causal/">Causal Linking</a>: Connect related events</li>
-<li><a href="/Satori/docs/guide/filtering/">Filtering Events</a>: Query and filter events</li>
-<li><a href="/Satori/docs/guide/examples/">Examples</a>: Real-world patterns</li>
+<li><a href="../../Satori/docs/guide/causal/">Causal Linking</a>: Connect related events</li>
+<li><a href="../../Satori/docs/guide/filtering/">Filtering Events</a>: Query and filter events</li>
+<li><a href="../../Satori/docs/guide/examples/">Examples</a>: Real-world patterns</li>
 </ul>
 
                 
@@ -1163,14 +1171,14 @@ logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-punc
   <path d="M19 12H5" />
 </svg>
 
-                        <span><small>previous</small><strong>
+                        <span><small>Previous</small><strong>
                             Overview
                           </strong></span>
                       </a>
                     
                     
                       <a href="../../guide/causal/" class="next-page">
-                        <span><small>next</small>
+                        <span><small>Next</small>
                           <strong>
                             Causal Linking
                           </strong></span>
@@ -1196,12 +1204,16 @@ logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-punc
                   </div>
                 
               </div>
+              
+              
               <div class="toc-sidebar">
                 
+                
+                  
 
 
   <div class="toc-container">
-    <h2 class="toc-title">onThisPage<span class="mobile-view toc-menu-button float-right">
+    <h2 class="toc-title">On This Page<span class="mobile-view toc-menu-button float-right">
 <svg class="lucide-icon icon-chevron-down " width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
   class="lucide lucide-chevron-down"
   xmlns="http://www.w3.org/2000/svg"
@@ -1270,18 +1282,21 @@ logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-punc
     </ul>
   </div>
 
+                
+                
               </div>
+              
             </div>
             <div class="page-footer-actions">
               
               
-                <span class="git-last-updated" data-timestamp="1796514502000">
+                <span class="git-last-updated" data-timestamp="1796514611000">
                   <svg class="git-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10"></circle>
                     <polyline points="12 6 12 12 16 14"></polyline>
                   </svg>
                   <span class="git-label">Last updated:</span>
-                  <span class="git-time" data-timestamp="1796514502000"></span>
+                  <span class="git-time" data-timestamp="1796514611000"></span>
                   
                   <div class="git-commit-tooltip" role="tooltip">
                     <div class="git-tooltip-title">Recent commits</div>
@@ -1294,10 +1309,10 @@ logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-punc
                             
                           </div>
                           <div class="git-commit-details">
-                            <div class="git-commit-message" title="Update dependency ts-jest to v29.4.15 (#26)">Update dependency ts-jest to v29.4.15...</div>
+                            <div class="git-commit-message" title="Update dependency @docmd/core to ^0.10.0 (#27)">Update dependency @docmd/core to ^0.1...</div>
                             <div class="git-commit-meta">
                               <span class="git-commit-author">renovate[bot]</span>
-                              <span class="git-commit-date" data-timestamp="1796514502000"></span>
+                              <span class="git-commit-date" data-timestamp="1796514611000"></span>
                             </div>
                           </div>
                         </li>
@@ -1340,7 +1355,7 @@ logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-punc
     <div class="user-footer">Built with <a href="https://docmd.io">docmd</a>. <a href="https://github.com/Nisoku/Satori">View on GitHub</a>.</div>
     
       <div class="branding-footer">
-        builtWith <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path><path d="M12 5 9.04 7.96a2.17 2.17 0 0 0 0 3.08c.82.82 2.13.85 3 .07l2.07-1.9a2.82 2.82 0 0 1 3.79 0l2.96 2.66"></path><path d="m18 15-2-2"></path><path d="m15 18-2-2"></path></svg> <a href="https://docmd.io" target="_blank" rel="noopener">docmd.</a>
+        Built with <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path><path d="M12 5 9.04 7.96a2.17 2.17 0 0 0 0 3.08c.82.82 2.13.85 3 .07l2.07-1.9a2.82 2.82 0 0 1 3.79 0l2.96 2.66"></path><path d="m18 15-2-2"></path><path d="m15 18-2-2"></path></svg> <a href="https://docmd.io" target="_blank" rel="noopener">docmd.</a>
       </div>
     
   </div>
@@ -1349,38 +1364,16 @@ logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-punc
         </div>
       </div>
       
-      <script src="../../assets/js/docmd-main.js?v=mxb2d687"></script>
       
-      <script src="../../assets/js/docmd-git.js?v=mxb2d687"></script>
-      <script src="../../assets/js/docmd-image-lightbox.js?v=mxb2d687" ></script>
-<script src="https://cdn.jsdelivr.net/npm/minisearch@7.2.0/dist/umd/index.min.js" ></script>
-<script src="../../assets/js/docmd-search.js?v=mxb2d687" ></script>
-<script src="../../assets/js/init-mermaid.js?v=mxb2d687" type="module"></script>
-<script src="../../assets/js/docmd-git.js?v=mxb2d687" type="module"></script>
-
-  <!-- Search Modal (Injected by @docmd/plugin-search) -->
-  <div id="docmd-search-modal" class="docmd-search-modal" style="display: none;" data-semantic="true" data-show-confidence="false" data-show-filters="true"
-       data-search-placeholder="Search documentation..."
-       data-search-no-results="No results found."
-       data-search-error="Failed to load search index."
-       data-search-initial="Type to start searching..."
-       data-search-navigate="to navigate"
-       data-search-escape="to close">
-      <div class="docmd-search-box">
-          <div class="docmd-search-header">
-              <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-icon icon-search"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
-              <input type="text" id="docmd-search-input" placeholder="Search documentation..." autocomplete="off" spellcheck="false">
-              <button onclick="window.closeDocmdSearch()" class="docmd-search-close" aria-label="Close search">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-icon icon-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
-              </button>
-          </div>
-          <div id="docmd-search-results" class="docmd-search-results"></div>
-          <div class="docmd-search-footer">
-              <span><kbd class="docmd-kbd">↑</kbd> <kbd class="docmd-kbd">↓</kbd> to navigate</span>
-              <span><kbd class="docmd-kbd">ESC</kbd> to close</span>
-          </div>
-      </div>
-  </div>
+      <script>window.__DOCMD_VARIABLES__ = {"docmd":{"version":"0.10.2","buildTime":"2026-12-05T23:50:58.933Z","buildDate":"2026-12-05","buildYear":"2026","gitCommit":"f8d64d8","gitBranch":"main"},"DOCMD_VERSION":"0.10.2","BUILD_YEAR":"2026","BUILD_DATE":"2026-12-05","GIT_COMMIT":"f8d64d8","GIT_BRANCH":"main","git":{"commit":"f8d64d8","branch":"main"},"site":{"title":"Satori","base":"/Satori/docs/"},"page":{"title":"State Watching","slug":"/Satori/docs/guide/watching/","path":"guide/watching/index.html"},"frontmatter":{"title":"State Watching","description":"Automatically track and log state changes","_git":{"lastUpdated":"2026-12-05T23:50:11.000Z","lastUpdatedTimestamp":1796514611000,"commits":[{"hash":"f8d64d8a988754759ebefb1317eb5ea343d501e2","shortHash":"f8d64d8","author":"renovate[bot]","email":"29139614+renovate[bot]@users.noreply.github.com","date":"2026-12-05T23:50:11.000Z","timestamp":1796514611000,"message":"Update dependency @docmd/core to ^0.10.0 (#27)","avatarUrl":"https://www.gravatar.com/avatar/8555d8629c2fc48c5a5a2280a4715590?d=mp&s=64"}]}}};</script>
+      
+      <script src="../../assets/js/docmd-runtime.js?v=mxb2fygn"></script>
+      <script src="../../assets/js/docmd-main.js?v=mxb2fygn"></script>
+      
+      <script src="../../assets/js/docmd-git.js?v=mxb2fygn"></script>
+      <script src="../../assets/js/docmd-image-lightbox.js?v=mxb2fygn" ></script>
+<script src="../../assets/js/docmd-git.js?v=mxb2fygn" ></script>
+<script src="../../assets/js/docmd-ai.js?v=mxb2fygn" ></script>
 
     <script>
       (function() {
@@ -1430,6 +1423,9 @@ logger.<span class="hljs-title function_">watch</span>(() <span class="hljs-punc
     </script>
 
 <script>window.__git_config={"repo":"https://github.com/Nisoku/Satori/edit/main/Docs/docs","branch":"main","editLink":true,"lastUpdated":true,"commitHistory":true,"maxCommits":5,"dateFormat":"relative"};window.__git_i18n={"lastUpdated":"Last updated","recentCommits":"Recent commits","viewCommitHistory":"View commit history","editOnGitHub":"Edit on GitHub","editOnGitLab":"Edit on GitLab","editOnBitbucket":"Edit on Bitbucket","editThisPage":"Edit this page","justNow":"just now","minutesAgo":"{n}m ago","hoursAgo":"{n}h ago","daysAgo":"{n}d ago"}</script>
+<div id="docmd-ai-root"></div><script>window.__docmd_ai_config={"endpoint":"","cloud":{},"captcha":true,"position":"bottom-center","siteTitle":"Satori","siteBase":"/Satori/docs/","siteUrl":"https://nisoku.org/Satori/docs","versions":null,"i18n":null,"navigation":[{"title":"Home","path":"/","icon":"home"},{"title":"Interactive Demo","path":"https://nisoku.org/Satori/demo/","icon":"play-circle","external":true},{"title":"Getting Started","icon":"rocket","children":[{"title":"Quick Start","path":"/getting-started/quickstart/","icon":"play"},{"title":"Configuration","path":"/getting-started/configuration/","icon":"settings"}]},{"title":"Guide","icon":"book-open","children":[{"title":"Overview","path":"/guide/","icon":"book"},{"title":"State Watching","path":"/guide/watching/","icon":"eye"},{"title":"Causal Linking","path":"/guide/causal/","icon":"git-branch"},{"title":"Filtering Events","path":"/guide/filtering/","icon":"filter"},{"title":"Advanced Features","path":"/guide/advanced/","icon":"zap"},{"title":"Examples","path":"/guide/examples/","icon":"code"}]},{"title":"API Reference","icon":"file-code","children":[{"title":"Core API","path":"/api/core/","icon":"box"},{"title":"Filters","path":"/api/filters/","icon":"filter"}]},{"title":"GitHub","path":"https://github.com/Nisoku/Satori","icon":"github","external":true}],"searchCapabilities":{"keyword":true,"semantic":false},"isWorkspace":false,"workspaceProjects":[],"messageActions":false,"fetchExternalUrls":false,"contextLimit":5};</script>
+      
+      
       
   </body>
 </html>

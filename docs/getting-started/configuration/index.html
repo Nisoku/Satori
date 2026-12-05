@@ -10,61 +10,8 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8">
-    <meta name="generator" content="docmd v0.5.x">
+    <meta name="generator" content="docmd v0.10.2">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script>/**
- * --------------------------------------------------------------------
- * docmd : the zero-config documentation engine.
- *
- * @package     @docmd/core (and ecosystem)
- * @website     https://docmd.io
- * @repository  https://github.com/docmd-io/docmd
- * @license     MIT
- * @copyright   Copyright (c) 2025-present docmd.io
- *
- * [docmd-source] - Please do not remove this header.
- * --------------------------------------------------------------------
- */
-
-(function () {
-  try {
-    // 1. Determine Theme
-    var localValue = localStorage.getItem('docmd-theme');
-    var configValue = window.DOCMD_DEFAULT_MODE || 'light';
-    var theme = localValue ? localValue : configValue;
-
-    if (theme === 'system') {
-      theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    }
-
-    // 2. Apply to Root
-    document.documentElement.setAttribute('data-theme', theme);
-
-    // 3. Highlight.js Toggle Strategy
-    var lightLink = document.getElementById('hljs-light');
-    var darkLink = document.getElementById('hljs-dark');
-
-    if (lightLink && darkLink) {
-      if (theme === 'dark') {
-        lightLink.disabled = true;
-        darkLink.disabled = false;
-      } else {
-        lightLink.disabled = false;
-        darkLink.disabled = true;
-      }
-    }
-
-    document.documentElement.style.visibility = "visible";
-  } catch (e) {
-    document.documentElement.style.visibility = "visible";
-    console.error('Theme init failed', e);
-  }
-})();</script>
-    <style>
-      html {
-        visibility: hidden;
-      }
-    </style>
     
     <script>
       var root = "../../";
@@ -72,45 +19,28 @@
       if (root === '') root = './';
       window.DOCMD_ROOT = root;
 
-      var siteRoot = "../../";
-      if (siteRoot && !siteRoot.endsWith('/')) siteRoot += '/';
-      if (siteRoot === '') siteRoot = './';
-      window.DOCMD_SITE_ROOT = siteRoot;
+      window.DOCMD_SITE_ROOT = "/Satori/docs/";
 
       window.DOCMD_APPEARANCE = "system";
       window.DOCMD_VERSION_ROOT = "/";
-      window.DOCMD_BASE = "/";
+      window.DOCMD_BASE = "/Satori/docs/";
       window.DOCMD_LOCALE = "";
       window.DOCMD_DEFAULT_LOCALE = "";
     </script>
-    <title>
-      Configuration : Satori
-    </title>
-    <link id="site-favicon" rel="icon" href="../../assets/icons/favicon.svg?v=mxb2d687">
-    <link rel="stylesheet" href="../../assets/css/docmd-main.css?v=mxb2d687">
-    
-    <link rel="stylesheet" href="../../assets/css/docmd-git.css?v=mxb2d687">
-    
-    <link rel="stylesheet" href="../../assets/css/docmd-highlight-light.css?v=mxb2d687" id="hljs-light" >
-    <link rel="stylesheet" href="../../assets/css/docmd-highlight-dark.css?v=mxb2d687" id="hljs-dark" disabled>
+    <style>
+      html {
+        visibility: hidden;
+      }
+    </style>
+    <title>Configuration - Satori</title>
     
     
-<meta name="description" content="Configure Satori for your needs">
-<link rel="canonical" href="https://nisoku.org/Satori/docs/getting-started/configuration/">
-<meta property="og:title" content="Configuration - Satori">
-<meta property="og:description" content="Configure Satori for your needs">
-<meta property="og:url" content="https://nisoku.org/Satori/docs/getting-started/configuration/">
-<meta property="og:type" content="website">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Configuration - Satori">
-<meta name="twitter:description" content="Configure Satori for your needs">
 
-
-
-<link rel="stylesheet" href="../../assets/css/docmd-theme-ruby.css?v=mxb2d687" >
-<link rel="stylesheet" href="../../assets/css/docmd-git.css?v=mxb2d687" >
-<link rel="stylesheet" href="../../assets/css/docmd-openapi.css?v=mxb2d687" >
-
+    <link id="site-favicon" rel="icon" href="../../assets/icons/favicon.svg?v=mxb2fygn">
+    <link rel="stylesheet" href="../../assets/css/docmd-main.css?v=mxb2fygn">
+    
+    <link rel="stylesheet" href="../../assets/css/docmd-highlight-light.css?v=mxb2fygn" id="hljs-light" >
+    <link rel="stylesheet" href="../../assets/css/docmd-highlight-dark.css?v=mxb2fygn" id="hljs-dark" disabled>
     
     <script>/**
  * --------------------------------------------------------------------
@@ -129,9 +59,27 @@
 (function () {
   try {
     // 1. Determine Theme
+    //
+    // Resolve from three sources, in priority order:
+    //   1. localStorage explicit user choice (light / dark)
+    //   2. window.DOCMD_APPEARANCE  (current canonical name, set by EJS templates)
+    //   3. window.DOCMD_DEFAULT_MODE (legacy alias kept for pre-0.8.7 outputs)
+    //   4. 'light' as the final fallback
+    //
+    // Note: localStorage is only honoured when it holds an explicit
+    // 'light' or 'dark' value. A stored 'system' value (from a prior
+    // session where the user picked "follow system") must NOT win over
+    // a freshly resolved config value — the resolved value will itself
+    // be 'system' in that case and the OS preference check below takes
+    // over, so this is a no-op for the in-session behaviour but keeps
+    // any future storage migration simple.
     var localValue = localStorage.getItem('docmd-theme');
-    var configValue = window.DOCMD_DEFAULT_MODE || 'light';
-    var theme = localValue ? localValue : configValue;
+    var configValue = window.DOCMD_APPEARANCE
+      || window.DOCMD_DEFAULT_MODE
+      || 'light';
+    var theme = (localValue === 'light' || localValue === 'dark')
+      ? localValue
+      : configValue;
 
     if (theme === 'system') {
       theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
@@ -160,26 +108,41 @@
     console.error('Theme init failed', e);
   }
 })();</script>
+    
+
+
+<link rel="stylesheet" href="../../assets/css/docmd-theme-ruby.css?v=mxb2fygn" >
+<link rel="stylesheet" href="../../assets/css/docmd-git.css?v=mxb2fygn" >
+<link rel="stylesheet" href="../../assets/css/docmd-openapi.css?v=mxb2fygn" >
+<link rel="stylesheet" href="../../assets/css/docmd-ai.css?v=mxb2fygn" >
+
+    
+    
   </head>
   <body
     class="sidebar-collapsible"
     data-default-collapsed="false"
     data-copy-code-enabled="true" data-spa-enabled="true" data-source-file="docs/getting-started/configuration.md">
 
-    <a href="#main-content" class="skip-link">skipToContent</a>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    
+    
+
+    
 
     
     
       <aside class="sidebar">
         <div class="sidebar-header">
           
-            <a href="./" class="logo-link">
+<a href="" class="logo-link">
               <img
                 src="../../assets/images/satori-logo-light.svg"
-                alt="Satori" class="logo-light" >
+                alt="Satori" class="logo logo-light light-logo" >
               <img
                 src="../../assets/images/satori-logo-dark.svg"
-                alt="Satori" class="logo-dark" >
+                alt="Satori" class="logo logo-dark dark-logo" >
             </a>
           
           <span class="mobile-view sidebar-menu-button float-right">
@@ -208,10 +171,11 @@
           
           
           
+          
         </div>
         
 
-<nav class="sidebar-nav" aria-label="mainNavigation">
+<nav class="sidebar-nav" aria-label="Main Navigation">
   <ul>
     
       <li class="" >
@@ -250,7 +214,7 @@
       <li class="" >
       
         <a href="https://nisoku.org/Satori/demo/" class=" "
-          target=&quot;_blank&quot; rel=&quot;noopener&quot;>
+          target="_blank" rel="noopener">
            
 <svg class="lucide-icon icon-play-circle " width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
   class="lucide lucide-circle-play"
@@ -433,8 +397,8 @@
   stroke-linecap="round"
   stroke-linejoin="round"
 >
-  <path d="M12 7v14" />
-  <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
+  <path d="M12 5v16" />
+  <path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" />
 </svg>
 
           
@@ -613,7 +577,7 @@
   stroke-linecap="round"
   stroke-linejoin="round"
 >
-  <path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />
+  <path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" />
 </svg>
 
           
@@ -788,24 +752,8 @@
       <li class="" >
       
         <a href="https://github.com/Nisoku/Satori" class=" "
-          target=&quot;_blank&quot; rel=&quot;noopener&quot;>
+          target="_blank" rel="noopener">
            
-<svg class="lucide-icon icon-github " width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
-  class="lucide lucide-github"
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
->
-  <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
-  <path d="M9 18c-4.51 2-5-2-7-2" />
-</svg>
-
           
           <span class="nav-item-title">
             GitHub
@@ -843,17 +791,19 @@
           
           
           
+          
         </div>
       </aside>
       
       <div class="main-content-wrapper">
         
         
+        
           <header class="page-header">
             <div class="header-left">
               
                 <button id="sidebar-toggle-button" class="sidebar-toggle-button"
-                  aria-label="toggleSidebar">
+                  aria-label="Toggle Sidebar">
                   
 <svg class="lucide-icon icon-chevron-left " width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
   class="lucide lucide-chevron-left"
@@ -885,7 +835,7 @@
 
 <div class="docmd-options-menu">
     
-    <button class="docmd-search-trigger" aria-label="search">
+    <button class="docmd-search-trigger" aria-label="Search">
         
 <svg class="lucide-icon icon-search " width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
   class="lucide lucide-search"
@@ -903,7 +853,7 @@
   <circle cx="11" cy="11" r="8" />
 </svg>
 
-        <span class="search-label">search</span>
+        <span class="search-label">Search</span>
         <span class="search-keys"><kbd class="docmd-kbd">⌘</kbd><kbd class="docmd-kbd">K</kbd></span>
     </button>
     
@@ -913,7 +863,7 @@
     
 
     
-    <button class="theme-toggle-button" aria-label="toggleTheme">
+    <button class="theme-toggle-button" aria-label="Toggle theme" title="Toggle theme">
         
 <svg class="lucide-icon icon-sun icon-sun" width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
   class="lucide lucide-sun"
@@ -957,6 +907,8 @@
     
 
     
+
+    
 </div>
 
               
@@ -967,17 +919,19 @@
           <main class="content-area" id="main-content">
             <div class="content-layout">
               <div class="main-content">
-                
-                  <nav aria-label="breadcrumb" class="docmd-breadcrumbs">
-                    <ol>
-                      
-                      
-                        <li class="breadcrumb-item " >
-                          
-                            <span>Getting Started</span>
-                          
-                          
-                            <span class="breadcrumb-separator">
+                <div class="docmd-breadcrumbs-row">
+                  <div id="docmd-raw-markdown" data-content="---%0Atitle%3A%20%22Configuration%22%0Adescription%3A%20%22Configure%20Satori%20for%20your%20needs%22%0A---%0A%0ASatori%20works%20out%20of%20the%20box%20with%20sensible%20defaults%2C%20but%20you%20can%20customize%20every%20aspect%20of%20its%20behavior.%0A%0A%23%23%20Basic%20Configuration%0A%0A%60%60%60typescript%0Aimport%20%7B%20createSatori%20%7D%20from%20&#039;%40nisoku%2Fsatori&#039;%3B%0A%0Aconst%20satori%20%3D%20createSatori(%7B%0A%20%20logLevel%3A%20&#039;info&#039;%2C%0A%20%20maxBufferSize%3A%201000%2C%0A%20%20pollingInterval%3A%20250%0A%7D)%3B%0A%60%60%60%0A%0A%23%23%20Complete%20Configuration%20Reference%0A%0A%60%60%60typescript%0Aconst%20satori%20%3D%20createSatori(%7B%0A%20%20%2F%2F%20Minimum%20log%20level%20to%20emit%0A%20%20logLevel%3A%20&#039;info&#039;%2C%20%20%2F%2F%20&#039;debug&#039;%20%7C%20&#039;info&#039;%20%7C%20&#039;warn&#039;%20%7C%20&#039;error&#039;%0A%0A%20%20%2F%2F%20Auto-log%20to%20console%20when%20available%0A%20%20enableConsole%3A%20true%2C%0A%20%20%0A%20%20%2F%2F%20Custom%20log%20levels%0A%20%20customLevels%3A%20%5B%0A%20%20%20%20%7B%20name%3A%20&#039;critical&#039;%2C%20severity%3A%204%20%7D%2C%0A%20%20%20%20%7B%20name%3A%20&#039;trace&#039;%2C%20severity%3A%20-1%20%7D%0A%20%20%5D%2C%0A%20%20%0A%20%20%2F%2F%20State%20watcher%20polling%20interval%20(ms)%0A%20%20pollingInterval%3A%20250%2C%0A%20%20%0A%20%20%2F%2F%20Maximum%20events%20in%20memory%20buffer%0A%20%20maxBufferSize%3A%201000%2C%0A%20%20%0A%20%20%2F%2F%20Rate%20limiting%0A%20%20rateLimiting%3A%20%7B%0A%20%20%20%20enabled%3A%20false%2C%0A%20%20%20%20maxEventsPerSecond%3A%20100%2C%0A%20%20%20%20strategy%3A%20&#039;drop&#039;%2C%20%20%2F%2F%20&#039;drop&#039;%20%7C%20&#039;sample&#039;%20%7C%20&#039;buffer&#039;%0A%20%20%20%20samplingRate%3A%200.1%2C%0A%20%20%20%20bufferSize%3A%20100%0A%20%20%7D%2C%0A%20%20%0A%20%20%2F%2F%20Event%20deduplication%0A%20%20deduplication%3A%20%7B%0A%20%20%20%20enabled%3A%20false%2C%0A%20%20%20%20windowMs%3A%201000%2C%0A%20%20%20%20fields%3A%20%5B&#039;message&#039;%2C%20&#039;level&#039;%2C%20&#039;scope&#039;%5D%2C%0A%20%20%20%20maxCacheSize%3A%201000%0A%20%20%7D%2C%0A%20%20%0A%20%20%2F%2F%20Circuit%20breaker%20for%20error%20recovery%0A%20%20circuitBreaker%3A%20%7B%0A%20%20%20%20enabled%3A%20false%2C%0A%20%20%20%20failureThreshold%3A%205%2C%0A%20%20%20%20resetTimeout%3A%2030000%2C%0A%20%20%20%20successThreshold%3A%203%0A%20%20%7D%2C%0A%20%20%0A%20%20%2F%2F%20Metrics%20collection%0A%20%20enableMetrics%3A%20true%0A%7D)%3B%0A%60%60%60%0A%0A%23%23%20Log%20Levels%0A%0A%23%23%23%20Built-in%20Levels%0A%0A%7C%20Level%20%7C%20Severity%20%7C%20Description%20%7C%0A%7C%20-------%20%7C%20----------%20%7C%20-------------%20%7C%0A%7C%20debug%20%7C%200%20%7C%20Detailed%20debugging%20information%20%7C%0A%7C%20info%20%7C%201%20%7C%20General%20information%20%7C%0A%7C%20warn%20%7C%202%20%7C%20Warning%20conditions%20%7C%0A%7C%20error%20%7C%203%20%7C%20Error%20conditions%20%7C%0A%0A%23%23%23%20Custom%20Levels%0A%0ADefine%20your%20own%20log%20levels%20with%20custom%20severities%3A%0A%0A%60%60%60typescript%0Aconst%20satori%20%3D%20createSatori(%7B%0A%20%20customLevels%3A%20%5B%0A%20%20%20%20%7B%20name%3A%20&#039;trace&#039;%2C%20severity%3A%20-1%20%7D%2C%20%20%20%2F%2F%20Lower%20than%20debug%0A%20%20%20%20%7B%20name%3A%20&#039;critical&#039;%2C%20severity%3A%204%20%7D%2C%20%2F%2F%20Higher%20than%20error%0A%20%20%20%20%7B%20name%3A%20&#039;audit&#039;%2C%20severity%3A%203%20%7D%20%20%20%20%20%2F%2F%20Same%20as%20error%0A%20%20%5D%0A%7D)%3B%0A%0Aconst%20logger%20%3D%20satori.createLogger(&#039;app&#039;)%3B%0A%0A%2F%2F%20Use%20custom%20levels%20with%20log()%0Alogger.log(&#039;trace&#039;%2C%20&#039;Detailed%20trace%20info&#039;)%3B%0Alogger.log(&#039;critical&#039;%2C%20&#039;System%20critical%20failure!&#039;)%3B%0Alogger.log(&#039;audit&#039;%2C%20&#039;User%20performed%20action&#039;)%3B%0A%60%60%60%0A%0A%3A%3A%3A%20callout%20warning%0ASome%20names%20are%20reserved%20and%20cannot%20be%20used%3A%20%60log%60%2C%20%60event%60.%20Using%20built-in%20level%20names%20like%20%60info%60%20will%20generate%20a%20warning%20about%20shadowing.%0A%3A%3A%3A%0A%0A%23%23%20Rate%20Limiting%0A%0APrevent%20event%20floods%20from%20overwhelming%20your%20system%3A%0A%0A%3A%3A%3A%20tabs%0A%3D%3D%20tab%20%22Drop%20Strategy%22%0A%0A%60%60%60typescript%0Aconst%20satori%20%3D%20createSatori(%7B%0A%20%20rateLimiting%3A%20%7B%0A%20%20%20%20enabled%3A%20true%2C%0A%20%20%20%20maxEventsPerSecond%3A%20100%2C%0A%20%20%20%20strategy%3A%20&#039;drop&#039;%0A%20%20%7D%0A%7D)%3B%0A%60%60%60%0A%0AEvents%20exceeding%20the%20limit%20are%20silently%20dropped.%0A%0A%3D%3D%20tab%20%22Sample%20Strategy%22%0A%0A%60%60%60typescript%0Aconst%20satori%20%3D%20createSatori(%7B%0A%20%20rateLimiting%3A%20%7B%0A%20%20%20%20enabled%3A%20true%2C%0A%20%20%20%20maxEventsPerSecond%3A%20100%2C%0A%20%20%20%20strategy%3A%20&#039;sample&#039;%2C%0A%20%20%20%20samplingRate%3A%200.1%20%20%2F%2F%20Keep%2010%25%0A%20%20%7D%0A%7D)%3B%0A%60%60%60%0A%0ARandomly%20samples%20events%20when%20over%20limit.%0A%0A%3D%3D%20tab%20%22Buffer%20Strategy%22%0A%0A%60%60%60typescript%0Aconst%20satori%20%3D%20createSatori(%7B%0A%20%20rateLimiting%3A%20%7B%0A%20%20%20%20enabled%3A%20true%2C%0A%20%20%20%20maxEventsPerSecond%3A%20100%2C%0A%20%20%20%20strategy%3A%20&#039;buffer&#039;%2C%0A%20%20%20%20bufferSize%3A%20200%0A%20%20%7D%0A%7D)%3B%0A%60%60%60%0A%0ABuffers%20excess%20events%20for%20later%20delivery.%0A%3A%3A%3A%0A%0A%23%23%20Deduplication%0A%0APrevent%20duplicate%20events%20within%20a%20time%20window%3A%0A%0A%60%60%60typescript%0Aconst%20satori%20%3D%20createSatori(%7B%0A%20%20deduplication%3A%20%7B%0A%20%20%20%20enabled%3A%20true%2C%0A%20%20%20%20windowMs%3A%201000%2C%20%20%2F%2F%201%20second%20window%0A%20%20%20%20fields%3A%20%5B&#039;message&#039;%2C%20&#039;level&#039;%2C%20&#039;scope&#039;%5D%2C%0A%20%20%20%20maxCacheSize%3A%201000%0A%20%20%7D%0A%7D)%3B%0A%0A%2F%2F%20These%20will%20be%20deduplicated%20to%20one%20event%3A%0Alogger.info(&#039;Button%20clicked&#039;)%3B%0Alogger.info(&#039;Button%20clicked&#039;)%3B%20%20%2F%2F%20Deduplicated%0Alogger.info(&#039;Button%20clicked&#039;)%3B%20%20%2F%2F%20Deduplicated%0A%60%60%60%0A%0A%23%23%20Persistence%0A%0AStore%20events%20for%20debugging%20and%20analysis.%20Import%20and%20use%20adapter%20classes%3A%0A%0A%60%60%60typescript%0Aimport%20%7B%20createSatori%2C%20MemoryAdapter%2C%20LocalStorageAdapter%2C%20IndexedDBAdapter%2C%20ConsoleAdapter%20%7D%20from%20&#039;%40nisoku%2Fsatori&#039;%3B%0A%0A%2F%2F%20Memory%20adapter%20(non-persistent)%0Aconst%20satori%20%3D%20createSatori(%7B%0A%20%20persistence%3A%20%7B%0A%20%20%20%20enabled%3A%20true%2C%0A%20%20%20%20adapter%3A%20new%20MemoryAdapter(10000)%20%20%2F%2F%20maxSize%0A%20%20%7D%0A%7D)%3B%0A%0A%2F%2F%20LocalStorage%20adapter%20(browser)%0Aconst%20satori2%20%3D%20createSatori(%7B%0A%20%20persistence%3A%20%7B%0A%20%20%20%20enabled%3A%20true%2C%0A%20%20%20%20adapter%3A%20new%20LocalStorageAdapter(&#039;satori-events&#039;%2C%205000)%0A%20%20%7D%0A%7D)%3B%0A%0A%2F%2F%20IndexedDB%20adapter%20(browser%2C%20larger%20capacity)%0Aconst%20satori3%20%3D%20createSatori(%7B%0A%20%20persistence%3A%20%7B%0A%20%20%20%20enabled%3A%20true%2C%0A%20%20%20%20adapter%3A%20new%20IndexedDBAdapter(&#039;satori-db&#039;%2C%20100000)%0A%20%20%7D%0A%7D)%3B%0A%0A%2F%2F%20Console%20adapter%20(debugging)%0Aconst%20satori4%20%3D%20createSatori(%7B%0A%20%20persistence%3A%20%7B%0A%20%20%20%20enabled%3A%20true%2C%0A%20%20%20%20adapter%3A%20new%20ConsoleAdapter()%0A%20%20%7D%0A%7D)%3B%0A%60%60%60%0A%0A%23%23%20Circuit%20Breaker%0A%0AProtect%20your%20system%20from%20cascading%20failures%3A%0A%0A%60%60%60typescript%0Aconst%20satori%20%3D%20createSatori(%7B%0A%20%20circuitBreaker%3A%20%7B%0A%20%20%20%20enabled%3A%20true%2C%0A%20%20%20%20failureThreshold%3A%205%2C%20%20%20%2F%2F%20Open%20after%205%20failures%0A%20%20%20%20resetTimeout%3A%2030000%2C%20%20%20%2F%2F%20Try%20again%20after%2030s%0A%20%20%20%20successThreshold%3A%203%20%20%20%20%2F%2F%20Close%20after%203%20successes%0A%20%20%7D%0A%7D)%3B%0A%60%60%60%0A%0A%23%23%20Environment-Specific%20Configuration%0A%0A%60%60%60typescript%0Aconst%20isDev%20%3D%20process.env.NODE_ENV%20%3D%3D%3D%20&#039;development&#039;%3B%0A%0Aconst%20satori%20%3D%20createSatori(%7B%0A%20%20logLevel%3A%20isDev%20%3F%20&#039;debug&#039;%20%3A%20&#039;warn&#039;%2C%0A%20%20%0A%20%20rateLimiting%3A%20%7B%0A%20%20%20%20enabled%3A%20!isDev%2C%20%20%2F%2F%20Only%20in%20production%0A%20%20%20%20maxEventsPerSecond%3A%20100%0A%20%20%7D%0A%7D)%3B%0A%60%60%60%0A%0A%23%23%20Next%20Steps%0A%0A-%20%5BState%20Watching%5D(%2FSatori%2Fdocs%2Fguide%2Fwatching)%3A%20Automatically%20track%20changes%0A-%20%5BAdvanced%20Features%5D(%2FSatori%2Fdocs%2Fguide%2Fadvanced)%3A%20Circuit%20breakers%2C%20causal%20graphs%0A-%20%5BAPI%20Reference%5D(%2FSatori%2Fdocs%2Fapi%2F)%3A%20Complete%20API%20documentation%0A" style="display: none;"></div>
+                  
+                    <nav aria-label="breadcrumb" class="docmd-breadcrumbs">
+                      <ol>
+                        
+                        
+                          <li class="breadcrumb-item " >
+                            
+                              <span>Getting Started</span>
+                            
+                            
+                              <span class="breadcrumb-separator">
 <svg class="lucide-icon icon-chevron-right " width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
   class="lucide lucide-chevron-right"
   xmlns="http://www.w3.org/2000/svg"
@@ -993,77 +947,131 @@
   <path d="m9 18 6-6-6-6" />
 </svg>
 </span>
-                          
-                        </li>
+                            
+                          </li>
+                        
+                          <li class="breadcrumb-item active" aria-current=&quot;page&quot;>
+                            
+                              <span>Configuration</span>
+                            
+                            
+                          </li>
+                        
+                      </ol>
+                    </nav>
+                  
+
+                  
+                  
+                    <div class="docmd-copy-widgets">
                       
-                        <li class="breadcrumb-item active" aria-current=&quot;page&quot;>
-                          
-                            <span>Configuration</span>
-                          
-                          
-                        </li>
+                        <button class="docmd-copy-btn docmd-copy-raw-btn" data-copied="Copied!" title="Copy Markdown" aria-label="Copy Markdown">
+                          <span class="docmd-btn-icon">
+<svg class="lucide-icon icon-copy " width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
+  class="lucide lucide-copy"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+</svg>
+</span>
+                        </button>
                       
-                    </ol>
-                  </nav>
+                      
+                        <button class="docmd-copy-btn docmd-copy-context-btn" data-copied="Copied!" title="Copy Context">
+                          <span class="docmd-btn-icon">
+<svg class="lucide-icon icon-message-square " width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
+  class="lucide lucide-message-square"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" />
+</svg>
+</span>
+                          <span class="docmd-btn-text">Copy Context</span>
+                        </button>
+                      
+                      
+                    </div>
+                  
+                </div>
                 
+                  <h1 class="docmd-focus-title">
+                    Configuration
+                  </h1>
                 
                 <p>Satori works out of the box with sensible defaults, but you can customize every aspect of its behavior.</p>
 <h2 id="basic-configuration" class="docmd-heading"><a href="#basic-configuration" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Basic Configuration</h2>
-<pre class="hljs"><code><span class="hljs-keyword">import</span> { createSatori } <span class="hljs-keyword">from</span> <span class="hljs-string">&#039;@nisoku/satori&#039;</span>;
+<pre class="hljs"><code class="language-typescript"><span class="hljs-keyword">import</span> { createSatori } <span class="hljs-keyword">from</span> <span class="hljs-string">&#039;@nisoku/satori&#039;</span>;
 
-<span class="hljs-keyword">const</span> satori <span class="hljs-punctuation">=</span> <span class="hljs-title function_">createSatori</span>({
-  logLevel<span class="hljs-punctuation">:</span> <span class="hljs-string">&#039;info&#039;</span>,
-  maxBufferSize<span class="hljs-punctuation">:</span> <span class="hljs-number">1000</span>,
-  pollingInterval<span class="hljs-punctuation">:</span> <span class="hljs-number">250</span>
+<span class="hljs-keyword">const</span> satori <span class="hljs-operator">=</span> <span class="hljs-title function_">createSatori</span>({
+  logLevel<span class="hljs-operator">:</span> <span class="hljs-string">&#039;info&#039;</span>,
+  maxBufferSize<span class="hljs-operator">:</span> <span class="hljs-number">1000</span>,
+  pollingInterval<span class="hljs-operator">:</span> <span class="hljs-number">250</span>
 });
 </code></pre>
 <h2 id="complete-configuration-reference" class="docmd-heading"><a href="#complete-configuration-reference" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Complete Configuration Reference</h2>
-<pre class="hljs"><code><span class="hljs-keyword">const</span> satori <span class="hljs-punctuation">=</span> <span class="hljs-title function_">createSatori</span>({
+<pre class="hljs"><code class="language-typescript"><span class="hljs-keyword">const</span> satori <span class="hljs-operator">=</span> <span class="hljs-title function_">createSatori</span>({
   <span class="hljs-comment">// Minimum log level to emit</span>
-  logLevel<span class="hljs-punctuation">:</span> <span class="hljs-string">&#039;info&#039;</span>,  <span class="hljs-comment">// &#039;debug&#039; | &#039;info&#039; | &#039;warn&#039; | &#039;error&#039;</span>
+  logLevel<span class="hljs-operator">:</span> <span class="hljs-string">&#039;info&#039;</span>,  <span class="hljs-comment">// &#039;debug&#039; | &#039;info&#039; | &#039;warn&#039; | &#039;error&#039;</span>
 
   <span class="hljs-comment">// Auto-log to console when available</span>
-  enableConsole<span class="hljs-punctuation">:</span> <span class="hljs-keyword">true</span>,
+  enableConsole<span class="hljs-operator">:</span> <span class="hljs-literal">true</span>,
   
   <span class="hljs-comment">// Custom log levels</span>
-  customLevels<span class="hljs-punctuation">:</span> [
-    { name<span class="hljs-punctuation">:</span> <span class="hljs-string">&#039;critical&#039;</span>, severity<span class="hljs-punctuation">:</span> <span class="hljs-number">4</span> },
-    { name<span class="hljs-punctuation">:</span> <span class="hljs-string">&#039;trace&#039;</span>, severity<span class="hljs-punctuation">:</span> <span class="hljs-punctuation">-</span><span class="hljs-number">1</span> }
+  customLevels<span class="hljs-operator">:</span> [
+    { name<span class="hljs-operator">:</span> <span class="hljs-string">&#039;critical&#039;</span>, severity<span class="hljs-operator">:</span> <span class="hljs-number">4</span> },
+    { name<span class="hljs-operator">:</span> <span class="hljs-string">&#039;trace&#039;</span>, severity<span class="hljs-operator">:</span> <span class="hljs-operator">-</span><span class="hljs-number">1</span> }
   ],
   
   <span class="hljs-comment">// State watcher polling interval (ms)</span>
-  pollingInterval<span class="hljs-punctuation">:</span> <span class="hljs-number">250</span>,
+  pollingInterval<span class="hljs-operator">:</span> <span class="hljs-number">250</span>,
   
   <span class="hljs-comment">// Maximum events in memory buffer</span>
-  maxBufferSize<span class="hljs-punctuation">:</span> <span class="hljs-number">1000</span>,
+  maxBufferSize<span class="hljs-operator">:</span> <span class="hljs-number">1000</span>,
   
   <span class="hljs-comment">// Rate limiting</span>
-  rateLimiting<span class="hljs-punctuation">:</span> {
-    enabled<span class="hljs-punctuation">:</span> <span class="hljs-keyword">false</span>,
-    maxEventsPerSecond<span class="hljs-punctuation">:</span> <span class="hljs-number">100</span>,
-    strategy<span class="hljs-punctuation">:</span> <span class="hljs-string">&#039;drop&#039;</span>,  <span class="hljs-comment">// &#039;drop&#039; | &#039;sample&#039; | &#039;buffer&#039;</span>
-    samplingRate<span class="hljs-punctuation">:</span> <span class="hljs-number">0.1</span>,
-    bufferSize<span class="hljs-punctuation">:</span> <span class="hljs-number">100</span>
+  rateLimiting<span class="hljs-operator">:</span> {
+    enabled<span class="hljs-operator">:</span> <span class="hljs-literal">false</span>,
+    maxEventsPerSecond<span class="hljs-operator">:</span> <span class="hljs-number">100</span>,
+    strategy<span class="hljs-operator">:</span> <span class="hljs-string">&#039;drop&#039;</span>,  <span class="hljs-comment">// &#039;drop&#039; | &#039;sample&#039; | &#039;buffer&#039;</span>
+    samplingRate<span class="hljs-operator">:</span> <span class="hljs-number">0.1</span>,
+    bufferSize<span class="hljs-operator">:</span> <span class="hljs-number">100</span>
   },
   
   <span class="hljs-comment">// Event deduplication</span>
-  deduplication<span class="hljs-punctuation">:</span> {
-    enabled<span class="hljs-punctuation">:</span> <span class="hljs-keyword">false</span>,
-    windowMs<span class="hljs-punctuation">:</span> <span class="hljs-number">1000</span>,
-    fields<span class="hljs-punctuation">:</span> [<span class="hljs-string">&#039;message&#039;</span>, <span class="hljs-string">&#039;level&#039;</span>, <span class="hljs-string">&#039;scope&#039;</span>],
-    maxCacheSize<span class="hljs-punctuation">:</span> <span class="hljs-number">1000</span>
+  deduplication<span class="hljs-operator">:</span> {
+    enabled<span class="hljs-operator">:</span> <span class="hljs-literal">false</span>,
+    windowMs<span class="hljs-operator">:</span> <span class="hljs-number">1000</span>,
+    fields<span class="hljs-operator">:</span> [<span class="hljs-string">&#039;message&#039;</span>, <span class="hljs-string">&#039;level&#039;</span>, <span class="hljs-string">&#039;scope&#039;</span>],
+    maxCacheSize<span class="hljs-operator">:</span> <span class="hljs-number">1000</span>
   },
   
   <span class="hljs-comment">// Circuit breaker for error recovery</span>
-  circuitBreaker<span class="hljs-punctuation">:</span> {
-    enabled<span class="hljs-punctuation">:</span> <span class="hljs-keyword">false</span>,
-    failureThreshold<span class="hljs-punctuation">:</span> <span class="hljs-number">5</span>,
-    resetTimeout<span class="hljs-punctuation">:</span> <span class="hljs-number">30000</span>,
-    successThreshold<span class="hljs-punctuation">:</span> <span class="hljs-number">3</span>
+  circuitBreaker<span class="hljs-operator">:</span> {
+    enabled<span class="hljs-operator">:</span> <span class="hljs-literal">false</span>,
+    failureThreshold<span class="hljs-operator">:</span> <span class="hljs-number">5</span>,
+    resetTimeout<span class="hljs-operator">:</span> <span class="hljs-number">30000</span>,
+    successThreshold<span class="hljs-operator">:</span> <span class="hljs-number">3</span>
   },
   
   <span class="hljs-comment">// Metrics collection</span>
-  enableMetrics<span class="hljs-punctuation">:</span> <span class="hljs-keyword">true</span>
+  enableMetrics<span class="hljs-operator">:</span> <span class="hljs-literal">true</span>
 });
 </code></pre>
 <h2 id="log-levels" class="docmd-heading"><a href="#log-levels" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Log Levels</h2>
@@ -1101,15 +1109,15 @@
 </table>
 </div><h3 id="log-levels-custom-levels" class="docmd-heading"><a href="#log-levels-custom-levels" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Custom Levels</h3>
 <p>Define your own log levels with custom severities:</p>
-<pre class="hljs"><code><span class="hljs-keyword">const</span> satori <span class="hljs-punctuation">=</span> <span class="hljs-title function_">createSatori</span>({
-  customLevels<span class="hljs-punctuation">:</span> [
-    { name<span class="hljs-punctuation">:</span> <span class="hljs-string">&#039;trace&#039;</span>, severity<span class="hljs-punctuation">:</span> <span class="hljs-punctuation">-</span><span class="hljs-number">1</span> },   <span class="hljs-comment">// Lower than debug</span>
-    { name<span class="hljs-punctuation">:</span> <span class="hljs-string">&#039;critical&#039;</span>, severity<span class="hljs-punctuation">:</span> <span class="hljs-number">4</span> }, <span class="hljs-comment">// Higher than error</span>
-    { name<span class="hljs-punctuation">:</span> <span class="hljs-string">&#039;audit&#039;</span>, severity<span class="hljs-punctuation">:</span> <span class="hljs-number">3</span> }     <span class="hljs-comment">// Same as error</span>
+<pre class="hljs"><code class="language-typescript"><span class="hljs-keyword">const</span> satori <span class="hljs-operator">=</span> <span class="hljs-title function_">createSatori</span>({
+  customLevels<span class="hljs-operator">:</span> [
+    { name<span class="hljs-operator">:</span> <span class="hljs-string">&#039;trace&#039;</span>, severity<span class="hljs-operator">:</span> <span class="hljs-operator">-</span><span class="hljs-number">1</span> },   <span class="hljs-comment">// Lower than debug</span>
+    { name<span class="hljs-operator">:</span> <span class="hljs-string">&#039;critical&#039;</span>, severity<span class="hljs-operator">:</span> <span class="hljs-number">4</span> }, <span class="hljs-comment">// Higher than error</span>
+    { name<span class="hljs-operator">:</span> <span class="hljs-string">&#039;audit&#039;</span>, severity<span class="hljs-operator">:</span> <span class="hljs-number">3</span> }     <span class="hljs-comment">// Same as error</span>
   ]
 });
 
-<span class="hljs-keyword">const</span> logger <span class="hljs-punctuation">=</span> satori.<span class="hljs-title function_">createLogger</span>(<span class="hljs-string">&#039;app&#039;</span>);
+<span class="hljs-keyword">const</span> logger <span class="hljs-operator">=</span> satori.<span class="hljs-title function_">createLogger</span>(<span class="hljs-string">&#039;app&#039;</span>);
 
 <span class="hljs-comment">// Use custom levels with log()</span>
 logger.<span class="hljs-title function_">log</span>(<span class="hljs-string">&#039;trace&#039;</span>, <span class="hljs-string">&#039;Detailed trace info&#039;</span>);
@@ -1122,43 +1130,43 @@ logger.<span class="hljs-title function_">log</span>(<span class="hljs-string">&
 <h2 id="rate-limiting" class="docmd-heading"><a href="#rate-limiting" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Rate Limiting</h2>
 <p>Prevent event floods from overwhelming your system:</p>
 <div class="docmd-tabs">
-<div class="docmd-tabs-nav"><div class="docmd-tabs-nav-item active"><span>Drop Strategy</span></div><div class="docmd-tabs-nav-item "><span>Sample Strategy</span></div><div class="docmd-tabs-nav-item "><span>Buffer Strategy</span></div></div><div class="docmd-tabs-content"><div class="docmd-tab-pane active"><pre class="hljs"><code><span class="hljs-keyword">const</span> satori <span class="hljs-punctuation">=</span> <span class="hljs-title function_">createSatori</span>({
-  rateLimiting<span class="hljs-punctuation">:</span> {
-    enabled<span class="hljs-punctuation">:</span> <span class="hljs-keyword">true</span>,
-    maxEventsPerSecond<span class="hljs-punctuation">:</span> <span class="hljs-number">100</span>,
-    strategy<span class="hljs-punctuation">:</span> <span class="hljs-string">&#039;drop&#039;</span>
+<div class="docmd-tabs-nav"><div class="docmd-tabs-nav-item active"><span>Drop Strategy</span></div><div class="docmd-tabs-nav-item "><span>Sample Strategy</span></div><div class="docmd-tabs-nav-item "><span>Buffer Strategy</span></div></div><div class="docmd-tabs-content"><div class="docmd-tab-pane active"><pre class="hljs"><code class="language-typescript"><span class="hljs-keyword">const</span> satori <span class="hljs-operator">=</span> <span class="hljs-title function_">createSatori</span>({
+  rateLimiting<span class="hljs-operator">:</span> {
+    enabled<span class="hljs-operator">:</span> <span class="hljs-literal">true</span>,
+    maxEventsPerSecond<span class="hljs-operator">:</span> <span class="hljs-number">100</span>,
+    strategy<span class="hljs-operator">:</span> <span class="hljs-string">&#039;drop&#039;</span>
   }
 });
 </code></pre>
 <p>Events exceeding the limit are silently dropped.</p>
-</div><div class="docmd-tab-pane "><pre class="hljs"><code><span class="hljs-keyword">const</span> satori <span class="hljs-punctuation">=</span> <span class="hljs-title function_">createSatori</span>({
-  rateLimiting<span class="hljs-punctuation">:</span> {
-    enabled<span class="hljs-punctuation">:</span> <span class="hljs-keyword">true</span>,
-    maxEventsPerSecond<span class="hljs-punctuation">:</span> <span class="hljs-number">100</span>,
-    strategy<span class="hljs-punctuation">:</span> <span class="hljs-string">&#039;sample&#039;</span>,
-    samplingRate<span class="hljs-punctuation">:</span> <span class="hljs-number">0.1</span>  <span class="hljs-comment">// Keep 10%</span>
+</div><div class="docmd-tab-pane "><pre class="hljs"><code class="language-typescript"><span class="hljs-keyword">const</span> satori <span class="hljs-operator">=</span> <span class="hljs-title function_">createSatori</span>({
+  rateLimiting<span class="hljs-operator">:</span> {
+    enabled<span class="hljs-operator">:</span> <span class="hljs-literal">true</span>,
+    maxEventsPerSecond<span class="hljs-operator">:</span> <span class="hljs-number">100</span>,
+    strategy<span class="hljs-operator">:</span> <span class="hljs-string">&#039;sample&#039;</span>,
+    samplingRate<span class="hljs-operator">:</span> <span class="hljs-number">0.1</span>  <span class="hljs-comment">// Keep 10%</span>
   }
 });
 </code></pre>
 <p>Randomly samples events when over limit.</p>
-</div><div class="docmd-tab-pane "><pre class="hljs"><code><span class="hljs-keyword">const</span> satori <span class="hljs-punctuation">=</span> <span class="hljs-title function_">createSatori</span>({
-  rateLimiting<span class="hljs-punctuation">:</span> {
-    enabled<span class="hljs-punctuation">:</span> <span class="hljs-keyword">true</span>,
-    maxEventsPerSecond<span class="hljs-punctuation">:</span> <span class="hljs-number">100</span>,
-    strategy<span class="hljs-punctuation">:</span> <span class="hljs-string">&#039;buffer&#039;</span>,
-    bufferSize<span class="hljs-punctuation">:</span> <span class="hljs-number">200</span>
+</div><div class="docmd-tab-pane "><pre class="hljs"><code class="language-typescript"><span class="hljs-keyword">const</span> satori <span class="hljs-operator">=</span> <span class="hljs-title function_">createSatori</span>({
+  rateLimiting<span class="hljs-operator">:</span> {
+    enabled<span class="hljs-operator">:</span> <span class="hljs-literal">true</span>,
+    maxEventsPerSecond<span class="hljs-operator">:</span> <span class="hljs-number">100</span>,
+    strategy<span class="hljs-operator">:</span> <span class="hljs-string">&#039;buffer&#039;</span>,
+    bufferSize<span class="hljs-operator">:</span> <span class="hljs-number">200</span>
   }
 });
 </code></pre>
 <p>Buffers excess events for later delivery.</p>
 </div></div></div><h2 id="deduplication" class="docmd-heading"><a href="#deduplication" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Deduplication</h2>
 <p>Prevent duplicate events within a time window:</p>
-<pre class="hljs"><code><span class="hljs-keyword">const</span> satori <span class="hljs-punctuation">=</span> <span class="hljs-title function_">createSatori</span>({
-  deduplication<span class="hljs-punctuation">:</span> {
-    enabled<span class="hljs-punctuation">:</span> <span class="hljs-keyword">true</span>,
-    windowMs<span class="hljs-punctuation">:</span> <span class="hljs-number">1000</span>,  <span class="hljs-comment">// 1 second window</span>
-    fields<span class="hljs-punctuation">:</span> [<span class="hljs-string">&#039;message&#039;</span>, <span class="hljs-string">&#039;level&#039;</span>, <span class="hljs-string">&#039;scope&#039;</span>],
-    maxCacheSize<span class="hljs-punctuation">:</span> <span class="hljs-number">1000</span>
+<pre class="hljs"><code class="language-typescript"><span class="hljs-keyword">const</span> satori <span class="hljs-operator">=</span> <span class="hljs-title function_">createSatori</span>({
+  deduplication<span class="hljs-operator">:</span> {
+    enabled<span class="hljs-operator">:</span> <span class="hljs-literal">true</span>,
+    windowMs<span class="hljs-operator">:</span> <span class="hljs-number">1000</span>,  <span class="hljs-comment">// 1 second window</span>
+    fields<span class="hljs-operator">:</span> [<span class="hljs-string">&#039;message&#039;</span>, <span class="hljs-string">&#039;level&#039;</span>, <span class="hljs-string">&#039;scope&#039;</span>],
+    maxCacheSize<span class="hljs-operator">:</span> <span class="hljs-number">1000</span>
   }
 });
 
@@ -1169,68 +1177,68 @@ logger.<span class="hljs-title function_">info</span>(<span class="hljs-string">
 </code></pre>
 <h2 id="persistence" class="docmd-heading"><a href="#persistence" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Persistence</h2>
 <p>Store events for debugging and analysis. Import and use adapter classes:</p>
-<pre class="hljs"><code><span class="hljs-keyword">import</span> { createSatori, MemoryAdapter, LocalStorageAdapter, IndexedDBAdapter, ConsoleAdapter } <span class="hljs-keyword">from</span> <span class="hljs-string">&#039;@nisoku/satori&#039;</span>;
+<pre class="hljs"><code class="language-typescript"><span class="hljs-keyword">import</span> { createSatori, MemoryAdapter, LocalStorageAdapter, IndexedDBAdapter, ConsoleAdapter } <span class="hljs-keyword">from</span> <span class="hljs-string">&#039;@nisoku/satori&#039;</span>;
 
 <span class="hljs-comment">// Memory adapter (non-persistent)</span>
-<span class="hljs-keyword">const</span> satori <span class="hljs-punctuation">=</span> <span class="hljs-title function_">createSatori</span>({
-  persistence<span class="hljs-punctuation">:</span> {
-    enabled<span class="hljs-punctuation">:</span> <span class="hljs-keyword">true</span>,
-    adapter<span class="hljs-punctuation">:</span> <span class="hljs-keyword">new</span> <span class="hljs-title function_">MemoryAdapter</span>(<span class="hljs-number">10000</span>)  <span class="hljs-comment">// maxSize</span>
+<span class="hljs-keyword">const</span> satori <span class="hljs-operator">=</span> <span class="hljs-title function_">createSatori</span>({
+  persistence<span class="hljs-operator">:</span> {
+    enabled<span class="hljs-operator">:</span> <span class="hljs-literal">true</span>,
+    adapter<span class="hljs-operator">:</span> <span class="hljs-keyword">new</span> <span class="hljs-title function_">MemoryAdapter</span>(<span class="hljs-number">10000</span>)  <span class="hljs-comment">// maxSize</span>
   }
 });
 
 <span class="hljs-comment">// LocalStorage adapter (browser)</span>
-<span class="hljs-keyword">const</span> satori2 <span class="hljs-punctuation">=</span> <span class="hljs-title function_">createSatori</span>({
-  persistence<span class="hljs-punctuation">:</span> {
-    enabled<span class="hljs-punctuation">:</span> <span class="hljs-keyword">true</span>,
-    adapter<span class="hljs-punctuation">:</span> <span class="hljs-keyword">new</span> <span class="hljs-title function_">LocalStorageAdapter</span>(<span class="hljs-string">&#039;satori-events&#039;</span>, <span class="hljs-number">5000</span>)
+<span class="hljs-keyword">const</span> satori2 <span class="hljs-operator">=</span> <span class="hljs-title function_">createSatori</span>({
+  persistence<span class="hljs-operator">:</span> {
+    enabled<span class="hljs-operator">:</span> <span class="hljs-literal">true</span>,
+    adapter<span class="hljs-operator">:</span> <span class="hljs-keyword">new</span> <span class="hljs-title function_">LocalStorageAdapter</span>(<span class="hljs-string">&#039;satori-events&#039;</span>, <span class="hljs-number">5000</span>)
   }
 });
 
 <span class="hljs-comment">// IndexedDB adapter (browser, larger capacity)</span>
-<span class="hljs-keyword">const</span> satori3 <span class="hljs-punctuation">=</span> <span class="hljs-title function_">createSatori</span>({
-  persistence<span class="hljs-punctuation">:</span> {
-    enabled<span class="hljs-punctuation">:</span> <span class="hljs-keyword">true</span>,
-    adapter<span class="hljs-punctuation">:</span> <span class="hljs-keyword">new</span> <span class="hljs-title function_">IndexedDBAdapter</span>(<span class="hljs-string">&#039;satori-db&#039;</span>, <span class="hljs-number">100000</span>)
+<span class="hljs-keyword">const</span> satori3 <span class="hljs-operator">=</span> <span class="hljs-title function_">createSatori</span>({
+  persistence<span class="hljs-operator">:</span> {
+    enabled<span class="hljs-operator">:</span> <span class="hljs-literal">true</span>,
+    adapter<span class="hljs-operator">:</span> <span class="hljs-keyword">new</span> <span class="hljs-title function_">IndexedDBAdapter</span>(<span class="hljs-string">&#039;satori-db&#039;</span>, <span class="hljs-number">100000</span>)
   }
 });
 
 <span class="hljs-comment">// Console adapter (debugging)</span>
-<span class="hljs-keyword">const</span> satori4 <span class="hljs-punctuation">=</span> <span class="hljs-title function_">createSatori</span>({
-  persistence<span class="hljs-punctuation">:</span> {
-    enabled<span class="hljs-punctuation">:</span> <span class="hljs-keyword">true</span>,
-    adapter<span class="hljs-punctuation">:</span> <span class="hljs-keyword">new</span> <span class="hljs-title function_">ConsoleAdapter</span>()
+<span class="hljs-keyword">const</span> satori4 <span class="hljs-operator">=</span> <span class="hljs-title function_">createSatori</span>({
+  persistence<span class="hljs-operator">:</span> {
+    enabled<span class="hljs-operator">:</span> <span class="hljs-literal">true</span>,
+    adapter<span class="hljs-operator">:</span> <span class="hljs-keyword">new</span> <span class="hljs-title function_">ConsoleAdapter</span>()
   }
 });
 </code></pre>
 <h2 id="circuit-breaker" class="docmd-heading"><a href="#circuit-breaker" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Circuit Breaker</h2>
 <p>Protect your system from cascading failures:</p>
-<pre class="hljs"><code><span class="hljs-keyword">const</span> satori <span class="hljs-punctuation">=</span> <span class="hljs-title function_">createSatori</span>({
-  circuitBreaker<span class="hljs-punctuation">:</span> {
-    enabled<span class="hljs-punctuation">:</span> <span class="hljs-keyword">true</span>,
-    failureThreshold<span class="hljs-punctuation">:</span> <span class="hljs-number">5</span>,   <span class="hljs-comment">// Open after 5 failures</span>
-    resetTimeout<span class="hljs-punctuation">:</span> <span class="hljs-number">30000</span>,   <span class="hljs-comment">// Try again after 30s</span>
-    successThreshold<span class="hljs-punctuation">:</span> <span class="hljs-number">3</span>    <span class="hljs-comment">// Close after 3 successes</span>
+<pre class="hljs"><code class="language-typescript"><span class="hljs-keyword">const</span> satori <span class="hljs-operator">=</span> <span class="hljs-title function_">createSatori</span>({
+  circuitBreaker<span class="hljs-operator">:</span> {
+    enabled<span class="hljs-operator">:</span> <span class="hljs-literal">true</span>,
+    failureThreshold<span class="hljs-operator">:</span> <span class="hljs-number">5</span>,   <span class="hljs-comment">// Open after 5 failures</span>
+    resetTimeout<span class="hljs-operator">:</span> <span class="hljs-number">30000</span>,   <span class="hljs-comment">// Try again after 30s</span>
+    successThreshold<span class="hljs-operator">:</span> <span class="hljs-number">3</span>    <span class="hljs-comment">// Close after 3 successes</span>
   }
 });
 </code></pre>
 <h2 id="environment-specific-configuration" class="docmd-heading"><a href="#environment-specific-configuration" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Environment-Specific Configuration</h2>
-<pre class="hljs"><code><span class="hljs-keyword">const</span> isDev <span class="hljs-punctuation">=</span> process.<span class="hljs-attr">env</span>.<span class="hljs-attr">NODE_ENV</span> <span class="hljs-punctuation">===</span> <span class="hljs-string">&#039;development&#039;</span>;
+<pre class="hljs"><code class="language-typescript"><span class="hljs-keyword">const</span> isDev <span class="hljs-operator">=</span> process.<span class="hljs-attr">env</span>.<span class="hljs-attr">NODE_ENV</span> <span class="hljs-operator">===</span> <span class="hljs-string">&#039;development&#039;</span>;
 
-<span class="hljs-keyword">const</span> satori <span class="hljs-punctuation">=</span> <span class="hljs-title function_">createSatori</span>({
-  logLevel<span class="hljs-punctuation">:</span> isDev <span class="hljs-punctuation">?</span> <span class="hljs-string">&#039;debug&#039;</span> <span class="hljs-punctuation">:</span> <span class="hljs-string">&#039;warn&#039;</span>,
+<span class="hljs-keyword">const</span> satori <span class="hljs-operator">=</span> <span class="hljs-title function_">createSatori</span>({
+  logLevel<span class="hljs-operator">:</span> isDev <span class="hljs-operator">?</span> <span class="hljs-string">&#039;debug&#039;</span> <span class="hljs-operator">:</span> <span class="hljs-string">&#039;warn&#039;</span>,
   
-  rateLimiting<span class="hljs-punctuation">:</span> {
-    enabled<span class="hljs-punctuation">:</span> <span class="hljs-punctuation">!</span>isDev,  <span class="hljs-comment">// Only in production</span>
-    maxEventsPerSecond<span class="hljs-punctuation">:</span> <span class="hljs-number">100</span>
+  rateLimiting<span class="hljs-operator">:</span> {
+    enabled<span class="hljs-operator">:</span> <span class="hljs-operator">!</span>isDev,  <span class="hljs-comment">// Only in production</span>
+    maxEventsPerSecond<span class="hljs-operator">:</span> <span class="hljs-number">100</span>
   }
 });
 </code></pre>
 <h2 id="next-steps" class="docmd-heading"><a href="#next-steps" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Next Steps</h2>
 <ul>
-<li><a href="/Satori/docs/guide/watching/">State Watching</a>: Automatically track changes</li>
-<li><a href="/Satori/docs/guide/advanced/">Advanced Features</a>: Circuit breakers, causal graphs</li>
-<li><a href="/Satori/docs/api/">API Reference</a>: Complete API documentation</li>
+<li><a href="../../Satori/docs/guide/watching/">State Watching</a>: Automatically track changes</li>
+<li><a href="../../Satori/docs/guide/advanced/">Advanced Features</a>: Circuit breakers, causal graphs</li>
+<li><a href="../../Satori/docs/api/">API Reference</a>: Complete API documentation</li>
 </ul>
 
                 
@@ -1254,14 +1262,14 @@ logger.<span class="hljs-title function_">info</span>(<span class="hljs-string">
   <path d="M19 12H5" />
 </svg>
 
-                        <span><small>previous</small><strong>
+                        <span><small>Previous</small><strong>
                             Quick Start
                           </strong></span>
                       </a>
                     
                     
                       <a href="../../guide/" class="next-page">
-                        <span><small>next</small>
+                        <span><small>Next</small>
                           <strong>
                             Overview
                           </strong></span>
@@ -1287,12 +1295,16 @@ logger.<span class="hljs-title function_">info</span>(<span class="hljs-string">
                   </div>
                 
               </div>
+              
+              
               <div class="toc-sidebar">
                 
+                
+                  
 
 
   <div class="toc-container">
-    <h2 class="toc-title">onThisPage<span class="mobile-view toc-menu-button float-right">
+    <h2 class="toc-title">On This Page<span class="mobile-view toc-menu-button float-right">
 <svg class="lucide-icon icon-chevron-down " width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
   class="lucide lucide-chevron-down"
   xmlns="http://www.w3.org/2000/svg"
@@ -1357,18 +1369,21 @@ logger.<span class="hljs-title function_">info</span>(<span class="hljs-string">
     </ul>
   </div>
 
+                
+                
               </div>
+              
             </div>
             <div class="page-footer-actions">
               
               
-                <span class="git-last-updated" data-timestamp="1796514502000">
+                <span class="git-last-updated" data-timestamp="1796514611000">
                   <svg class="git-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10"></circle>
                     <polyline points="12 6 12 12 16 14"></polyline>
                   </svg>
                   <span class="git-label">Last updated:</span>
-                  <span class="git-time" data-timestamp="1796514502000"></span>
+                  <span class="git-time" data-timestamp="1796514611000"></span>
                   
                   <div class="git-commit-tooltip" role="tooltip">
                     <div class="git-tooltip-title">Recent commits</div>
@@ -1381,10 +1396,10 @@ logger.<span class="hljs-title function_">info</span>(<span class="hljs-string">
                             
                           </div>
                           <div class="git-commit-details">
-                            <div class="git-commit-message" title="Update dependency ts-jest to v29.4.15 (#26)">Update dependency ts-jest to v29.4.15...</div>
+                            <div class="git-commit-message" title="Update dependency @docmd/core to ^0.10.0 (#27)">Update dependency @docmd/core to ^0.1...</div>
                             <div class="git-commit-meta">
                               <span class="git-commit-author">renovate[bot]</span>
-                              <span class="git-commit-date" data-timestamp="1796514502000"></span>
+                              <span class="git-commit-date" data-timestamp="1796514611000"></span>
                             </div>
                           </div>
                         </li>
@@ -1427,7 +1442,7 @@ logger.<span class="hljs-title function_">info</span>(<span class="hljs-string">
     <div class="user-footer">Built with <a href="https://docmd.io">docmd</a>. <a href="https://github.com/Nisoku/Satori">View on GitHub</a>.</div>
     
       <div class="branding-footer">
-        builtWith <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path><path d="M12 5 9.04 7.96a2.17 2.17 0 0 0 0 3.08c.82.82 2.13.85 3 .07l2.07-1.9a2.82 2.82 0 0 1 3.79 0l2.96 2.66"></path><path d="m18 15-2-2"></path><path d="m15 18-2-2"></path></svg> <a href="https://docmd.io" target="_blank" rel="noopener">docmd.</a>
+        Built with <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path><path d="M12 5 9.04 7.96a2.17 2.17 0 0 0 0 3.08c.82.82 2.13.85 3 .07l2.07-1.9a2.82 2.82 0 0 1 3.79 0l2.96 2.66"></path><path d="m18 15-2-2"></path><path d="m15 18-2-2"></path></svg> <a href="https://docmd.io" target="_blank" rel="noopener">docmd.</a>
       </div>
     
   </div>
@@ -1436,38 +1451,16 @@ logger.<span class="hljs-title function_">info</span>(<span class="hljs-string">
         </div>
       </div>
       
-      <script src="../../assets/js/docmd-main.js?v=mxb2d687"></script>
       
-      <script src="../../assets/js/docmd-git.js?v=mxb2d687"></script>
-      <script src="../../assets/js/docmd-image-lightbox.js?v=mxb2d687" ></script>
-<script src="https://cdn.jsdelivr.net/npm/minisearch@7.2.0/dist/umd/index.min.js" ></script>
-<script src="../../assets/js/docmd-search.js?v=mxb2d687" ></script>
-<script src="../../assets/js/init-mermaid.js?v=mxb2d687" type="module"></script>
-<script src="../../assets/js/docmd-git.js?v=mxb2d687" type="module"></script>
-
-  <!-- Search Modal (Injected by @docmd/plugin-search) -->
-  <div id="docmd-search-modal" class="docmd-search-modal" style="display: none;" data-semantic="true" data-show-confidence="false" data-show-filters="true"
-       data-search-placeholder="Search documentation..."
-       data-search-no-results="No results found."
-       data-search-error="Failed to load search index."
-       data-search-initial="Type to start searching..."
-       data-search-navigate="to navigate"
-       data-search-escape="to close">
-      <div class="docmd-search-box">
-          <div class="docmd-search-header">
-              <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-icon icon-search"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
-              <input type="text" id="docmd-search-input" placeholder="Search documentation..." autocomplete="off" spellcheck="false">
-              <button onclick="window.closeDocmdSearch()" class="docmd-search-close" aria-label="Close search">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-icon icon-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
-              </button>
-          </div>
-          <div id="docmd-search-results" class="docmd-search-results"></div>
-          <div class="docmd-search-footer">
-              <span><kbd class="docmd-kbd">↑</kbd> <kbd class="docmd-kbd">↓</kbd> to navigate</span>
-              <span><kbd class="docmd-kbd">ESC</kbd> to close</span>
-          </div>
-      </div>
-  </div>
+      <script>window.__DOCMD_VARIABLES__ = {"docmd":{"version":"0.10.2","buildTime":"2026-12-05T23:50:58.933Z","buildDate":"2026-12-05","buildYear":"2026","gitCommit":"f8d64d8","gitBranch":"main"},"DOCMD_VERSION":"0.10.2","BUILD_YEAR":"2026","BUILD_DATE":"2026-12-05","GIT_COMMIT":"f8d64d8","GIT_BRANCH":"main","git":{"commit":"f8d64d8","branch":"main"},"site":{"title":"Satori","base":"/Satori/docs/"},"page":{"title":"Configuration","slug":"/Satori/docs/getting-started/configuration/","path":"getting-started/configuration/index.html"},"frontmatter":{"title":"Configuration","description":"Configure Satori for your needs","_git":{"lastUpdated":"2026-12-05T23:50:11.000Z","lastUpdatedTimestamp":1796514611000,"commits":[{"hash":"f8d64d8a988754759ebefb1317eb5ea343d501e2","shortHash":"f8d64d8","author":"renovate[bot]","email":"29139614+renovate[bot]@users.noreply.github.com","date":"2026-12-05T23:50:11.000Z","timestamp":1796514611000,"message":"Update dependency @docmd/core to ^0.10.0 (#27)","avatarUrl":"https://www.gravatar.com/avatar/8555d8629c2fc48c5a5a2280a4715590?d=mp&s=64"}]}}};</script>
+      
+      <script src="../../assets/js/docmd-runtime.js?v=mxb2fygn"></script>
+      <script src="../../assets/js/docmd-main.js?v=mxb2fygn"></script>
+      
+      <script src="../../assets/js/docmd-git.js?v=mxb2fygn"></script>
+      <script src="../../assets/js/docmd-image-lightbox.js?v=mxb2fygn" ></script>
+<script src="../../assets/js/docmd-git.js?v=mxb2fygn" ></script>
+<script src="../../assets/js/docmd-ai.js?v=mxb2fygn" ></script>
 
     <script>
       (function() {
@@ -1517,6 +1510,9 @@ logger.<span class="hljs-title function_">info</span>(<span class="hljs-string">
     </script>
 
 <script>window.__git_config={"repo":"https://github.com/Nisoku/Satori/edit/main/Docs/docs","branch":"main","editLink":true,"lastUpdated":true,"commitHistory":true,"maxCommits":5,"dateFormat":"relative"};window.__git_i18n={"lastUpdated":"Last updated","recentCommits":"Recent commits","viewCommitHistory":"View commit history","editOnGitHub":"Edit on GitHub","editOnGitLab":"Edit on GitLab","editOnBitbucket":"Edit on Bitbucket","editThisPage":"Edit this page","justNow":"just now","minutesAgo":"{n}m ago","hoursAgo":"{n}h ago","daysAgo":"{n}d ago"}</script>
+<div id="docmd-ai-root"></div><script>window.__docmd_ai_config={"endpoint":"","cloud":{},"captcha":true,"position":"bottom-center","siteTitle":"Satori","siteBase":"/Satori/docs/","siteUrl":"https://nisoku.org/Satori/docs","versions":null,"i18n":null,"navigation":[{"title":"Home","path":"/","icon":"home"},{"title":"Interactive Demo","path":"https://nisoku.org/Satori/demo/","icon":"play-circle","external":true},{"title":"Getting Started","icon":"rocket","children":[{"title":"Quick Start","path":"/getting-started/quickstart/","icon":"play"},{"title":"Configuration","path":"/getting-started/configuration/","icon":"settings"}]},{"title":"Guide","icon":"book-open","children":[{"title":"Overview","path":"/guide/","icon":"book"},{"title":"State Watching","path":"/guide/watching/","icon":"eye"},{"title":"Causal Linking","path":"/guide/causal/","icon":"git-branch"},{"title":"Filtering Events","path":"/guide/filtering/","icon":"filter"},{"title":"Advanced Features","path":"/guide/advanced/","icon":"zap"},{"title":"Examples","path":"/guide/examples/","icon":"code"}]},{"title":"API Reference","icon":"file-code","children":[{"title":"Core API","path":"/api/core/","icon":"box"},{"title":"Filters","path":"/api/filters/","icon":"filter"}]},{"title":"GitHub","path":"https://github.com/Nisoku/Satori","icon":"github","external":true}],"searchCapabilities":{"keyword":true,"semantic":false},"isWorkspace":false,"workspaceProjects":[],"messageActions":false,"fetchExternalUrls":false,"contextLimit":5};</script>
+      
+      
       
   </body>
 </html>
