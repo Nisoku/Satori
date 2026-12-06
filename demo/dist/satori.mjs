@@ -1,4 +1,4 @@
-//#region src/bus/rateLimiter.ts
+// src/bus/rateLimiter.ts
 var e = class {
 	config;
 	eventTimestamps = [];
@@ -66,8 +66,7 @@ var e = class {
 		};
 	}
 };
-//#endregion
-//#region src/core/utils/deepEqual.ts
+// src/core/utils/deepEqual.ts
 function t(e, n, r = /* @__PURE__ */ new WeakMap()) {
 	if (e === n) return !0;
 	if (typeof e == "number" && typeof n == "number") return Number.isNaN(e) && Number.isNaN(n) ? !0 : e === n;
@@ -152,8 +151,7 @@ function n(e, t = /* @__PURE__ */ new WeakMap()) {
 function r(e, t = /* @__PURE__ */ new WeakSet()) {
 	return e === null ? "null" : e === void 0 ? "undefined" : typeof e == "string" ? `s:${e}` : typeof e == "number" ? Number.isNaN(e) ? "n:NaN" : `n:${e}` : typeof e == "boolean" ? `b:${e}` : typeof e == "object" ? t.has(e) ? "[Circular]" : (t.add(e), e instanceof Date ? `d:${e.getTime()}` : e instanceof RegExp ? `r:${e.source}:${e.flags}` : e instanceof Map ? `m:{${Array.from(e.entries()).map(([e, n]) => `${r(e, t)}=>${r(n, t)}`).sort().join(",")}}` : e instanceof Set ? `set:{${Array.from(e).map((e) => r(e, t)).sort().join(",")}}` : Array.isArray(e) ? `a:[${e.map((n, i) => Object.prototype.hasOwnProperty.call(e, i) ? r(n, t) : "<empty>").join(",")}]` : `o:{${Object.entries(e).sort(([e], [t]) => e.localeCompare(t)).map(([e, n]) => `${e}:${r(n, t)}`).join(",")}}`) : String(e);
 }
-//#endregion
-//#region src/bus/deduplicator.ts
+// src/bus/deduplicator.ts
 var i = class {
 	config;
 	cache = /* @__PURE__ */ new Map();
@@ -176,9 +174,7 @@ var i = class {
 			case "tags":
 				t.push(`t:${e.tags.sort().join(",")}`);
 				break;
-			case "state":
-				e.state && t.push(`st:${r(e.state)}`);
-				break;
+			case "state": e.state && t.push(`st:${r(e.state)}`);
 		}
 		return t.join("|");
 	}
@@ -206,7 +202,7 @@ var i = class {
 		for (let [t, n] of this.cache.entries()) e - n.timestamp >= this.config.windowMs && this.cache.delete(t);
 	}
 	evictOldest() {
-		let e = null, t = Infinity;
+		let e = null, t = 1e400;
 		for (let [n, r] of this.cache.entries()) r.timestamp < t && (t = r.timestamp, e = n);
 		e && this.cache.delete(e);
 	}
@@ -258,7 +254,7 @@ var i = class {
 		}
 	}
 	canExecute() {
-		return this.state === "closed" ? !0 : this.state === "open" ? Date.now() - this.lastFailureTime >= this.config.resetTimeout ? (this.transitionTo("half-open"), !0) : !1 : !0;
+		return this.state === "closed" || this.state !== "open" || Date.now() - this.lastFailureTime >= this.config.resetTimeout && (this.transitionTo("half-open"), !0);
 	}
 	recordSuccess() {
 		this.totalSuccesses++, this.events.onSuccess?.(this.successCount + 1), this.state === "half-open" ? (this.successCount++, this.successCount >= this.config.successThreshold && this.transitionTo("closed")) : this.state === "closed" && (this.failureCount = 0);
@@ -394,8 +390,7 @@ function l() {
 function ee() {
 	c = null;
 }
-//#endregion
-//#region src/core/config.ts
+// src/core/config.ts
 var u = {
 	enabled: !1,
 	maxEventsPerSecond: 1e3,
@@ -457,24 +452,23 @@ var u = {
 		} }), this.metrics = new s();
 	}
 	publish(e) {
-		if (!e.__internal?.isReplay && !e.skipDedup && this.deduplicator.isDuplicate(e).isDuplicate) {
-			this.enableMetrics && this.metrics.recordDeduplicated();
-			return;
-		}
-		if (!e.__internal?.isReplay && !e.skipRateLimit) {
-			let t = this.rateLimiter.shouldAllow(e);
-			if (!t.allowed) {
-				this.enableMetrics && this.metrics.recordDropped();
-				return;
+		if (!e.__internal?.isReplay && !e.skipDedup && this.deduplicator.isDuplicate(e).isDuplicate) this.enableMetrics && this.metrics.recordDeduplicated();
+		else {
+			if (!e.__internal?.isReplay && !e.skipRateLimit) {
+				let t = this.rateLimiter.shouldAllow(e);
+				if (!t.allowed) {
+					this.enableMetrics && this.metrics.recordDropped();
+					return;
+				}
+				t.sampled && (e.__internal = e.__internal || {}, e.__internal.sampled = !0, this.enableMetrics && this.metrics.recordSampled());
 			}
-			t.sampled && (e.__internal = e.__internal || {}, e.__internal.sampled = !0, this.enableMetrics && this.metrics.recordSampled());
-		}
-		try {
-			this.circuitBreaker.executeSync(() => {
-				this.doPublish(e);
-			}), this.enableMetrics && (this.metrics.recordPublished(), this.metrics.setBufferSize(this.buffer.length), this.metrics.setSubscriberCount(this.subscribers.length));
-		} catch {
-			this.enableMetrics && this.metrics.recordDropped();
+			try {
+				this.circuitBreaker.executeSync(() => {
+					this.doPublish(e);
+				}), this.enableMetrics && (this.metrics.recordPublished(), this.metrics.setBufferSize(this.buffer.length), this.metrics.setSubscriberCount(this.subscribers.length));
+			} catch {
+				this.enableMetrics && this.metrics.recordDropped();
+			}
 		}
 	}
 	doPublish(e) {
@@ -525,16 +519,14 @@ var u = {
 function h() {
 	return `${ne}-${++te}`;
 }
-//#endregion
-//#region src/core/utils/time.ts
+// src/core/utils/time.ts
 function g() {
 	return Date.now();
 }
 function _(e) {
 	return new Date(e).toISOString();
 }
-//#endregion
-//#region src/core/utils/stacktrace.ts
+// src/core/utils/stacktrace.ts
 function v(e = 2) {
 	try {
 		let t = (/* @__PURE__ */ Error()).stack;
@@ -551,8 +543,7 @@ function v(e = 2) {
 		return;
 	}
 }
-//#endregion
-//#region src/enrich/env.ts
+// src/enrich/env.ts
 function y() {
 	return typeof globalThis < "u" && "Deno" in globalThis ? "deno" : typeof globalThis < "u" && "Bun" in globalThis ? "bun" : typeof globalThis < "u" && "caches" in globalThis && typeof globalThis.caches == "object" && !("window" in globalThis) ? "cloudflare-workers" : typeof globalThis < "u" && "EdgeRuntime" in globalThis ? "edge" : typeof window < "u" && typeof document < "u" ? "browser" : typeof process < "u" && process.versions && process.versions.node ? "node" : "unknown";
 }
@@ -583,16 +574,13 @@ function b(e) {
 		case "cloudflare-workers":
 			n.runtime = "cloudflare-workers";
 			break;
-		case "edge":
-			try {
-				n.edgeRuntime = globalThis.EdgeRuntime;
-			} catch {}
-			break;
+		case "edge": try {
+			n.edgeRuntime = globalThis.EdgeRuntime;
+		} catch {}
 	}
 	return n;
 }
-//#endregion
-//#region src/enrich/stateSnapshot.ts
+// src/enrich/stateSnapshot.ts
 function x(e) {
 	if (!e.stateSelectors || e.stateSelectors.length === 0) return;
 	let t = {};
@@ -651,7 +639,7 @@ var w = new class {
 	getCausalLink(e, t) {
 		return t || this.scopeLastEvent.get(e) || this.globalLastEvent;
 	}
-	getCauses(e, t = Infinity) {
+	getCauses(e, t = 1e400) {
 		let n = /* @__PURE__ */ new Set(), r = /* @__PURE__ */ new Set(), i = (e, a) => {
 			if (r.has(e) || a > t) return;
 			r.add(e);
@@ -660,7 +648,7 @@ var w = new class {
 		};
 		return i(e, 0), Array.from(n);
 	}
-	getEffects(e, t = Infinity) {
+	getEffects(e, t = 1e400) {
 		let n = /* @__PURE__ */ new Set(), r = /* @__PURE__ */ new Set(), i = (e, a) => {
 			if (r.has(e) || a > t) return;
 			r.add(e);
@@ -742,8 +730,7 @@ var A = {
 	getEventsByScope: (e) => w.getEventsByScope(e),
 	getStats: () => w.getStats()
 };
-//#endregion
-//#region src/enrich/enrichEvent.ts
+// src/enrich/enrichEvent.ts
 function j(e, t, n) {
 	let r = h(), i = g(), a = [...e.inheritedTags || [], ...e.options?.tags || []], o = {
 		id: r,
@@ -769,8 +756,7 @@ function j(e, t, n) {
 	}
 	return o;
 }
-//#endregion
-//#region src/watch/watcherEngine.ts
+// src/watch/watcherEngine.ts
 var M = class {
 	logger;
 	config;
@@ -978,34 +964,42 @@ function F(e) {
 	let t = [], n = [];
 	if (e.enableCallsite !== void 0 && typeof e.enableCallsite != "boolean" && t.push("enableCallsite must be a boolean"), e.enableEnvInfo !== void 0 && typeof e.enableEnvInfo != "boolean" && t.push("enableEnvInfo must be a boolean"), e.enableStateSnapshot !== void 0 && typeof e.enableStateSnapshot != "boolean" && t.push("enableStateSnapshot must be a boolean"), e.enableCausalLinks !== void 0 && typeof e.enableCausalLinks != "boolean" && t.push("enableCausalLinks must be a boolean"), e.stateSelectors !== void 0 && (Array.isArray(e.stateSelectors) ? e.stateSelectors.forEach((e, n) => {
 		typeof e != "function" && t.push(`stateSelectors[${n}] must be a function`);
-	}) : t.push("stateSelectors must be an array")), e.maxBufferSize !== void 0 && (typeof e.maxBufferSize == "number" ? e.maxBufferSize < 1 ? t.push("maxBufferSize must be at least 1") : e.maxBufferSize > 1e5 && n.push("maxBufferSize is very large (>100000), this may cause memory issues") : t.push("maxBufferSize must be a number")), e.logLevel !== void 0 && (P.includes(e.logLevel) || t.push(`logLevel must be one of: ${P.join(", ")}`)), e.appVersion !== void 0 && typeof e.appVersion != "string" && t.push("appVersion must be a string"), e.pollingInterval !== void 0 && (typeof e.pollingInterval == "number" ? e.pollingInterval < 10 ? t.push("pollingInterval must be at least 10ms") : e.pollingInterval < 50 && n.push("pollingInterval is very low (<50ms), this may impact performance") : t.push("pollingInterval must be a number")), e.rateLimiting !== void 0) if (typeof e.rateLimiting != "object" || e.rateLimiting === null) t.push("rateLimiting must be an object");
-	else {
-		let n = e.rateLimiting;
-		n.enabled !== void 0 && typeof n.enabled != "boolean" && t.push("rateLimiting.enabled must be a boolean"), n.maxEventsPerSecond !== void 0 && (typeof n.maxEventsPerSecond == "number" ? n.maxEventsPerSecond < 1 && t.push("rateLimiting.maxEventsPerSecond must be at least 1") : t.push("rateLimiting.maxEventsPerSecond must be a number")), n.samplingRate !== void 0 && (typeof n.samplingRate == "number" ? (n.samplingRate < 0 || n.samplingRate > 1) && t.push("rateLimiting.samplingRate must be between 0 and 1") : t.push("rateLimiting.samplingRate must be a number"));
-	}
-	if (e.deduplication !== void 0) if (typeof e.deduplication != "object" || e.deduplication === null) t.push("deduplication must be an object");
-	else {
-		let n = e.deduplication;
-		if (n.enabled !== void 0 && typeof n.enabled != "boolean" && t.push("deduplication.enabled must be a boolean"), n.windowMs !== void 0 && (typeof n.windowMs == "number" ? n.windowMs < 100 && t.push("deduplication.windowMs must be at least 100ms") : t.push("deduplication.windowMs must be a number")), n.fields !== void 0) if (!Array.isArray(n.fields)) t.push("deduplication.fields must be an array");
+	}) : t.push("stateSelectors must be an array")), e.maxBufferSize !== void 0 && (typeof e.maxBufferSize == "number" ? e.maxBufferSize < 1 ? t.push("maxBufferSize must be at least 1") : e.maxBufferSize > 1e5 && n.push("maxBufferSize is very large (>100000), this may cause memory issues") : t.push("maxBufferSize must be a number")), e.logLevel !== void 0 && (P.includes(e.logLevel) || t.push(`logLevel must be one of: ${P.join(", ")}`)), e.appVersion !== void 0 && typeof e.appVersion != "string" && t.push("appVersion must be a string"), e.pollingInterval !== void 0 && (typeof e.pollingInterval == "number" ? e.pollingInterval < 10 ? t.push("pollingInterval must be at least 10ms") : e.pollingInterval < 50 && n.push("pollingInterval is very low (<50ms), this may impact performance") : t.push("pollingInterval must be a number")), e.rateLimiting !== void 0) {
+		if (typeof e.rateLimiting != "object" || e.rateLimiting === null) t.push("rateLimiting must be an object");
 		else {
-			let e = [
-				"message",
-				"scope",
-				"level",
-				"tags",
-				"state"
-			];
-			n.fields.forEach((n, r) => {
-				typeof n == "string" ? e.includes(n) || t.push(`deduplication.fields[${r}] "${n}" is not a valid field. Valid fields: ${e.join(", ")}`) : t.push(`deduplication.fields[${r}] must be a string`);
-			});
+			let n = e.rateLimiting;
+			n.enabled !== void 0 && typeof n.enabled != "boolean" && t.push("rateLimiting.enabled must be a boolean"), n.maxEventsPerSecond !== void 0 && (typeof n.maxEventsPerSecond == "number" ? n.maxEventsPerSecond < 1 && t.push("rateLimiting.maxEventsPerSecond must be at least 1") : t.push("rateLimiting.maxEventsPerSecond must be a number")), n.samplingRate !== void 0 && (typeof n.samplingRate == "number" ? (n.samplingRate < 0 || n.samplingRate > 1) && t.push("rateLimiting.samplingRate must be between 0 and 1") : t.push("rateLimiting.samplingRate must be a number"));
 		}
 	}
-	if (e.customLevels !== void 0) if (!Array.isArray(e.customLevels)) t.push("customLevels must be an array");
-	else {
-		let r = /* @__PURE__ */ new Set(), i = ["log", "event"];
-		e.customLevels.forEach((e, a) => {
-			typeof e.name != "string" || e.name.trim() === "" ? t.push(`customLevels[${a}].name must be a non-empty string`) : (r.has(e.name) && t.push(`customLevels[${a}].name "${e.name}" is a duplicate`), r.add(e.name), i.includes(e.name.toLowerCase()) && t.push(`customLevels[${a}].name "${e.name}" is a reserved method name`), P.includes(e.name) && n.push(`customLevels[${a}].name "${e.name}" shadows a built-in level`)), typeof e.severity != "number" && t.push(`customLevels[${a}].severity must be a number`);
-		});
+	if (e.deduplication !== void 0) {
+		if (typeof e.deduplication != "object" || e.deduplication === null) t.push("deduplication must be an object");
+		else {
+			let n = e.deduplication;
+			if (n.enabled !== void 0 && typeof n.enabled != "boolean" && t.push("deduplication.enabled must be a boolean"), n.windowMs !== void 0 && (typeof n.windowMs == "number" ? n.windowMs < 100 && t.push("deduplication.windowMs must be at least 100ms") : t.push("deduplication.windowMs must be a number")), n.fields !== void 0) {
+				if (!Array.isArray(n.fields)) t.push("deduplication.fields must be an array");
+				else {
+					let e = [
+						"message",
+						"scope",
+						"level",
+						"tags",
+						"state"
+					];
+					n.fields.forEach((n, r) => {
+						typeof n == "string" ? e.includes(n) || t.push(`deduplication.fields[${r}] "${n}" is not a valid field. Valid fields: ${e.join(", ")}`) : t.push(`deduplication.fields[${r}] must be a string`);
+					});
+				}
+			}
+		}
+	}
+	if (e.customLevels !== void 0) {
+		if (!Array.isArray(e.customLevels)) t.push("customLevels must be an array");
+		else {
+			let r = /* @__PURE__ */ new Set(), i = ["log", "event"];
+			e.customLevels.forEach((e, a) => {
+				typeof e.name != "string" || e.name.trim() === "" ? t.push(`customLevels[${a}].name must be a non-empty string`) : (r.has(e.name) && t.push(`customLevels[${a}].name "${e.name}" is a duplicate`), r.add(e.name), i.includes(e.name.toLowerCase()) && t.push(`customLevels[${a}].name "${e.name}" is a reserved method name`), P.includes(e.name) && n.push(`customLevels[${a}].name "${e.name}" shadows a built-in level`)), typeof e.severity != "number" && t.push(`customLevels[${a}].severity must be a number`);
+			});
+		}
 	}
 	return {
 		valid: t.length === 0,
@@ -1017,8 +1011,7 @@ function ae(e) {
 	let t = F(e);
 	if (!t.valid) throw Error(`Invalid Satori configuration:\n${t.errors.join("\n")}`);
 }
-//#endregion
-//#region src/persistence/adapters.ts
+// src/persistence/adapters.ts
 var oe = class {
 	name = "memory";
 	store = [];
@@ -1177,8 +1170,7 @@ var oe = class {
 		return this.buffer.length;
 	}
 };
-//#endregion
-//#region src/logger/createSatori.ts
+// src/logger/createSatori.ts
 function L(e = {}) {
 	let t = F(e);
 	if (!t.valid) throw Error(`Invalid Satori configuration:\n${t.errors.join("\n")}`);
@@ -1205,7 +1197,7 @@ function L(e = {}) {
 		circuitBreaker: n.circuitBreaker,
 		enableMetrics: n.enableMetrics
 	});
-	!(typeof process < "u" && process.env.NODE_ENV === "test") && n.enableConsole !== !1 && typeof console < "u" && r.subscribe((e) => {
+	(typeof process > "u" || process.env.NODE_ENV !== "test") && n.enableConsole !== !1 && typeof console < "u" && r.subscribe((e) => {
 		let t = e.level;
 		(console[t === "debug" ? "log" : t] ?? console.log)(`[${e.scope}] ${e.message}`, e);
 	});
@@ -1246,8 +1238,7 @@ function L(e = {}) {
 		}
 	};
 }
-//#endregion
-//#region src/overlay/filters.ts
+// src/overlay/filters.ts
 var R = {
 	debug: 0,
 	info: 1,
@@ -1339,8 +1330,7 @@ function me(e) {
 	for (let n of e) t[n.scope] = (t[n.scope] || 0) + 1;
 	return t;
 }
-//#endregion
-//#region src/overlay/state.ts
+// src/overlay/state.ts
 var $ = class {
 	events = [];
 	selectedEventId;
@@ -1460,8 +1450,7 @@ var $ = class {
 		};
 	}
 };
-//#endregion
-//#region src/bus/middleware.ts
+// src/bus/middleware.ts
 function ge(e) {
 	let t = {
 		debug: 0,
@@ -1489,7 +1478,6 @@ function ye(e) {
 		(t === "" || e.message.toLowerCase().includes(t) || e.scope.toLowerCase().includes(t) || e.tags.some((e) => e.toLowerCase().includes(t))) && n();
 	};
 }
-//#endregion
 export { a as CircuitBreaker, o as CircuitOpenError, le as ConsoleAdapter, f as DEFAULT_CIRCUIT_BREAKER_CONFIG, p as DEFAULT_CONFIG, d as DEFAULT_DEDUP_CONFIG, u as DEFAULT_RATE_LIMIT_CONFIG, i as Deduplicator, ce as IndexedDBAdapter, se as LocalStorageAdapter, oe as MemoryAdapter, s as MetricsCollector, he as OverlayBridge, $ as OverlayState, I as PersistenceManager, e as RateLimiter, N as ScopedLogger, m as SimpleEventBus, M as WatcherEngine, fe as aggregateByTime, Q as applyAllFilters, ae as assertValidConfig, x as captureStateSnapshot, A as causalGraph, O as clearCausalLinks, r as computeHash, pe as countByLevel, me as countByScope, ge as createLevelFilter, L as createSatori, ve as createScopeFilter, re as createStateSelector, _e as createTagFilter, ye as createTextFilter, n as deepClone, t as deepEqual, y as detectPlatform, C as diffSnapshots, v as extractCallsite, U as filterByAllTags, J as filterByCause, Y as filterByHasCause, z as filterByLevel, G as filterByRegex, q as filterByRelativeTime, V as filterByScopePattern, B as filterByScopes, X as filterByState, Z as filterByStateKey, ue as filterByStateValue, H as filterByTags, W as filterByText, K as filterByTimeRange, _ as formatTimestamp, h as generateId, k as getCausalGraph, E as getCausalLink, b as getEnvInfo, l as getGlobalMetrics, de as groupBy, S as mergeSnapshots, g as now, ee as resetGlobalMetrics, D as updateCausalLink, F as validateConfig };
 
 //# sourceMappingURL=satori.mjs.map
