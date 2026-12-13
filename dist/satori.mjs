@@ -385,7 +385,7 @@ var i = class {
 	}
 }, c = null;
 function l() {
-	return c ||= new s(), c;
+	return c ||= new s();
 }
 function ee() {
 	c = null;
