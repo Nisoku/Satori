@@ -9,62 +9,62 @@
   "batchCount": 1,
   "files": {
     "api/core.md": {
-      "mtime": 1797156674911.9395,
+      "mtime": 1797156760511.5283,
       "size": 6510,
       "batches": []
     },
     "api/filters.md": {
-      "mtime": 1797156674911.992,
+      "mtime": 1797156760511.579,
       "size": 3712,
       "batches": []
     },
     "api/index.md": {
-      "mtime": 1797156674911.992,
+      "mtime": 1797156760511.579,
       "size": 850,
       "batches": []
     },
     "getting-started/configuration.md": {
-      "mtime": 1797156674911.992,
+      "mtime": 1797156760511.579,
       "size": 5347,
       "batches": []
     },
     "getting-started/quickstart.md": {
-      "mtime": 1797156674912.069,
+      "mtime": 1797156760511.6616,
       "size": 2794,
       "batches": []
     },
     "guide/advanced.md": {
-      "mtime": 1797156674912.069,
+      "mtime": 1797156760511.6616,
       "size": 5504,
       "batches": []
     },
     "guide/causal.md": {
-      "mtime": 1797156674912.1362,
+      "mtime": 1797156760511.7256,
       "size": 4091,
       "batches": []
     },
     "guide/examples.md": {
-      "mtime": 1797156674912.1362,
+      "mtime": 1797156760511.7256,
       "size": 13848,
       "batches": []
     },
     "guide/filtering.md": {
-      "mtime": 1797156674912.1362,
+      "mtime": 1797156760511.7256,
       "size": 4872,
       "batches": []
     },
     "guide/index.md": {
-      "mtime": 1797156674912.1362,
+      "mtime": 1797156760511.7256,
       "size": 1482,
       "batches": []
     },
     "guide/watching.md": {
-      "mtime": 1797156674912.1362,
+      "mtime": 1797156760511.7256,
       "size": 4100,
       "batches": []
     },
     "index.md": {
-      "mtime": 1797156674912.1362,
+      "mtime": 1797156760511.7256,
       "size": 1916,
       "batches": []
     }
