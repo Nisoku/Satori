@@ -1,0 +1,70 @@
+{
+  "tree": [
+    {
+      "title": "Api",
+      "path": "api",
+      "children": [
+        {
+          "title": "Core",
+          "path": "api/core.md"
+        },
+        {
+          "title": "Filters",
+          "path": "api/filters.md"
+        },
+        {
+          "title": "Index",
+          "path": "api/index.md"
+        }
+      ]
+    },
+    {
+      "title": "Getting Started",
+      "path": "getting-started",
+      "children": [
+        {
+          "title": "Configuration",
+          "path": "getting-started/configuration.md"
+        },
+        {
+          "title": "Quickstart",
+          "path": "getting-started/quickstart.md"
+        }
+      ]
+    },
+    {
+      "title": "Guide",
+      "path": "guide",
+      "children": [
+        {
+          "title": "Advanced",
+          "path": "guide/advanced.md"
+        },
+        {
+          "title": "Causal",
+          "path": "guide/causal.md"
+        },
+        {
+          "title": "Examples",
+          "path": "guide/examples.md"
+        },
+        {
+          "title": "Filtering",
+          "path": "guide/filtering.md"
+        },
+        {
+          "title": "Index",
+          "path": "guide/index.md"
+        },
+        {
+          "title": "Watching",
+          "path": "guide/watching.md"
+        }
+      ]
+    },
+    {
+      "title": "Index",
+      "path": "index.md"
+    }
+  ]
+}

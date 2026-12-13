@@ -10,7 +10,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8">
-    <meta name="generator" content="docmd v0.10.2">
+    <meta name="generator" content="docmd v0.10.3">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     
     <script>
@@ -27,21 +27,6 @@
       window.DOCMD_LOCALE = "";
       window.DOCMD_DEFAULT_LOCALE = "";
     </script>
-    <style>
-      html {
-        visibility: hidden;
-      }
-    </style>
-    <title>Advanced Features - Satori</title>
-    
-    
-
-    <link id="site-favicon" rel="icon" href="../../assets/icons/favicon.svg?v=mxlon5e1">
-    <link rel="stylesheet" href="../../assets/css/docmd-main.css?v=mxlon5e1">
-    
-    <link rel="stylesheet" href="../../assets/css/docmd-highlight-light.css?v=mxlon5e1" id="hljs-light" >
-    <link rel="stylesheet" href="../../assets/css/docmd-highlight-dark.css?v=mxlon5e1" id="hljs-dark" disabled>
-    
     <script>/**
  * --------------------------------------------------------------------
  * docmd : the zero-config documentation engine.
@@ -85,21 +70,28 @@
       theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     }
 
-    // 2. Apply to Root
+    // 2. Apply to Root immediately (before any stylesheets load — zero FOUC)
     document.documentElement.setAttribute('data-theme', theme);
 
-    // 3. Highlight.js Toggle Strategy
-    var lightLink = document.getElementById('hljs-light');
-    var darkLink = document.getElementById('hljs-dark');
-
-    if (lightLink && darkLink) {
-      if (theme === 'dark') {
-        lightLink.disabled = true;
-        darkLink.disabled = false;
-      } else {
-        lightLink.disabled = false;
-        darkLink.disabled = true;
+    // 3. Highlight.js Toggle Strategy (works both before and after <link id="hljs-*"> is parsed)
+    function syncHljs() {
+      var lightLink = document.getElementById('hljs-light');
+      var darkLink = document.getElementById('hljs-dark');
+      if (lightLink && darkLink) {
+        if (theme === 'dark') {
+          lightLink.disabled = true;
+          darkLink.disabled = false;
+        } else {
+          lightLink.disabled = false;
+          darkLink.disabled = true;
+        }
+        return true;
       }
+      return false;
+    }
+
+    if (!syncHljs()) {
+      document.addEventListener('DOMContentLoaded', syncHljs, { once: true });
     }
 
     document.documentElement.style.visibility = "visible";
@@ -108,13 +100,39 @@
     console.error('Theme init failed', e);
   }
 })();</script>
+    <title>Advanced Features - Satori</title>
+    
     
 
+    <link id="site-favicon" rel="icon" href="../../assets/icons/favicon.svg?v=mxlop60m">
+    <link rel="stylesheet" href="../../assets/css/docmd-main.css?v=mxlop60m">
+    
+    <link rel="stylesheet" href="../../assets/css/docmd-highlight-light.css?v=mxlop60m" id="hljs-light" >
+    <link rel="stylesheet" href="../../assets/css/docmd-highlight-dark.css?v=mxlop60m" id="hljs-dark" disabled>
+    
+    
+<meta name="description" content="Circuit breakers, persistence, metrics, and more">
+<link rel="canonical" href="https://nisoku.org/Satori/docs/guide/advanced/">
+<meta property="og:title" content="Advanced Features - Satori">
+<meta property="og:site_name" content="Satori">
+<meta property="og:description" content="Circuit breakers, persistence, metrics, and more">
+<meta property="og:url" content="https://nisoku.org/Satori/docs/guide/advanced/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://nisoku.org/Satori/docs/assets/images/satori-logo-dark.svg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Advanced Features - Satori">
+<meta name="twitter:description" content="Circuit breakers, persistence, metrics, and more">
+<meta name="twitter:image" content="https://nisoku.org/Satori/docs/assets/images/satori-logo-dark.svg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Satori","item":"https://nisoku.org/Satori/docs/"},{"@type":"ListItem","position":2,"name":"Advanced Features","item":"https://nisoku.org/Satori/docs/guide/advanced/"}]}
+</script>
 
-<link rel="stylesheet" href="../../assets/css/docmd-theme-ruby.css?v=mxlon5e1" >
-<link rel="stylesheet" href="../../assets/css/docmd-git.css?v=mxlon5e1" >
-<link rel="stylesheet" href="../../assets/css/docmd-openapi.css?v=mxlon5e1" >
-<link rel="stylesheet" href="../../assets/css/docmd-ai.css?v=mxlon5e1" >
+
+
+
+<link rel="stylesheet" href="../../assets/css/docmd-theme-ruby.css?v=mxlop60m">
+<link rel="stylesheet" href="../../assets/css/docmd-git.css?v=mxlop60m">
+<link rel="stylesheet" href="../../assets/css/docmd-ai.css?v=mxlop60m">
 
     
     
@@ -398,7 +416,7 @@
   stroke-linejoin="round"
 >
   <path d="M12 5v16" />
-  <path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" />
+  <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" />
 </svg>
 
           
@@ -577,7 +595,7 @@
   stroke-linecap="round"
   stroke-linejoin="round"
 >
-  <path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" />
+  <path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z" />
 </svg>
 
           
@@ -950,7 +968,7 @@
                             
                           </li>
                         
-                          <li class="breadcrumb-item active" aria-current=&quot;page&quot;>
+                          <li class="breadcrumb-item active" aria-current="page">
                             
                               <span>Advanced Features</span>
                             
@@ -1359,13 +1377,13 @@ satori.<span class="hljs-attr">bus</span>.<span class="hljs-keyword">use</span>(
             <div class="page-footer-actions">
               
               
-                <span class="git-last-updated" data-timestamp="1797156556000">
+                <span class="git-last-updated" data-timestamp="1797156662000">
                   <svg class="git-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10"></circle>
                     <polyline points="12 6 12 12 16 14"></polyline>
                   </svg>
                   <span class="git-label">Last updated:</span>
-                  <span class="git-time" data-timestamp="1797156556000"></span>
+                  <span class="git-time" data-timestamp="1797156662000"></span>
                   
                   <div class="git-commit-tooltip" role="tooltip">
                     <div class="git-tooltip-title">Recent commits</div>
@@ -1378,10 +1396,10 @@ satori.<span class="hljs-attr">bus</span>.<span class="hljs-keyword">use</span>(
                             
                           </div>
                           <div class="git-commit-details">
-                            <div class="git-commit-message" title="Update dependency docmd-search to v0.1.9 (#38)">Update dependency docmd-search to v0....</div>
+                            <div class="git-commit-message" title="Update dependency @docmd/core to v0.10.3 (#40)">Update dependency @docmd/core to v0.1...</div>
                             <div class="git-commit-meta">
                               <span class="git-commit-author">renovate[bot]</span>
-                              <span class="git-commit-date" data-timestamp="1797156556000"></span>
+                              <span class="git-commit-date" data-timestamp="1797156662000"></span>
                             </div>
                           </div>
                         </li>
@@ -1434,15 +1452,41 @@ satori.<span class="hljs-attr">bus</span>.<span class="hljs-keyword">use</span>(
       </div>
       
       
-      <script>window.__DOCMD_VARIABLES__ = {"docmd":{"version":"0.10.2","buildTime":"2026-12-13T10:10:07.796Z","buildDate":"2026-12-13","buildYear":"2026","gitCommit":"209f314","gitBranch":"main"},"DOCMD_VERSION":"0.10.2","BUILD_YEAR":"2026","BUILD_DATE":"2026-12-13","GIT_COMMIT":"209f314","GIT_BRANCH":"main","git":{"commit":"209f314","branch":"main"},"site":{"title":"Satori","base":"/Satori/docs/"},"page":{"title":"Advanced Features","slug":"/Satori/docs/guide/advanced/","path":"guide/advanced/index.html"},"frontmatter":{"title":"Advanced Features","description":"Circuit breakers, persistence, metrics, and more","_git":{"lastUpdated":"2026-12-13T10:09:16.000Z","lastUpdatedTimestamp":1797156556000,"commits":[{"hash":"209f31486c9b3836df89cf31868091c3919d2901","shortHash":"209f314","author":"renovate[bot]","email":"29139614+renovate[bot]@users.noreply.github.com","date":"2026-12-13T10:09:16.000Z","timestamp":1797156556000,"message":"Update dependency docmd-search to v0.1.9 (#38)","avatarUrl":"https://www.gravatar.com/avatar/8555d8629c2fc48c5a5a2280a4715590?d=mp&s=64"}]}}};</script>
+      <script>window.__DOCMD_VARIABLES__ = {"docmd":{"version":"0.10.3","buildTime":"2026-12-13T10:11:41.909Z","buildDate":"2026-12-13","buildYear":"2026","gitCommit":"0063004","gitBranch":"main"},"DOCMD_VERSION":"0.10.3","BUILD_YEAR":"2026","BUILD_DATE":"2026-12-13","GIT_COMMIT":"0063004","GIT_BRANCH":"main","git":{"commit":"0063004","branch":"main"},"site":{"title":"Satori","base":"/Satori/docs/"},"page":{"title":"Advanced Features","slug":"/Satori/docs/guide/advanced/","path":"guide/advanced/index.html"},"frontmatter":{"title":"Advanced Features","description":"Circuit breakers, persistence, metrics, and more","_git":{"lastUpdated":"2026-12-13T10:11:02.000Z","lastUpdatedTimestamp":1797156662000,"commits":[{"hash":"00630040d277f2fc2a6c37cd1fd1df727fe2b9a5","shortHash":"0063004","author":"renovate[bot]","email":"29139614+renovate[bot]@users.noreply.github.com","date":"2026-12-13T10:11:02.000Z","timestamp":1797156662000,"message":"Update dependency @docmd/core to v0.10.3 (#40)","avatarUrl":"https://www.gravatar.com/avatar/8555d8629c2fc48c5a5a2280a4715590?d=mp&s=64"}]}}};</script>
       
-      <script src="../../assets/js/docmd-runtime.js?v=mxlon5e1"></script>
-      <script src="../../assets/js/docmd-main.js?v=mxlon5e1"></script>
-      
-      <script src="../../assets/js/docmd-git.js?v=mxlon5e1"></script>
-      <script src="../../assets/js/docmd-image-lightbox.js?v=mxlon5e1" ></script>
-<script src="../../assets/js/docmd-git.js?v=mxlon5e1" ></script>
-<script src="../../assets/js/docmd-ai.js?v=mxlon5e1" ></script>
+      <script src="../../assets/js/docmd-runtime.js?v=mxlop60m" defer></script>
+      <script src="../../assets/js/docmd-main.js?v=mxlop60m" defer></script>
+      <script src="../../assets/js/docmd-image-lightbox.js?v=mxlop60m" defer></script>
+<script src="../../assets/js/vendor/minisearch.js?v=mxlop60m" defer></script>
+<script src="../../assets/js/docmd-search.js?v=mxlop60m" defer></script>
+<script src="../../assets/js/docmd-git.js?v=mxlop60m" defer></script>
+<script src="../../assets/js/docmd-ai.js?v=mxlop60m" defer></script>
+
+  <!-- Search Modal (Injected by @docmd/plugin-search) -->
+  <div id="docmd-search-modal" class="docmd-search-modal" style="display: none;" data-semantic="true" data-show-confidence="false" data-show-filters="true"
+       data-search-placeholder="Search documentation..."
+       data-search-no-results="No results found."
+       data-search-error="Failed to load search index."
+       data-search-offline="Search requires a web server. Open this site via http://localhost instead of file:// to enable search."
+       data-search-offline-build="Search is disabled because these docs were built with the --offline flag. Rebuild the site without the flag to enable search."
+       data-search-initial="Type to start searching..."
+       data-search-navigate="to navigate"
+       data-search-escape="to close">
+      <div class="docmd-search-box">
+          <div class="docmd-search-header">
+              <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-icon icon-search"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+              <input type="text" id="docmd-search-input" placeholder="Search documentation..." autocomplete="off" spellcheck="false">
+              <button onclick="window.closeDocmdSearch()" class="docmd-search-close" aria-label="Close search">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-icon icon-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+              </button>
+          </div>
+          <div id="docmd-search-results" class="docmd-search-results"></div>
+          <div class="docmd-search-footer">
+              <span><kbd class="docmd-kbd">↑</kbd> <kbd class="docmd-kbd">↓</kbd> to navigate</span>
+              <span><kbd class="docmd-kbd">ESC</kbd> to close</span>
+          </div>
+      </div>
+  </div>
 
     <script>
       (function() {
@@ -1492,7 +1536,7 @@ satori.<span class="hljs-attr">bus</span>.<span class="hljs-keyword">use</span>(
     </script>
 
 <script>window.__git_config={"repo":"https://github.com/Nisoku/Satori/edit/main/Docs/docs","branch":"main","editLink":true,"lastUpdated":true,"commitHistory":true,"maxCommits":5,"dateFormat":"relative"};window.__git_i18n={"lastUpdated":"Last updated","recentCommits":"Recent commits","viewCommitHistory":"View commit history","editOnGitHub":"Edit on GitHub","editOnGitLab":"Edit on GitLab","editOnBitbucket":"Edit on Bitbucket","editThisPage":"Edit this page","justNow":"just now","minutesAgo":"{n}m ago","hoursAgo":"{n}h ago","daysAgo":"{n}d ago"}</script>
-<div id="docmd-ai-root"></div><script>window.__docmd_ai_config={"endpoint":"","cloud":{},"captcha":true,"position":"bottom-center","siteTitle":"Satori","siteBase":"/Satori/docs/","siteUrl":"https://nisoku.org/Satori/docs","versions":null,"i18n":null,"navigation":[{"title":"Home","path":"/","icon":"home"},{"title":"Interactive Demo","path":"https://nisoku.org/Satori/demo/","icon":"play-circle","external":true},{"title":"Getting Started","icon":"rocket","children":[{"title":"Quick Start","path":"/getting-started/quickstart/","icon":"play"},{"title":"Configuration","path":"/getting-started/configuration/","icon":"settings"}]},{"title":"Guide","icon":"book-open","children":[{"title":"Overview","path":"/guide/","icon":"book"},{"title":"State Watching","path":"/guide/watching/","icon":"eye"},{"title":"Causal Linking","path":"/guide/causal/","icon":"git-branch"},{"title":"Filtering Events","path":"/guide/filtering/","icon":"filter"},{"title":"Advanced Features","path":"/guide/advanced/","icon":"zap"},{"title":"Examples","path":"/guide/examples/","icon":"code"}]},{"title":"API Reference","icon":"file-code","children":[{"title":"Core API","path":"/api/core/","icon":"box"},{"title":"Filters","path":"/api/filters/","icon":"filter"}]},{"title":"GitHub","path":"https://github.com/Nisoku/Satori","icon":"github","external":true}],"searchCapabilities":{"keyword":true,"semantic":false},"isWorkspace":false,"workspaceProjects":[],"messageActions":false,"fetchExternalUrls":false,"contextLimit":5};</script>
+<div id="docmd-ai-root"></div><script>window.__docmd_ai_config={"endpoint":"","cloud":{},"captcha":true,"position":"bottom-center","siteTitle":"Satori","siteBase":"/Satori/docs/","siteUrl":"https://nisoku.org/Satori/docs","versions":null,"i18n":null,"navigation":[{"title":"Home","path":"/","icon":"home"},{"title":"Interactive Demo","path":"https://nisoku.org/Satori/demo/","icon":"play-circle","external":true},{"title":"Getting Started","icon":"rocket","children":[{"title":"Quick Start","path":"/getting-started/quickstart/","icon":"play"},{"title":"Configuration","path":"/getting-started/configuration/","icon":"settings"}]},{"title":"Guide","icon":"book-open","children":[{"title":"Overview","path":"/guide/","icon":"book"},{"title":"State Watching","path":"/guide/watching/","icon":"eye"},{"title":"Causal Linking","path":"/guide/causal/","icon":"git-branch"},{"title":"Filtering Events","path":"/guide/filtering/","icon":"filter"},{"title":"Advanced Features","path":"/guide/advanced/","icon":"zap"},{"title":"Examples","path":"/guide/examples/","icon":"code"}]},{"title":"API Reference","icon":"file-code","children":[{"title":"Core API","path":"/api/core/","icon":"box"},{"title":"Filters","path":"/api/filters/","icon":"filter"}]},{"title":"GitHub","path":"https://github.com/Nisoku/Satori","icon":"github","external":true}],"searchCapabilities":{"keyword":true,"semantic":true},"isWorkspace":false,"workspaceProjects":[],"messageActions":false,"fetchExternalUrls":false,"contextLimit":5};</script>
       
       
       

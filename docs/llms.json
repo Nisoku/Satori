@@ -1,0 +1,90 @@
+{
+  "title": "Satori",
+  "description": "",
+  "pages": [
+    {
+      "title": "Core API",
+      "url": "https://nisoku.org/Satori/docs/api/core/",
+      "description": "Core Satori API reference",
+      "section": "API",
+      "priority": "medium"
+    },
+    {
+      "title": "Filter API",
+      "url": "https://nisoku.org/Satori/docs/api/filters/",
+      "description": "Event filtering API reference",
+      "section": "API",
+      "priority": "medium"
+    },
+    {
+      "title": "API Reference",
+      "url": "https://nisoku.org/Satori/docs/api/",
+      "description": "Complete API documentation for Satori",
+      "section": "API",
+      "priority": "medium"
+    },
+    {
+      "title": "Configuration",
+      "url": "https://nisoku.org/Satori/docs/getting-started/configuration/",
+      "description": "Configure Satori for your needs",
+      "section": "Getting Started",
+      "priority": "medium"
+    },
+    {
+      "title": "Quick Start",
+      "url": "https://nisoku.org/Satori/docs/getting-started/quickstart/",
+      "description": "Get started with Satori in minutes",
+      "section": "Getting Started",
+      "priority": "medium"
+    },
+    {
+      "title": "Advanced Features",
+      "url": "https://nisoku.org/Satori/docs/guide/advanced/",
+      "description": "Circuit breakers, persistence, metrics, and more",
+      "section": "Guide",
+      "priority": "medium"
+    },
+    {
+      "title": "Causal Linking",
+      "url": "https://nisoku.org/Satori/docs/guide/causal/",
+      "description": "Trace cause-and-effect relationships between events",
+      "section": "Guide",
+      "priority": "medium"
+    },
+    {
+      "title": "Examples",
+      "url": "https://nisoku.org/Satori/docs/guide/examples/",
+      "description": "Real-world examples and patterns for using Satori",
+      "section": "Guide",
+      "priority": "medium"
+    },
+    {
+      "title": "Filtering Events",
+      "url": "https://nisoku.org/Satori/docs/guide/filtering/",
+      "description": "Query and filter events by various criteria",
+      "section": "Guide",
+      "priority": "medium"
+    },
+    {
+      "title": "Guide",
+      "url": "https://nisoku.org/Satori/docs/guide/",
+      "description": "In-depth guides for using Satori effectively",
+      "section": "Guide",
+      "priority": "medium"
+    },
+    {
+      "title": "State Watching",
+      "url": "https://nisoku.org/Satori/docs/guide/watching/",
+      "description": "Automatically track and log state changes",
+      "section": "Guide",
+      "priority": "medium"
+    },
+    {
+      "title": "Satori",
+      "url": "https://nisoku.org/Satori/docs/",
+      "description": "Observable event logging library for JavaScript and TypeScript",
+      "section": null,
+      "priority": "high"
+    }
+  ]
+}

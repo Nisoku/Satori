@@ -1,0 +1,155 @@
+{
+  "okf_version": "1.0.0",
+  "bundle": {
+    "name": "satori",
+    "title": "Satori",
+    "description": "",
+    "url": "https://nisoku.org/Satori/docs",
+    "generated_by": "@docmd/plugin-okf",
+    "generated_at": "2026-12-13T10:11:52.063Z",
+    "default_type": "concept"
+  },
+  "stats": {
+    "concepts": 12,
+    "by_type": {
+      "api": 3,
+      "concept": 9
+    },
+    "locales": [],
+    "versions": []
+  },
+  "concepts": [
+    {
+      "id": "api-core",
+      "type": "api",
+      "title": "Core API",
+      "description": "Core Satori API reference",
+      "path": "/api/core/",
+      "file": "concepts/api-core.md",
+      "locale": "",
+      "version": "",
+      "tags": []
+    },
+    {
+      "id": "api-filters",
+      "type": "api",
+      "title": "Filter API",
+      "description": "Event filtering API reference",
+      "path": "/api/filters/",
+      "file": "concepts/api-filters.md",
+      "locale": "",
+      "version": "",
+      "tags": []
+    },
+    {
+      "id": "api",
+      "type": "api",
+      "title": "API Reference",
+      "description": "Complete API documentation for Satori",
+      "path": "/api/",
+      "file": "concepts/api.md",
+      "locale": "",
+      "version": "",
+      "tags": []
+    },
+    {
+      "id": "getting-started-configuration",
+      "type": "concept",
+      "title": "Configuration",
+      "description": "Configure Satori for your needs",
+      "path": "/getting-started/configuration/",
+      "file": "concepts/getting-started-configuration.md",
+      "locale": "",
+      "version": "",
+      "tags": []
+    },
+    {
+      "id": "getting-started-quickstart",
+      "type": "concept",
+      "title": "Quick Start",
+      "description": "Get started with Satori in minutes",
+      "path": "/getting-started/quickstart/",
+      "file": "concepts/getting-started-quickstart.md",
+      "locale": "",
+      "version": "",
+      "tags": []
+    },
+    {
+      "id": "guide-advanced",
+      "type": "concept",
+      "title": "Advanced Features",
+      "description": "Circuit breakers, persistence, metrics, and more",
+      "path": "/guide/advanced/",
+      "file": "concepts/guide-advanced.md",
+      "locale": "",
+      "version": "",
+      "tags": []
+    },
+    {
+      "id": "guide-causal",
+      "type": "concept",
+      "title": "Causal Linking",
+      "description": "Trace cause-and-effect relationships between events",
+      "path": "/guide/causal/",
+      "file": "concepts/guide-causal.md",
+      "locale": "",
+      "version": "",
+      "tags": []
+    },
+    {
+      "id": "guide-examples",
+      "type": "concept",
+      "title": "Examples",
+      "description": "Real-world examples and patterns for using Satori",
+      "path": "/guide/examples/",
+      "file": "concepts/guide-examples.md",
+      "locale": "",
+      "version": "",
+      "tags": []
+    },
+    {
+      "id": "guide-filtering",
+      "type": "concept",
+      "title": "Filtering Events",
+      "description": "Query and filter events by various criteria",
+      "path": "/guide/filtering/",
+      "file": "concepts/guide-filtering.md",
+      "locale": "",
+      "version": "",
+      "tags": []
+    },
+    {
+      "id": "guide",
+      "type": "concept",
+      "title": "Guide",
+      "description": "In-depth guides for using Satori effectively",
+      "path": "/guide/",
+      "file": "concepts/guide.md",
+      "locale": "",
+      "version": "",
+      "tags": []
+    },
+    {
+      "id": "guide-watching",
+      "type": "concept",
+      "title": "State Watching",
+      "description": "Automatically track and log state changes",
+      "path": "/guide/watching/",
+      "file": "concepts/guide-watching.md",
+      "locale": "",
+      "version": "",
+      "tags": []
+    },
+    {
+      "id": "root",
+      "type": "concept",
+      "title": "Satori",
+      "description": "Observable event logging library for JavaScript and TypeScript",
+      "path": "/",
+      "file": "concepts/root.md",
+      "locale": "",
+      "version": "",
+      "tags": []
+    }
+  ]
+}
