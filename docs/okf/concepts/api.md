@@ -4,10 +4,10 @@ title: "API Reference"
 description: "Complete API documentation for Satori"
 source: "https://nisoku.org/Satori/docs/api/"
 path: /api/
-updated: 2026-12-13
+updated: 2026-12-14
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-13T12:54:57.840Z"
+  generated_at: "2026-12-14T08:46:34.644Z"
 ---
 ---
 title: "API Reference"
