@@ -4,10 +4,10 @@ title: "Filter API"
 description: "Event filtering API reference"
 source: "https://nisoku.org/Satori/docs/api/filters/"
 path: /api/filters/
-updated: 2026-12-15
+updated: 2026-12-17
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-15T04:11:15.330Z"
+  generated_at: "2026-12-17T23:14:47.164Z"
 ---
 ---
 title: "Filter API"
