@@ -1009,7 +1009,8 @@ function F(e) {
 }
 function ae(e) {
 	let t = F(e);
-	if (!t.valid) throw Error(`Invalid Satori configuration:\n${t.errors.join("\n")}`);
+	if (!t.valid) throw Error(`Invalid Satori configuration:
+${t.errors.join("\n")}`);
 }
 // src/persistence/adapters.ts
 var oe = class {
@@ -1173,7 +1174,8 @@ var oe = class {
 // src/logger/createSatori.ts
 function L(e = {}) {
 	let t = F(e);
-	if (!t.valid) throw Error(`Invalid Satori configuration:\n${t.errors.join("\n")}`);
+	if (!t.valid) throw Error(`Invalid Satori configuration:
+${t.errors.join("\n")}`);
 	t.warnings.length > 0 && console.warn("Satori configuration warnings:", t.warnings);
 	let n = {
 		...p,

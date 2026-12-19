@@ -4,10 +4,10 @@ title: Configuration
 description: "Configure Satori for your needs"
 source: "https://nisoku.org/Satori/docs/getting-started/configuration/"
 path: /getting-started/configuration/
-updated: 2026-12-17
+updated: 2026-12-19
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-17T23:14:47.164Z"
+  generated_at: "2026-12-19T00:53:40.182Z"
 ---
 ---
 title: "Configuration"

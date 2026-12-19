@@ -4,10 +4,10 @@ title: Examples
 description: "Real-world examples and patterns for using Satori"
 source: "https://nisoku.org/Satori/docs/guide/examples/"
 path: /guide/examples/
-updated: 2026-12-17
+updated: 2026-12-19
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-17T23:14:47.164Z"
+  generated_at: "2026-12-19T00:53:40.182Z"
 ---
 ---
 title: "Examples"
