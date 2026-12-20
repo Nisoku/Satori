@@ -7,7 +7,7 @@ path: /guide/examples/
 updated: 2026-12-20
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-20T09:06:08.666Z"
+  generated_at: "2026-12-20T09:20:35.519Z"
 ---
 ---
 title: "Examples"

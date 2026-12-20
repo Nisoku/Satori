@@ -7,7 +7,7 @@ path: /api/filters/
 updated: 2026-12-20
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-20T09:06:08.665Z"
+  generated_at: "2026-12-20T09:20:35.518Z"
 ---
 ---
 title: "Filter API"
