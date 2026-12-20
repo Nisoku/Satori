@@ -1,53 +1,84 @@
 // src/bus/rateLimiter.ts
-var e = class {
+var RateLimiter = class {
 	config;
 	eventTimestamps = [];
 	buffer = [];
 	droppedCount = 0;
 	sampledCount = 0;
-	constructor(e) {
-		this.config = e;
+	constructor(config) {
+		this.config = config;
 	}
-	shouldAllow(e) {
+	/**
+	* Check if an event should be allowed through
+	* Returns: { allowed: boolean, sampled?: boolean }
+	*/
+	shouldAllow(entry) {
 		if (!this.config.enabled) return {
-			allowed: !0,
-			sampled: !1
+			allowed: true,
+			sampled: false
 		};
-		let t = Date.now();
-		if (this.eventTimestamps = this.eventTimestamps.filter((e) => t - e < 1e3), this.eventTimestamps.length < this.config.maxEventsPerSecond) return this.eventTimestamps.push(t), {
-			allowed: !0,
-			sampled: !1
-		};
+		const now = Date.now();
+		this.eventTimestamps = this.eventTimestamps.filter((ts) => now - ts < 1e3);
+		if (this.eventTimestamps.length < this.config.maxEventsPerSecond) {
+			this.eventTimestamps.push(now);
+			return {
+				allowed: true,
+				sampled: false
+			};
+		}
 		switch (this.config.strategy) {
-			case "drop": return this.droppedCount++, {
-				allowed: !1,
-				sampled: !1
-			};
-			case "sample": return Math.random() < this.config.samplingRate ? (this.eventTimestamps.push(t), this.sampledCount++, {
-				allowed: !0,
-				sampled: !0
-			}) : (this.droppedCount++, {
-				allowed: !1,
-				sampled: !1
-			});
-			case "buffer": return this.buffer.length < (this.config.bufferSize || 100) ? this.buffer.push(e) : this.droppedCount++, {
-				allowed: !1,
-				sampled: !1
-			};
+			case "drop":
+				this.droppedCount++;
+				return {
+					allowed: false,
+					sampled: false
+				};
+			case "sample":
+				if (Math.random() < this.config.samplingRate) {
+					this.eventTimestamps.push(now);
+					this.sampledCount++;
+					return {
+						allowed: true,
+						sampled: true
+					};
+				}
+				this.droppedCount++;
+				return {
+					allowed: false,
+					sampled: false
+				};
+			case "buffer":
+				if (this.buffer.length < (this.config.bufferSize || 100)) this.buffer.push(entry);
+				else this.droppedCount++;
+				return {
+					allowed: false,
+					sampled: false
+				};
 			default: return {
-				allowed: !0,
-				sampled: !1
+				allowed: true,
+				sampled: false
 			};
 		}
 	}
+	/**
+	* Get buffered events and clear the buffer
+	*/
 	flushBuffer() {
-		let e = [...this.buffer];
-		return this.buffer = [], e;
+		const entries = [...this.buffer];
+		this.buffer = [];
+		return entries;
 	}
+	/**
+	* Get current rate (events per second)
+	*/
 	getCurrentRate() {
-		let e = Date.now();
-		return this.eventTimestamps = this.eventTimestamps.filter((t) => e - t < 1e3), this.eventTimestamps.length;
+		const now = Date.now();
+		this.eventTimestamps = this.eventTimestamps.filter((ts) => now - ts < 1e3);
+		return this.eventTimestamps.length;
 	}
+	/**
+	* Get statistics
+	*/
 	getStats() {
 		return {
 			dropped: this.droppedCount,
@@ -56,172 +87,282 @@ var e = class {
 			currentRate: this.getCurrentRate()
 		};
 	}
+	/**
+	* Reset statistics
+	*/
 	reset() {
-		this.eventTimestamps = [], this.buffer = [], this.droppedCount = 0, this.sampledCount = 0;
+		this.eventTimestamps = [];
+		this.buffer = [];
+		this.droppedCount = 0;
+		this.sampledCount = 0;
 	}
-	updateConfig(e) {
+	/**
+	* Update configuration
+	*/
+	updateConfig(config) {
 		this.config = {
 			...this.config,
-			...e
+			...config
 		};
 	}
 };
 // src/core/utils/deepEqual.ts
-function t(e, n, r = /* @__PURE__ */ new WeakMap()) {
-	if (e === n) return !0;
-	if (typeof e == "number" && typeof n == "number") return Number.isNaN(e) && Number.isNaN(n) ? !0 : e === n;
-	if (e === null || n === null || e === void 0 || n === void 0) return e === n;
-	if (typeof e != typeof n || typeof e != "object") return !1;
-	let i = e, a = n;
-	if (r.has(i)) return r.get(i) === a;
-	if (r.set(i, a), e instanceof Date && n instanceof Date) return e.getTime() === n.getTime();
-	if (e instanceof Date || n instanceof Date) return !1;
-	if (e instanceof RegExp && n instanceof RegExp) return e.source === n.source && e.flags === n.flags;
-	if (e instanceof RegExp || n instanceof RegExp) return !1;
-	if (e instanceof Map && n instanceof Map) {
-		if (e.size !== n.size) return !1;
-		for (let [i, a] of e) if (!n.has(i) || !t(a, n.get(i), r)) return !1;
-		return !0;
+/**
+* Deep equality comparison utility
+* Compares two values for structural equality, handling:
+* - Primitives (including NaN)
+* - Objects and nested objects
+* - Arrays (including sparse arrays and arrays with extra properties)
+* - Date and RegExp objects
+* - Map and Set collections
+* - Circular references (detected and handled safely)
+*/
+function deepEqual(a, b, seen = /* @__PURE__ */ new WeakMap()) {
+	if (a === b) return true;
+	if (typeof a === "number" && typeof b === "number") {
+		if (Number.isNaN(a) && Number.isNaN(b)) return true;
+		return a === b;
 	}
-	if (e instanceof Map || n instanceof Map) return !1;
-	if (e instanceof Set && n instanceof Set) {
-		if (e.size !== n.size) return !1;
-		let i = Array.from(e), a = Array.from(n);
-		for (let e of i) {
-			let n = !1;
-			for (let i of a) if (t(e, i, r)) {
-				n = !0;
+	if (a === null || b === null) return a === b;
+	if (a === void 0 || b === void 0) return a === b;
+	if (typeof a !== typeof b) return false;
+	if (typeof a !== "object") return false;
+	const aObj = a;
+	const bObj = b;
+	if (seen.has(aObj)) return seen.get(aObj) === bObj;
+	seen.set(aObj, bObj);
+	if (a instanceof Date && b instanceof Date) return a.getTime() === b.getTime();
+	if (a instanceof Date || b instanceof Date) return false;
+	if (a instanceof RegExp && b instanceof RegExp) return a.source === b.source && a.flags === b.flags;
+	if (a instanceof RegExp || b instanceof RegExp) return false;
+	if (a instanceof Map && b instanceof Map) {
+		if (a.size !== b.size) return false;
+		for (const [key, value] of a) if (!b.has(key) || !deepEqual(value, b.get(key), seen)) return false;
+		return true;
+	}
+	if (a instanceof Map || b instanceof Map) return false;
+	if (a instanceof Set && b instanceof Set) {
+		if (a.size !== b.size) return false;
+		const aArr = Array.from(a);
+		const bArr = Array.from(b);
+		for (const aVal of aArr) {
+			let found = false;
+			for (const bVal of bArr) if (deepEqual(aVal, bVal, seen)) {
+				found = true;
 				break;
 			}
-			if (!n) return !1;
+			if (!found) return false;
 		}
-		return !0;
+		return true;
 	}
-	if (e instanceof Set || n instanceof Set) return !1;
-	if (Array.isArray(e) && Array.isArray(n)) {
-		if (e.length !== n.length) return !1;
-		let i = Object.keys(e).filter((e) => /^\d+$/.test(e)).map(Number), a = Object.keys(n).filter((e) => /^\d+$/.test(e)).map(Number);
-		if (i.length !== a.length) return !1;
-		for (let e of i) if (!a.includes(e)) return !1;
-		for (let i = 0; i < e.length; i++) {
-			let a = Object.prototype.hasOwnProperty.call(e, i);
-			if (a !== Object.prototype.hasOwnProperty.call(n, i) || a && !t(e[i], n[i], r)) return !1;
+	if (a instanceof Set || b instanceof Set) return false;
+	if (Array.isArray(a) && Array.isArray(b)) {
+		if (a.length !== b.length) return false;
+		const aIndices = Object.keys(a).filter((k) => /^\d+$/.test(k)).map(Number);
+		const bIndices = Object.keys(b).filter((k) => /^\d+$/.test(k)).map(Number);
+		if (aIndices.length !== bIndices.length) return false;
+		for (const idx of aIndices) if (!bIndices.includes(idx)) return false;
+		for (let i = 0; i < a.length; i++) {
+			const aHas = Object.prototype.hasOwnProperty.call(a, i);
+			if (aHas !== Object.prototype.hasOwnProperty.call(b, i)) return false;
+			if (aHas && !deepEqual(a[i], b[i], seen)) return false;
 		}
-		let o = Object.keys(e).filter((e) => !/^\d+$/.test(e)), s = Object.keys(n).filter((e) => !/^\d+$/.test(e));
-		if (o.length !== s.length) return !1;
-		for (let i of o) if (!Object.prototype.hasOwnProperty.call(n, i) || !t(e[i], n[i], r)) return !1;
-		return !0;
+		const aKeys = Object.keys(a).filter((k) => !/^\d+$/.test(k));
+		const bKeys = Object.keys(b).filter((k) => !/^\d+$/.test(k));
+		if (aKeys.length !== bKeys.length) return false;
+		for (const key of aKeys) {
+			if (!Object.prototype.hasOwnProperty.call(b, key)) return false;
+			if (!deepEqual(a[key], b[key], seen)) return false;
+		}
+		return true;
 	}
-	if (Array.isArray(e) !== Array.isArray(n)) return !1;
-	let o = e, s = n, c = Object.keys(o), l = Object.keys(s);
-	if (c.length !== l.length) return !1;
-	for (let e of c) if (!Object.prototype.hasOwnProperty.call(s, e) || !t(o[e], s[e], r)) return !1;
-	return !0;
+	if (Array.isArray(a) !== Array.isArray(b)) return false;
+	const aRecord = a;
+	const bRecord = b;
+	const aKeys = Object.keys(aRecord);
+	const bKeys = Object.keys(bRecord);
+	if (aKeys.length !== bKeys.length) return false;
+	for (const key of aKeys) {
+		if (!Object.prototype.hasOwnProperty.call(bRecord, key)) return false;
+		if (!deepEqual(aRecord[key], bRecord[key], seen)) return false;
+	}
+	return true;
 }
-function n(e, t = /* @__PURE__ */ new WeakMap()) {
-	if (typeof e != "object" || !e) return e;
-	let r = e;
-	if (t.has(r)) return t.get(r);
-	if (e instanceof Date) return new Date(e.getTime());
-	if (e instanceof RegExp) return new RegExp(e.source, e.flags);
-	if (e instanceof Map) {
-		let i = /* @__PURE__ */ new Map();
-		t.set(r, i);
-		for (let [r, a] of e) i.set(n(r, t), n(a, t));
-		return i;
+/**
+* Deep clone utility
+* Creates a deep copy of a value, handling:
+* - Primitives
+* - Objects and nested objects
+* - Arrays (including sparse arrays)
+* - Date and RegExp objects
+* - Map and Set collections
+* - Circular references (detected and preserved)
+*/
+function deepClone(value, seen = /* @__PURE__ */ new WeakMap()) {
+	if (value === null || value === void 0) return value;
+	if (typeof value !== "object") return value;
+	const objValue = value;
+	if (seen.has(objValue)) return seen.get(objValue);
+	if (value instanceof Date) return new Date(value.getTime());
+	if (value instanceof RegExp) return new RegExp(value.source, value.flags);
+	if (value instanceof Map) {
+		const cloned = /* @__PURE__ */ new Map();
+		seen.set(objValue, cloned);
+		for (const [k, v] of value) cloned.set(deepClone(k, seen), deepClone(v, seen));
+		return cloned;
 	}
-	if (e instanceof Set) {
-		let i = /* @__PURE__ */ new Set();
-		t.set(r, i);
-		for (let r of e) i.add(n(r, t));
-		return i;
+	if (value instanceof Set) {
+		const cloned = /* @__PURE__ */ new Set();
+		seen.set(objValue, cloned);
+		for (const v of value) cloned.add(deepClone(v, seen));
+		return cloned;
 	}
-	if (Array.isArray(e)) {
-		let i = [];
-		t.set(r, i);
-		for (let r = 0; r < e.length; r++) Object.prototype.hasOwnProperty.call(e, r) && (i[r] = n(e[r], t));
-		for (let r of Object.keys(e)) /^\d+$/.test(r) || (i[r] = n(e[r], t));
-		return i;
+	if (Array.isArray(value)) {
+		const cloned = [];
+		seen.set(objValue, cloned);
+		for (let i = 0; i < value.length; i++) if (Object.prototype.hasOwnProperty.call(value, i)) cloned[i] = deepClone(value[i], seen);
+		for (const key of Object.keys(value)) if (!/^\d+$/.test(key)) cloned[key] = deepClone(value[key], seen);
+		return cloned;
 	}
-	let i = {};
-	t.set(r, i);
-	for (let r of Object.keys(e)) i[r] = n(e[r], t);
-	return i;
+	const cloned = {};
+	seen.set(objValue, cloned);
+	for (const key of Object.keys(value)) cloned[key] = deepClone(value[key], seen);
+	return cloned;
 }
-function r(e, t = /* @__PURE__ */ new WeakSet()) {
-	return e === null ? "null" : e === void 0 ? "undefined" : typeof e == "string" ? `s:${e}` : typeof e == "number" ? Number.isNaN(e) ? "n:NaN" : `n:${e}` : typeof e == "boolean" ? `b:${e}` : typeof e == "object" ? t.has(e) ? "[Circular]" : (t.add(e), e instanceof Date ? `d:${e.getTime()}` : e instanceof RegExp ? `r:${e.source}:${e.flags}` : e instanceof Map ? `m:{${Array.from(e.entries()).map(([e, n]) => `${r(e, t)}=>${r(n, t)}`).sort().join(",")}}` : e instanceof Set ? `set:{${Array.from(e).map((e) => r(e, t)).sort().join(",")}}` : Array.isArray(e) ? `a:[${e.map((n, i) => Object.prototype.hasOwnProperty.call(e, i) ? r(n, t) : "<empty>").join(",")}]` : `o:{${Object.entries(e).sort(([e], [t]) => e.localeCompare(t)).map(([e, n]) => `${e}:${r(n, t)}`).join(",")}}`) : String(e);
+/**
+* Compute a hash for a value (for deduplication)
+* Handles circular references safely
+*/
+function computeHash(value, seen = /* @__PURE__ */ new WeakSet()) {
+	if (value === null) return "null";
+	if (value === void 0) return "undefined";
+	if (typeof value === "string") return `s:${value}`;
+	if (typeof value === "number") {
+		if (Number.isNaN(value)) return "n:NaN";
+		return `n:${value}`;
+	}
+	if (typeof value === "boolean") return `b:${value}`;
+	if (typeof value !== "object") return String(value);
+	if (seen.has(value)) return "[Circular]";
+	seen.add(value);
+	if (value instanceof Date) return `d:${value.getTime()}`;
+	if (value instanceof RegExp) return `r:${value.source}:${value.flags}`;
+	if (value instanceof Map) return `m:{${Array.from(value.entries()).map(([k, v]) => `${computeHash(k, seen)}=>${computeHash(v, seen)}`).sort().join(",")}}`;
+	if (value instanceof Set) return `set:{${Array.from(value).map((v) => computeHash(v, seen)).sort().join(",")}}`;
+	if (Array.isArray(value)) return `a:[${value.map((v, i) => {
+		if (!Object.prototype.hasOwnProperty.call(value, i)) return "<empty>";
+		return computeHash(v, seen);
+	}).join(",")}]`;
+	return `o:{${Object.entries(value).sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => `${k}:${computeHash(v, seen)}`).join(",")}}`;
 }
 // src/bus/deduplicator.ts
-var i = class {
+var Deduplicator = class {
 	config;
 	cache = /* @__PURE__ */ new Map();
 	deduplicatedCount = 0;
-	constructor(e) {
-		this.config = e;
+	constructor(config) {
+		this.config = config;
 	}
-	computeDedupKey(e) {
-		let t = [];
-		for (let n of this.config.fields) switch (n) {
+	/**
+	* Compute a deduplication key for an entry based on configured fields
+	*/
+	computeDedupKey(entry) {
+		const parts = [];
+		for (const field of this.config.fields) switch (field) {
 			case "message":
-				t.push(`m:${e.message}`);
+				parts.push(`m:${entry.message}`);
 				break;
 			case "scope":
-				t.push(`s:${e.scope}`);
+				parts.push(`s:${entry.scope}`);
 				break;
 			case "level":
-				t.push(`l:${e.level}`);
+				parts.push(`l:${entry.level}`);
 				break;
 			case "tags":
-				t.push(`t:${e.tags.sort().join(",")}`);
+				parts.push(`t:${entry.tags.sort().join(",")}`);
 				break;
-			case "state": e.state && t.push(`st:${r(e.state)}`);
+			case "state": if (entry.state) parts.push(`st:${computeHash(entry.state)}`);
 		}
-		return t.join("|");
+		return parts.join("|");
 	}
-	isDuplicate(e) {
+	/**
+	* Check if an event is a duplicate
+	* Returns: { isDuplicate: boolean, originalId?: string, duplicateCount: number }
+	*/
+	isDuplicate(entry) {
 		if (!this.config.enabled) return {
-			isDuplicate: !1,
+			isDuplicate: false,
 			duplicateCount: 0
 		};
-		let t = Date.now(), n = this.computeDedupKey(e);
-		this.cleanExpired(t);
-		let r = this.cache.get(n);
-		return r && t - r.timestamp < this.config.windowMs ? (r.count++, this.deduplicatedCount++, {
-			isDuplicate: !0,
-			duplicateCount: r.count
-		}) : (this.cache.set(n, {
-			hash: n,
-			timestamp: t,
+		const now = Date.now();
+		const dedupKey = this.computeDedupKey(entry);
+		this.cleanExpired(now);
+		const existing = this.cache.get(dedupKey);
+		if (existing && now - existing.timestamp < this.config.windowMs) {
+			existing.count++;
+			this.deduplicatedCount++;
+			return {
+				isDuplicate: true,
+				duplicateCount: existing.count
+			};
+		}
+		this.cache.set(dedupKey, {
+			hash: dedupKey,
+			timestamp: now,
 			count: 1
-		}), this.cache.size > this.config.maxCacheSize && this.evictOldest(), {
-			isDuplicate: !1,
-			duplicateCount: 1
 		});
+		if (this.cache.size > this.config.maxCacheSize) this.evictOldest();
+		return {
+			isDuplicate: false,
+			duplicateCount: 1
+		};
 	}
-	cleanExpired(e) {
-		for (let [t, n] of this.cache.entries()) e - n.timestamp >= this.config.windowMs && this.cache.delete(t);
+	/**
+	* Clean expired entries from cache
+	*/
+	cleanExpired(now) {
+		for (const [key, entry] of this.cache.entries()) if (now - entry.timestamp >= this.config.windowMs) this.cache.delete(key);
 	}
+	/**
+	* Evict oldest entries when cache is full
+	*/
 	evictOldest() {
-		let e = null, t = 1e400;
-		for (let [n, r] of this.cache.entries()) r.timestamp < t && (t = r.timestamp, e = n);
-		e && this.cache.delete(e);
+		let oldest = null;
+		let oldestTime = 1e400;
+		for (const [key, entry] of this.cache.entries()) if (entry.timestamp < oldestTime) {
+			oldestTime = entry.timestamp;
+			oldest = key;
+		}
+		if (oldest) this.cache.delete(oldest);
 	}
+	/**
+	* Get statistics
+	*/
 	getStats() {
 		return {
 			cacheSize: this.cache.size,
 			deduplicatedCount: this.deduplicatedCount
 		};
 	}
+	/**
+	* Reset the deduplicator
+	*/
 	reset() {
-		this.cache.clear(), this.deduplicatedCount = 0;
+		this.cache.clear();
+		this.deduplicatedCount = 0;
 	}
-	updateConfig(e) {
+	/**
+	* Update configuration
+	*/
+	updateConfig(config) {
 		this.config = {
 			...this.config,
-			...e
+			...config
 		};
 	}
-}, a = class {
+};
+// src/bus/circuitBreaker.ts
+var CircuitBreaker = class {
 	config;
 	events;
 	state = "closed";
@@ -230,45 +371,106 @@ var i = class {
 	lastFailureTime = 0;
 	totalFailures = 0;
 	totalSuccesses = 0;
-	constructor(e, t = {}) {
-		this.config = e, this.events = t;
+	constructor(config, events = {}) {
+		this.config = config;
+		this.events = events;
 	}
-	async execute(e) {
-		if (!this.config.enabled) return e();
-		if (!this.canExecute()) throw new o("Circuit breaker is open");
+	/**
+	* Execute a function with circuit breaker protection
+	*/
+	async execute(fn) {
+		if (!this.config.enabled) return fn();
+		if (!this.canExecute()) throw new CircuitOpenError("Circuit breaker is open");
 		try {
-			let t = await e();
-			return this.recordSuccess(), t;
-		} catch (e) {
-			throw this.recordFailure(e instanceof Error ? e : Error(String(e))), e;
+			const result = await fn();
+			this.recordSuccess();
+			return result;
+		} catch (error) {
+			this.recordFailure(error instanceof Error ? error : new Error(String(error)));
+			throw error;
 		}
 	}
-	executeSync(e) {
-		if (!this.config.enabled) return e();
-		if (!this.canExecute()) throw new o("Circuit breaker is open");
+	/**
+	* Execute synchronously with circuit breaker protection
+	*/
+	executeSync(fn) {
+		if (!this.config.enabled) return fn();
+		if (!this.canExecute()) throw new CircuitOpenError("Circuit breaker is open");
 		try {
-			let t = e();
-			return this.recordSuccess(), t;
-		} catch (e) {
-			throw this.recordFailure(e instanceof Error ? e : Error(String(e))), e;
+			const result = fn();
+			this.recordSuccess();
+			return result;
+		} catch (error) {
+			this.recordFailure(error instanceof Error ? error : new Error(String(error)));
+			throw error;
 		}
 	}
+	/**
+	* Check if execution is allowed
+	*/
 	canExecute() {
-		return this.state === "closed" || this.state !== "open" || Date.now() - this.lastFailureTime >= this.config.resetTimeout && (this.transitionTo("half-open"), !0);
+		if (this.state === "closed") return true;
+		if (this.state === "open") {
+			if (Date.now() - this.lastFailureTime >= this.config.resetTimeout) {
+				this.transitionTo("half-open");
+				return true;
+			}
+			return false;
+		}
+		return true;
 	}
+	/**
+	* Record a successful execution
+	*/
 	recordSuccess() {
-		this.totalSuccesses++, this.events.onSuccess?.(this.successCount + 1), this.state === "half-open" ? (this.successCount++, this.successCount >= this.config.successThreshold && this.transitionTo("closed")) : this.state === "closed" && (this.failureCount = 0);
+		this.totalSuccesses++;
+		this.events.onSuccess?.(this.successCount + 1);
+		if (this.state === "half-open") {
+			this.successCount++;
+			if (this.successCount >= this.config.successThreshold) this.transitionTo("closed");
+		} else if (this.state === "closed") this.failureCount = 0;
 	}
-	recordFailure(e) {
-		this.totalFailures++, this.failureCount++, this.lastFailureTime = Date.now(), this.events.onFailure?.(e, this.failureCount), (this.state === "half-open" || this.state === "closed" && this.failureCount >= this.config.failureThreshold) && this.transitionTo("open");
+	/**
+	* Record a failed execution
+	*/
+	recordFailure(error) {
+		this.totalFailures++;
+		this.failureCount++;
+		this.lastFailureTime = Date.now();
+		this.events.onFailure?.(error, this.failureCount);
+		if (this.state === "half-open") this.transitionTo("open");
+		else if (this.state === "closed") {
+			if (this.failureCount >= this.config.failureThreshold) this.transitionTo("open");
+		}
 	}
-	transitionTo(e) {
-		let t = this.state;
-		this.state = e, e === "closed" ? (this.failureCount = 0, this.successCount = 0, this.events.onClose?.()) : e === "open" ? (this.successCount = 0, this.events.onOpen?.()) : e === "half-open" && (this.successCount = 0, this.events.onHalfOpen?.()), this.events.onStateChange?.(e, t);
+	/**
+	* Transition to a new state
+	*/
+	transitionTo(newState) {
+		const previousState = this.state;
+		this.state = newState;
+		if (newState === "closed") {
+			this.failureCount = 0;
+			this.successCount = 0;
+			this.events.onClose?.();
+		} else if (newState === "open") {
+			this.successCount = 0;
+			this.events.onOpen?.();
+		} else if (newState === "half-open") {
+			this.successCount = 0;
+			this.events.onHalfOpen?.();
+		}
+		this.events.onStateChange?.(newState, previousState);
 	}
+	/**
+	* Get current state
+	*/
 	getState() {
 		return this.state;
 	}
+	/**
+	* Get statistics
+	*/
 	getStats() {
 		return {
 			state: this.state,
@@ -279,20 +481,42 @@ var i = class {
 			lastFailureTime: this.lastFailureTime
 		};
 	}
+	/**
+	* Manually reset the circuit breaker
+	*/
 	reset() {
-		this.transitionTo("closed"), this.failureCount = 0, this.successCount = 0, this.totalFailures = 0, this.totalSuccesses = 0, this.lastFailureTime = 0;
+		this.transitionTo("closed");
+		this.failureCount = 0;
+		this.successCount = 0;
+		this.totalFailures = 0;
+		this.totalSuccesses = 0;
+		this.lastFailureTime = 0;
 	}
+	/**
+	* Force the circuit open (for testing/manual intervention)
+	*/
 	forceOpen() {
-		this.transitionTo("open"), this.lastFailureTime = Date.now();
+		this.transitionTo("open");
+		this.lastFailureTime = Date.now();
 	}
+	/**
+	* Force the circuit closed (for testing/manual intervention)
+	*/
 	forceClose() {
 		this.transitionTo("closed");
 	}
-}, o = class extends Error {
-	constructor(e) {
-		super(e), this.name = "CircuitOpenError";
+};
+/**
+* Error thrown when circuit is open
+*/
+var CircuitOpenError = class extends Error {
+	constructor(message) {
+		super(message);
+		this.name = "CircuitOpenError";
 	}
-}, s = class {
+};
+// src/core/metrics.ts
+var MetricsCollector = class {
 	startTime;
 	totalPublished = 0;
 	totalDropped = 0;
@@ -310,39 +534,74 @@ var i = class {
 	constructor() {
 		this.startTime = Date.now();
 	}
+	/**
+	* Record a published event
+	*/
 	recordPublished() {
 		this.totalPublished++;
-		let e = Date.now();
-		this.eventTimestamps.push(e), this.eventTimestamps = this.eventTimestamps.filter((t) => e - t < 1e3);
+		const now = Date.now();
+		this.eventTimestamps.push(now);
+		this.eventTimestamps = this.eventTimestamps.filter((ts) => now - ts < 1e3);
 	}
+	/**
+	* Record a dropped event
+	*/
 	recordDropped() {
 		this.totalDropped++;
 	}
+	/**
+	* Record a sampled event
+	*/
 	recordSampled() {
 		this.totalSampled++;
 	}
+	/**
+	* Record a deduplicated event
+	*/
 	recordDeduplicated() {
 		this.totalDeduplicated++;
 	}
-	setLoggerCount(e) {
-		this.loggerCount = e;
+	/**
+	* Update logger count
+	*/
+	setLoggerCount(count) {
+		this.loggerCount = count;
 	}
-	setWatcherCount(e) {
-		this.watcherCount = e;
+	/**
+	* Update watcher count
+	*/
+	setWatcherCount(count) {
+		this.watcherCount = count;
 	}
-	setSubscriberCount(e) {
-		this.subscriberCount = e;
+	/**
+	* Update subscriber count
+	*/
+	setSubscriberCount(count) {
+		this.subscriberCount = count;
 	}
-	setBufferSize(e) {
-		this.bufferSize = e;
+	/**
+	* Update buffer size
+	*/
+	setBufferSize(size) {
+		this.bufferSize = size;
 	}
-	setCircuitState(e) {
-		this.circuitState = e;
+	/**
+	* Update circuit state
+	*/
+	setCircuitState(state) {
+		this.circuitState = state;
 	}
+	/**
+	* Get current events per second
+	*/
 	getEventsPerSecond() {
-		let e = Date.now();
-		return this.eventTimestamps = this.eventTimestamps.filter((t) => e - t < 1e3), this.eventTimestamps.length;
+		const now = Date.now();
+		this.eventTimestamps = this.eventTimestamps.filter((ts) => now - ts < 1e3);
+		return this.eventTimestamps.length;
 	}
+	/**
+	* Get current bus metrics
+	*/
 	getBusMetrics() {
 		return {
 			totalPublished: this.totalPublished,
@@ -354,6 +613,9 @@ var i = class {
 			subscriberCount: this.subscriberCount
 		};
 	}
+	/**
+	* Get full Satori metrics
+	*/
 	getMetrics() {
 		return {
 			bus: this.getBusMetrics(),
@@ -363,8 +625,11 @@ var i = class {
 			uptime: Date.now() - this.startTime
 		};
 	}
+	/**
+	* Take a snapshot for historical tracking
+	*/
 	takeSnapshot() {
-		let e = {
+		const snapshot = {
 			timestamp: Date.now(),
 			bus: this.getBusMetrics(),
 			loggerCount: this.loggerCount,
@@ -372,33 +637,54 @@ var i = class {
 			circuitState: this.circuitState,
 			uptime: Date.now() - this.startTime
 		};
-		return this.snapshots.push(e), this.snapshots.length > this.maxSnapshots && (this.snapshots = this.snapshots.slice(-this.maxSnapshots)), e;
+		this.snapshots.push(snapshot);
+		if (this.snapshots.length > this.maxSnapshots) this.snapshots = this.snapshots.slice(-this.maxSnapshots);
+		return snapshot;
 	}
+	/**
+	* Get historical snapshots
+	*/
 	getSnapshots() {
 		return [...this.snapshots];
 	}
+	/**
+	* Get average events per second over time
+	*/
 	getAverageEventsPerSecond() {
-		return this.snapshots.length === 0 ? 0 : this.snapshots.reduce((e, t) => e + t.bus.eventsPerSecond, 0) / this.snapshots.length;
+		if (this.snapshots.length === 0) return 0;
+		return this.snapshots.reduce((acc, s) => acc + s.bus.eventsPerSecond, 0) / this.snapshots.length;
 	}
+	/**
+	* Reset all metrics
+	*/
 	reset() {
-		this.startTime = Date.now(), this.totalPublished = 0, this.totalDropped = 0, this.totalSampled = 0, this.totalDeduplicated = 0, this.eventTimestamps = [], this.snapshots = [];
+		this.startTime = Date.now();
+		this.totalPublished = 0;
+		this.totalDropped = 0;
+		this.totalSampled = 0;
+		this.totalDeduplicated = 0;
+		this.eventTimestamps = [];
+		this.snapshots = [];
 	}
-}, c = null;
-function l() {
-	return c ||= new s();
+};
+let globalMetrics = null;
+function getGlobalMetrics() {
+	if (!globalMetrics) globalMetrics = new MetricsCollector();
+	return globalMetrics;
 }
-function ee() {
-	c = null;
+function resetGlobalMetrics() {
+	globalMetrics = null;
 }
 // src/core/config.ts
-var u = {
-	enabled: !1,
+const DEFAULT_RATE_LIMIT_CONFIG = {
+	enabled: false,
 	maxEventsPerSecond: 1e3,
 	samplingRate: .1,
 	strategy: "sample",
 	bufferSize: 100
-}, d = {
-	enabled: !1,
+};
+const DEFAULT_DEDUP_CONFIG = {
+	enabled: false,
 	windowMs: 5e3,
 	fields: [
 		"message",
@@ -406,28 +692,32 @@ var u = {
 		"level"
 	],
 	maxCacheSize: 1e3
-}, f = {
-	enabled: !1,
+};
+const DEFAULT_CIRCUIT_BREAKER_CONFIG = {
+	enabled: false,
 	failureThreshold: 5,
 	resetTimeout: 3e4,
 	successThreshold: 3
-}, p = {
-	enableCallsite: !0,
-	enableEnvInfo: !0,
-	enableStateSnapshot: !1,
-	enableCausalLinks: !0,
-	enableMetrics: !0,
-	enableConsole: !0,
+};
+const DEFAULT_CONFIG = {
+	enableCallsite: true,
+	enableEnvInfo: true,
+	enableStateSnapshot: false,
+	enableCausalLinks: true,
+	enableMetrics: true,
+	enableConsole: true,
 	stateSelectors: [],
 	maxBufferSize: 1e3,
 	logLevel: "info",
 	appVersion: "1.0.0",
 	pollingInterval: 250,
 	customLevels: [],
-	rateLimiting: u,
-	deduplication: d,
-	circuitBreaker: f
-}, m = class {
+	rateLimiting: DEFAULT_RATE_LIMIT_CONFIG,
+	deduplication: DEFAULT_DEDUP_CONFIG,
+	circuitBreaker: DEFAULT_CIRCUIT_BREAKER_CONFIG
+};
+// src/bus/eventBus.ts
+var SimpleEventBus = class {
 	subscribers = [];
 	middleware = [];
 	buffer = [];
@@ -437,59 +727,85 @@ var u = {
 	circuitBreaker;
 	metrics;
 	enableMetrics;
-	constructor(t = {}) {
-		typeof t == "number" && (t = { maxBufferSize: t }), this.maxBufferSize = t.maxBufferSize || 1e3, this.enableMetrics = t.enableMetrics ?? !0, this.rateLimiter = new e({
-			...u,
-			...t.rateLimiting
-		}), this.deduplicator = new i({
-			...d,
-			...t.deduplication
-		}), this.circuitBreaker = new a({
-			...f,
-			...t.circuitBreaker
-		}, { onStateChange: (e) => {
-			this.enableMetrics && this.metrics.setCircuitState(e);
-		} }), this.metrics = new s();
+	constructor(config = {}) {
+		if (typeof config === "number") config = { maxBufferSize: config };
+		this.maxBufferSize = config.maxBufferSize || 1e3;
+		this.enableMetrics = config.enableMetrics ?? true;
+		this.rateLimiter = new RateLimiter({
+			...DEFAULT_RATE_LIMIT_CONFIG,
+			...config.rateLimiting
+		});
+		this.deduplicator = new Deduplicator({
+			...DEFAULT_DEDUP_CONFIG,
+			...config.deduplication
+		});
+		this.circuitBreaker = new CircuitBreaker({
+			...DEFAULT_CIRCUIT_BREAKER_CONFIG,
+			...config.circuitBreaker
+		}, { onStateChange: (state) => {
+			if (this.enableMetrics) this.metrics.setCircuitState(state);
+		} });
+		this.metrics = new MetricsCollector();
 	}
-	publish(e) {
-		if (!e.__internal?.isReplay && !e.skipDedup && this.deduplicator.isDuplicate(e).isDuplicate) this.enableMetrics && this.metrics.recordDeduplicated();
-		else {
-			if (!e.__internal?.isReplay && !e.skipRateLimit) {
-				let t = this.rateLimiter.shouldAllow(e);
-				if (!t.allowed) {
-					this.enableMetrics && this.metrics.recordDropped();
-					return;
-				}
-				t.sampled && (e.__internal = e.__internal || {}, e.__internal.sampled = !0, this.enableMetrics && this.metrics.recordSampled());
-			}
-			try {
-				this.circuitBreaker.executeSync(() => {
-					this.doPublish(e);
-				}), this.enableMetrics && (this.metrics.recordPublished(), this.metrics.setBufferSize(this.buffer.length), this.metrics.setSubscriberCount(this.subscribers.length));
-			} catch {
-				this.enableMetrics && this.metrics.recordDropped();
-			}
-		}
-	}
-	doPublish(e) {
-		let t = 0, n = () => {
-			if (t >= this.middleware.length) {
-				this.subscribers.forEach((t) => t(e)), this.addToBuffer(e);
+	publish(entry) {
+		if (!entry.__internal?.isReplay && !entry.skipDedup) {
+			if (this.deduplicator.isDuplicate(entry).isDuplicate) {
+				if (this.enableMetrics) this.metrics.recordDeduplicated();
 				return;
 			}
-			let r = this.middleware[t];
-			t++, r(e, n);
-		};
-		n();
+		}
+		if (!entry.__internal?.isReplay && !entry.skipRateLimit) {
+			const rateLimitResult = this.rateLimiter.shouldAllow(entry);
+			if (!rateLimitResult.allowed) {
+				if (this.enableMetrics) this.metrics.recordDropped();
+				return;
+			}
+			if (rateLimitResult.sampled) {
+				entry.__internal = entry.__internal || {};
+				entry.__internal.sampled = true;
+				if (this.enableMetrics) this.metrics.recordSampled();
+			}
+		}
+		try {
+			this.circuitBreaker.executeSync(() => {
+				this.doPublish(entry);
+			});
+			if (this.enableMetrics) {
+				this.metrics.recordPublished();
+				this.metrics.setBufferSize(this.buffer.length);
+				this.metrics.setSubscriberCount(this.subscribers.length);
+			}
+		} catch {
+			if (this.enableMetrics) this.metrics.recordDropped();
+		}
 	}
-	subscribe(e) {
-		return this.subscribers.push(e), this.enableMetrics && this.metrics.setSubscriberCount(this.subscribers.length), () => {
-			let t = this.subscribers.indexOf(e);
-			t >= 0 && (this.subscribers.splice(t, 1), this.enableMetrics && this.metrics.setSubscriberCount(this.subscribers.length));
+	doPublish(entry) {
+		let index = 0;
+		const runNext = () => {
+			if (index >= this.middleware.length) {
+				this.subscribers.forEach((sub) => sub(entry));
+				this.addToBuffer(entry);
+				return;
+			}
+			const mw = this.middleware[index];
+			index++;
+			mw(entry, runNext);
+		};
+		runNext();
+	}
+	subscribe(fn) {
+		this.subscribers.push(fn);
+		if (this.enableMetrics) this.metrics.setSubscriberCount(this.subscribers.length);
+		return () => {
+			const idx = this.subscribers.indexOf(fn);
+			if (idx >= 0) {
+				this.subscribers.splice(idx, 1);
+				if (this.enableMetrics) this.metrics.setSubscriberCount(this.subscribers.length);
+			}
 		};
 	}
-	use(e) {
-		this.middleware.push(e);
+	use(middleware) {
+		this.middleware.push(middleware);
 	}
 	getReplayBuffer() {
 		return [...this.buffer];
@@ -497,278 +813,429 @@ var u = {
 	getMetrics() {
 		return this.metrics.getBusMetrics();
 	}
+	/**
+	* Get the rate limiter instance for advanced configuration
+	*/
 	getRateLimiter() {
 		return this.rateLimiter;
 	}
+	/**
+	* Get the deduplicator instance for advanced configuration
+	*/
 	getDeduplicator() {
 		return this.deduplicator;
 	}
+	/**
+	* Get the circuit breaker instance for advanced configuration
+	*/
 	getCircuitBreaker() {
 		return this.circuitBreaker;
 	}
+	/**
+	* Clear the event buffer
+	*/
 	clearBuffer() {
-		this.buffer.length = 0, this.enableMetrics && this.metrics.setBufferSize(0);
+		this.buffer.length = 0;
+		if (this.enableMetrics) this.metrics.setBufferSize(0);
 	}
+	/**
+	* Reset all state
+	*/
 	reset() {
-		this.buffer.length = 0, this.middleware.length = 0, this.rateLimiter.reset(), this.deduplicator.reset(), this.circuitBreaker.reset(), this.metrics.reset();
+		this.buffer.length = 0;
+		this.middleware.length = 0;
+		this.rateLimiter.reset();
+		this.deduplicator.reset();
+		this.circuitBreaker.reset();
+		this.metrics.reset();
 	}
-	addToBuffer(e) {
-		this.buffer.push(e), this.buffer.length > this.maxBufferSize && this.buffer.shift();
+	addToBuffer(entry) {
+		this.buffer.push(entry);
+		if (this.buffer.length > this.maxBufferSize) this.buffer.shift();
 	}
-}, te = 0, ne = Date.now().toString(36);
-function h() {
-	return `${ne}-${++te}`;
+};
+// src/core/utils/ids.ts
+let counter = 0;
+const base = Date.now().toString(36);
+function generateId() {
+	return `${base}-${++counter}`;
 }
 // src/core/utils/time.ts
-function g() {
+function now() {
 	return Date.now();
 }
-function _(e) {
-	return new Date(e).toISOString();
+function formatTimestamp(ts) {
+	return new Date(ts).toISOString();
 }
 // src/core/utils/stacktrace.ts
-function v(e = 2) {
+function extractCallsite(depth = 2) {
 	try {
-		let t = (/* @__PURE__ */ Error()).stack;
-		if (!t) return;
-		let n = t.split("\n")[e];
-		if (!n) return;
-		let r = n.match(/at\s+(.+?)\s+\((.+?):(\d+):(\d+)\)/) || n.match(/at\s+(.+?):(\d+):(\d+)/);
-		if (r) {
-			let [, e, t, n, i] = r;
-			return `${t}:${n}:${i}${e ? ` (${e})` : ""}`;
+		const stack = (/* @__PURE__ */ new Error()).stack;
+		if (!stack) return void 0;
+		const callerLine = stack.split("\n")[depth];
+		if (!callerLine) return void 0;
+		const match = callerLine.match(/at\s+(.+?)\s+\((.+?):(\d+):(\d+)\)/) || callerLine.match(/at\s+(.+?):(\d+):(\d+)/);
+		if (match) {
+			const [, func, file, line, column] = match;
+			return `${file}:${line}:${column}${func ? ` (${func})` : ""}`;
 		}
-		return n.trim();
+		return callerLine.trim();
 	} catch {
 		return;
 	}
 }
 // src/enrich/env.ts
-function y() {
-	return typeof globalThis < "u" && "Deno" in globalThis ? "deno" : typeof globalThis < "u" && "Bun" in globalThis ? "bun" : typeof globalThis < "u" && "caches" in globalThis && typeof globalThis.caches == "object" && !("window" in globalThis) ? "cloudflare-workers" : typeof globalThis < "u" && "EdgeRuntime" in globalThis ? "edge" : typeof window < "u" && typeof document < "u" ? "browser" : typeof process < "u" && process.versions && process.versions.node ? "node" : "unknown";
+/**
+* Detect the current runtime platform
+*/
+function detectPlatform() {
+	if (typeof globalThis !== "undefined" && "Deno" in globalThis) return "deno";
+	if (typeof globalThis !== "undefined" && "Bun" in globalThis) return "bun";
+	if (typeof globalThis !== "undefined" && "caches" in globalThis && typeof globalThis.caches === "object" && !("window" in globalThis)) return "cloudflare-workers";
+	if (typeof globalThis !== "undefined" && "EdgeRuntime" in globalThis) return "edge";
+	if (typeof window !== "undefined" && typeof document !== "undefined") return "browser";
+	if (typeof process !== "undefined" && process.versions && process.versions.node) return "node";
+	return "unknown";
 }
-function b(e) {
-	let t = y(), n = {
-		platform: t,
-		appVersion: e.appVersion
+/**
+* Get environment information based on the current platform
+*/
+function getEnvInfo(config) {
+	const platform = detectPlatform();
+	const env = {
+		platform,
+		appVersion: config.appVersion
 	};
-	switch (t) {
+	switch (platform) {
 		case "browser":
-			typeof navigator < "u" && (n.userAgent = navigator.userAgent), typeof window < "u" && (n.url = window.location?.href, typeof document < "u" && (n.referrer = document.referrer));
+			if (typeof navigator !== "undefined") env.userAgent = navigator.userAgent;
+			if (typeof window !== "undefined") {
+				env.url = window.location?.href;
+				if (typeof document !== "undefined") env.referrer = document.referrer;
+			}
 			break;
 		case "node":
-			typeof process < "u" && (n.nodeVersion = process.version, n.arch = process.arch, process.env.NODE_ENV && (n.nodeEnv = process.env.NODE_ENV));
+			if (typeof process !== "undefined") {
+				env.nodeVersion = process.version;
+				env.arch = process.arch;
+				if (process.env.NODE_ENV) env.nodeEnv = process.env.NODE_ENV;
+			}
 			break;
 		case "deno":
 			try {
-				let e = globalThis.Deno;
-				e?.version && (n.denoVersion = e.version.deno, n.v8Version = e.version.v8, n.typescriptVersion = e.version.typescript), e?.build && (n.os = e.build.os, n.arch = e.build.arch);
+				const Deno = globalThis.Deno;
+				if (Deno?.version) {
+					env.denoVersion = Deno.version.deno;
+					env.v8Version = Deno.version.v8;
+					env.typescriptVersion = Deno.version.typescript;
+				}
+				if (Deno?.build) {
+					env.os = Deno.build.os;
+					env.arch = Deno.build.arch;
+				}
 			} catch {}
 			break;
 		case "bun":
 			try {
-				let e = globalThis.Bun;
-				e?.version && (n.bunVersion = e.version), e?.revision && (n.bunRevision = e.revision);
+				const Bun = globalThis.Bun;
+				if (Bun?.version) env.bunVersion = Bun.version;
+				if (Bun?.revision) env.bunRevision = Bun.revision;
 			} catch {}
 			break;
 		case "cloudflare-workers":
-			n.runtime = "cloudflare-workers";
+			env.runtime = "cloudflare-workers";
 			break;
 		case "edge": try {
-			n.edgeRuntime = globalThis.EdgeRuntime;
+			env.edgeRuntime = globalThis.EdgeRuntime;
 		} catch {}
 	}
-	return n;
+	return env;
 }
 // src/enrich/stateSnapshot.ts
-function x(e) {
-	if (!e.stateSelectors || e.stateSelectors.length === 0) return;
-	let t = {};
-	for (let r = 0; r < e.stateSelectors.length; r++) {
-		let i = e.stateSelectors[r], a = typeof i == "function" ? i : i.selector, o = typeof i == "function" ? `selector_${r}` : i.name || `selector_${r}`;
+/**
+* Capture a snapshot of application state using configured selectors
+* Now supports named selectors for better organization
+*/
+function captureStateSnapshot(config) {
+	if (!config.stateSelectors || config.stateSelectors.length === 0) return;
+	const snapshot = {};
+	for (let index = 0; index < config.stateSelectors.length; index++) {
+		const selectorConfig = config.stateSelectors[index];
+		const selector = typeof selectorConfig === "function" ? selectorConfig : selectorConfig.selector;
+		const name = typeof selectorConfig === "function" ? `selector_${index}` : selectorConfig.name || `selector_${index}`;
 		try {
-			let e = a();
-			e != null && (t[o] = n(e));
-		} catch (e) {
-			t[`${o}_error`] = e instanceof Error ? e.message : String(e);
+			const state = selector();
+			if (state !== void 0 && state !== null) snapshot[name] = deepClone(state);
+		} catch (err) {
+			snapshot[`${name}_error`] = err instanceof Error ? err.message : String(err);
 		}
 	}
-	return Object.keys(t).length > 0 ? t : void 0;
+	return Object.keys(snapshot).length > 0 ? snapshot : void 0;
 }
-function re(e, t) {
+/**
+* Create a typed state selector
+* Provides better type safety for state snapshots
+*/
+function createStateSelector(name, selector) {
 	return {
-		name: e,
-		selector: t
+		name,
+		selector
 	};
 }
-function S(...e) {
-	let t = {};
-	for (let n of e) n && Object.assign(t, n);
-	return t;
+/**
+* Merge multiple state snapshots
+*/
+function mergeSnapshots(...snapshots) {
+	const merged = {};
+	for (const snapshot of snapshots) if (snapshot) Object.assign(merged, snapshot);
+	return merged;
 }
-function C(e, t) {
-	let n = [], r = [], i = [], a = new Set(e ? Object.keys(e) : []), o = new Set(t ? Object.keys(t) : []);
-	for (let e of o) a.has(e) || n.push(e);
-	for (let e of a) o.has(e) || r.push(e);
-	for (let n of a) o.has(n) && e && t && JSON.stringify(e[n]) !== JSON.stringify(t[n]) && i.push(n);
+/**
+* Compare two state snapshots and return differences
+*/
+function diffSnapshots(prev, next) {
+	const added = [];
+	const removed = [];
+	const changed = [];
+	const prevKeys = new Set(prev ? Object.keys(prev) : []);
+	const nextKeys = new Set(next ? Object.keys(next) : []);
+	for (const key of nextKeys) if (!prevKeys.has(key)) added.push(key);
+	for (const key of prevKeys) if (!nextKeys.has(key)) removed.push(key);
+	for (const key of prevKeys) if (nextKeys.has(key) && prev && next) {
+		if (JSON.stringify(prev[key]) !== JSON.stringify(next[key])) changed.push(key);
+	}
 	return {
-		added: n,
-		removed: r,
-		changed: i
+		added,
+		removed,
+		changed
 	};
 }
-var w = new class {
+// src/enrich/causal.ts
+var CausalGraph = class {
 	nodes = /* @__PURE__ */ new Map();
 	scopeLastEvent = /* @__PURE__ */ new Map();
 	globalLastEvent;
 	maxNodes = 1e4;
-	addEvent(e, t, n) {
-		let r = {
-			eventId: e,
-			scope: t,
+	/**
+	* Add a new event to the causal graph
+	*/
+	addEvent(eventId, scope, causeEventIds) {
+		const node = {
+			eventId,
+			scope,
 			timestamp: Date.now(),
-			causes: n || [],
+			causes: causeEventIds || [],
 			effects: []
 		};
-		if (n) for (let t of n) {
-			let n = this.nodes.get(t);
-			n && n.effects.push(e);
+		if (causeEventIds) for (const causeId of causeEventIds) {
+			const causeNode = this.nodes.get(causeId);
+			if (causeNode) causeNode.effects.push(eventId);
 		}
-		this.nodes.set(e, r), this.scopeLastEvent.set(t, e), this.globalLastEvent = e, this.nodes.size > this.maxNodes && this.pruneOldest(Math.floor(this.maxNodes * .1));
+		this.nodes.set(eventId, node);
+		this.scopeLastEvent.set(scope, eventId);
+		this.globalLastEvent = eventId;
+		if (this.nodes.size > this.maxNodes) this.pruneOldest(Math.floor(this.maxNodes * .1));
 	}
-	getCausalLink(e, t) {
-		return t || this.scopeLastEvent.get(e) || this.globalLastEvent;
+	/**
+	* Get the causal link for a new event
+	*/
+	getCausalLink(scope, previousEventId) {
+		if (previousEventId) return previousEventId;
+		return this.scopeLastEvent.get(scope) || this.globalLastEvent;
 	}
-	getCauses(e, t = 1e400) {
-		let n = /* @__PURE__ */ new Set(), r = /* @__PURE__ */ new Set(), i = (e, a) => {
-			if (r.has(e) || a > t) return;
-			r.add(e);
-			let o = this.nodes.get(e);
-			if (o) for (let e of o.causes) n.add(e), i(e, a + 1);
+	/**
+	* Get all causes (direct and transitive) for an event
+	*/
+	getCauses(eventId, depth = 1e400) {
+		const causes = /* @__PURE__ */ new Set();
+		const visited = /* @__PURE__ */ new Set();
+		const traverse = (id, currentDepth) => {
+			if (visited.has(id) || currentDepth > depth) return;
+			visited.add(id);
+			const node = this.nodes.get(id);
+			if (!node) return;
+			for (const causeId of node.causes) {
+				causes.add(causeId);
+				traverse(causeId, currentDepth + 1);
+			}
 		};
-		return i(e, 0), Array.from(n);
+		traverse(eventId, 0);
+		return Array.from(causes);
 	}
-	getEffects(e, t = 1e400) {
-		let n = /* @__PURE__ */ new Set(), r = /* @__PURE__ */ new Set(), i = (e, a) => {
-			if (r.has(e) || a > t) return;
-			r.add(e);
-			let o = this.nodes.get(e);
-			if (o) for (let e of o.effects) n.add(e), i(e, a + 1);
+	/**
+	* Get all effects (direct and transitive) for an event
+	*/
+	getEffects(eventId, depth = 1e400) {
+		const effects = /* @__PURE__ */ new Set();
+		const visited = /* @__PURE__ */ new Set();
+		const traverse = (id, currentDepth) => {
+			if (visited.has(id) || currentDepth > depth) return;
+			visited.add(id);
+			const node = this.nodes.get(id);
+			if (!node) return;
+			for (const effectId of node.effects) {
+				effects.add(effectId);
+				traverse(effectId, currentDepth + 1);
+			}
 		};
-		return i(e, 0), Array.from(n);
+		traverse(eventId, 0);
+		return Array.from(effects);
 	}
-	getCausalChain(e) {
-		let t = [], n = e, r = /* @__PURE__ */ new Set();
-		for (; n && !r.has(n);) {
-			r.add(n), t.unshift(n);
-			let e = this.nodes.get(n);
-			if (!e || e.causes.length === 0) break;
-			n = e.causes[0];
+	/**
+	* Get the causal chain from root to an event
+	*/
+	getCausalChain(eventId) {
+		const chain = [];
+		let currentId = eventId;
+		const visited = /* @__PURE__ */ new Set();
+		while (currentId && !visited.has(currentId)) {
+			visited.add(currentId);
+			chain.unshift(currentId);
+			const node = this.nodes.get(currentId);
+			if (!node || node.causes.length === 0) break;
+			currentId = node.causes[0];
 		}
-		return t;
+		return chain;
 	}
-	getNode(e) {
-		return this.nodes.get(e);
+	/**
+	* Get node information
+	*/
+	getNode(eventId) {
+		return this.nodes.get(eventId);
 	}
-	areCausallyRelated(e, t) {
-		let n = this.getCauses(e), r = this.getEffects(e);
-		return n.includes(t) || r.includes(t);
+	/**
+	* Check if two events are causally related
+	*/
+	areCausallyRelated(eventId1, eventId2) {
+		const causes1 = this.getCauses(eventId1);
+		const effects1 = this.getEffects(eventId1);
+		return causes1.includes(eventId2) || effects1.includes(eventId2);
 	}
-	getEventsByScope(e) {
-		let t = [];
-		for (let [n, r] of this.nodes) r.scope === e && t.push(n);
-		return t;
+	/**
+	* Get events in the same scope
+	*/
+	getEventsByScope(scope) {
+		const events = [];
+		for (const [id, node] of this.nodes) if (node.scope === scope) events.push(id);
+		return events;
 	}
-	pruneOldest(e) {
-		let t = Array.from(this.nodes.entries()).sort(([, e], [, t]) => e.timestamp - t.timestamp).slice(0, e);
-		for (let [e] of t) {
-			let t = this.nodes.get(e);
-			if (t) {
-				for (let n of t.causes) {
-					let t = this.nodes.get(n);
-					t && (t.effects = t.effects.filter((t) => t !== e));
+	/**
+	* Prune oldest nodes to stay within memory limits
+	*/
+	pruneOldest(count) {
+		const sortedNodes = Array.from(this.nodes.entries()).sort(([, a], [, b]) => a.timestamp - b.timestamp).slice(0, count);
+		for (const [id] of sortedNodes) {
+			const node = this.nodes.get(id);
+			if (node) {
+				for (const causeId of node.causes) {
+					const causeNode = this.nodes.get(causeId);
+					if (causeNode) causeNode.effects = causeNode.effects.filter((e) => e !== id);
 				}
-				for (let n of t.effects) {
-					let t = this.nodes.get(n);
-					t && (t.causes = t.causes.filter((t) => t !== e));
+				for (const effectId of node.effects) {
+					const effectNode = this.nodes.get(effectId);
+					if (effectNode) effectNode.causes = effectNode.causes.filter((c) => c !== id);
 				}
 			}
-			this.nodes.delete(e);
+			this.nodes.delete(id);
 		}
 	}
+	/**
+	* Clear all causal links
+	*/
 	clear() {
-		this.nodes.clear(), this.scopeLastEvent.clear(), this.globalLastEvent = void 0;
+		this.nodes.clear();
+		this.scopeLastEvent.clear();
+		this.globalLastEvent = void 0;
 	}
+	/**
+	* Get statistics about the causal graph
+	*/
 	getStats() {
-		let e = 0, t = 0;
-		for (let n of this.nodes.values()) e += n.causes.length, t += n.effects.length;
-		let n = this.nodes.size || 1;
+		let totalCauses = 0;
+		let totalEffects = 0;
+		for (const node of this.nodes.values()) {
+			totalCauses += node.causes.length;
+			totalEffects += node.effects.length;
+		}
+		const count = this.nodes.size || 1;
 		return {
 			nodeCount: this.nodes.size,
-			avgCauses: e / n,
-			avgEffects: t / n
+			avgCauses: totalCauses / count,
+			avgEffects: totalEffects / count
 		};
 	}
-}(), T = /* @__PURE__ */ new Map();
-function E(e, t) {
-	return w.getCausalLink(e, t);
+};
+const globalCausalGraph = new CausalGraph();
+const scopeLastEvent = /* @__PURE__ */ new Map();
+function getCausalLink(scope, previousEventId) {
+	return globalCausalGraph.getCausalLink(scope, previousEventId);
 }
-function D(e, t, n) {
-	w.addEvent(t, e, n), T.set(e, t);
+function updateCausalLink(scope, eventId, causeEventIds) {
+	globalCausalGraph.addEvent(eventId, scope, causeEventIds);
+	scopeLastEvent.set(scope, eventId);
 }
-function O() {
-	w.clear(), T.clear();
+function clearCausalLinks() {
+	globalCausalGraph.clear();
+	scopeLastEvent.clear();
 }
-function k() {
-	return w;
+function getCausalGraph() {
+	return globalCausalGraph;
 }
-var A = {
-	getCauses: (e, t) => w.getCauses(e, t),
-	getEffects: (e, t) => w.getEffects(e, t),
-	getCausalChain: (e) => w.getCausalChain(e),
-	areCausallyRelated: (e, t) => w.areCausallyRelated(e, t),
-	getEventsByScope: (e) => w.getEventsByScope(e),
-	getStats: () => w.getStats()
+const causalGraph = {
+	getCauses: (eventId, depth) => globalCausalGraph.getCauses(eventId, depth),
+	getEffects: (eventId, depth) => globalCausalGraph.getEffects(eventId, depth),
+	getCausalChain: (eventId) => globalCausalGraph.getCausalChain(eventId),
+	areCausallyRelated: (eventId1, eventId2) => globalCausalGraph.areCausallyRelated(eventId1, eventId2),
+	getEventsByScope: (scope) => globalCausalGraph.getEventsByScope(scope),
+	getStats: () => globalCausalGraph.getStats()
 };
 // src/enrich/enrichEvent.ts
-function j(e, t, n) {
-	let r = h(), i = g(), a = [...e.inheritedTags || [], ...e.options?.tags || []], o = {
-		id: r,
-		timestamp: i,
-		level: e.level,
-		scope: e.scope,
-		message: e.message,
-		tags: a,
-		cause: e.inheritedCause || e.options?.cause,
-		causeEventId: e.inheritedCauseEventId || e.options?.causeEventId,
-		suggest: e.options?.suggest
+function enrichEvent(input, config, previousEventId) {
+	const id = generateId();
+	const timestamp = now();
+	const tags = [...input.inheritedTags || [], ...input.options?.tags || []];
+	const entry = {
+		id,
+		timestamp,
+		level: input.level,
+		scope: input.scope,
+		message: input.message,
+		tags,
+		cause: input.inheritedCause || input.options?.cause,
+		causeEventId: input.inheritedCauseEventId || input.options?.causeEventId,
+		suggest: input.options?.suggest
 	};
-	if (e.options?.state && (o.state = { ...e.options.state }), t.enableCallsite && !o.__internal?.isReplay && (o.callsite = v(4)), t.enableEnvInfo && !o.__internal?.isReplay && (o.env = b(t)), t.enableStateSnapshot && !o.__internal?.isReplay) {
-		let e = x(t);
-		e && (o.state = {
-			...o.state,
-			...e
-		});
+	if (input.options?.state) entry.state = { ...input.options.state };
+	if (config.enableCallsite && !entry.__internal?.isReplay) entry.callsite = extractCallsite(4);
+	if (config.enableEnvInfo && !entry.__internal?.isReplay) entry.env = getEnvInfo(config);
+	if (config.enableStateSnapshot && !entry.__internal?.isReplay) {
+		const snapshot = captureStateSnapshot(config);
+		if (snapshot) entry.state = {
+			...entry.state,
+			...snapshot
+		};
 	}
-	if (t.enableCausalLinks && !o.__internal?.isReplay) {
-		let t = E(e.scope, n);
-		t && (o.previousEventId = t);
+	if (config.enableCausalLinks && !entry.__internal?.isReplay) {
+		const causalLink = getCausalLink(input.scope, previousEventId);
+		if (causalLink) entry.previousEventId = causalLink;
 	}
-	return o;
+	return entry;
 }
 // src/watch/watcherEngine.ts
-var M = class {
+var WatcherEngine = class {
 	logger;
 	config;
 	watchers = /* @__PURE__ */ new Map();
 	whenHandlers = /* @__PURE__ */ new Map();
 	circuitBreaker;
-	disposed = !1;
-	constructor(e, t) {
-		this.logger = e, this.config = t, this.circuitBreaker = new a({
-			...f,
-			enabled: t.circuitBreaker?.enabled ?? !1,
-			...t.circuitBreaker
+	disposed = false;
+	constructor(logger, config) {
+		this.logger = logger;
+		this.config = config;
+		this.circuitBreaker = new CircuitBreaker({
+			...DEFAULT_CIRCUIT_BREAKER_CONFIG,
+			enabled: config.circuitBreaker?.enabled ?? false,
+			...config.circuitBreaker
 		}, {
 			onOpen: () => {
 				this.logger.warn("WatcherEngine circuit breaker opened: too many errors", { tags: ["watcher", "circuit-breaker"] });
@@ -778,110 +1245,177 @@ var M = class {
 			}
 		});
 	}
-	watch(e, r) {
-		if (this.disposed) throw Error("WatcherEngine has been disposed");
-		let i = this.generateId(), a = typeof e == "function" ? e : () => e, o = {
-			id: i,
-			getValue: a,
-			label: r,
+	watch(source, label) {
+		if (this.disposed) throw new Error("WatcherEngine has been disposed");
+		const id = this.generateId();
+		const getValue = typeof source === "function" ? source : () => source;
+		const handle = {
+			id,
+			getValue,
+			label,
 			lastValue: void 0,
 			errorCount: 0,
-			disposed: !1
-		}, s = () => {
-			if (!(o.disposed || this.disposed)) try {
+			disposed: false
+		};
+		const check = () => {
+			if (handle.disposed || this.disposed) return;
+			try {
 				this.circuitBreaker.executeSync(() => {
-					let e = a();
-					if (!t(e, o.lastValue)) {
-						let t = r || `watch_${i}`, a;
-						a = typeof e == "object" && e ? `${t}: state changed` : `${t}: ${this.formatValue(o.lastValue)} -> ${this.formatValue(e)}`, this.logger.info(a, {
+					const currentValue = getValue();
+					if (!deepEqual(currentValue, handle.lastValue)) {
+						const changeLabel = label || `watch_${id}`;
+						let message;
+						if (typeof currentValue === "object" && currentValue !== null) message = `${changeLabel}: state changed`;
+						else message = `${changeLabel}: ${this.formatValue(handle.lastValue)} -> ${this.formatValue(currentValue)}`;
+						this.logger.info(message, {
 							tags: ["watch"],
 							state: {
-								[`${t}_prev`]: n(o.lastValue),
-								[`${t}_current`]: n(e)
+								[`${changeLabel}_prev`]: deepClone(handle.lastValue),
+								[`${changeLabel}_current`]: deepClone(currentValue)
 							}
-						}), o.lastValue = n(e);
+						});
+						handle.lastValue = deepClone(currentValue);
 					}
-					o.errorCount = 0;
+					handle.errorCount = 0;
 				});
-			} catch (e) {
-				o.errorCount++, (o.errorCount <= 3 || o.errorCount % 10 == 0) && this.logger.error(`Watch error for ${r || i} (count: ${o.errorCount})`, {
+			} catch (err) {
+				handle.errorCount++;
+				if (handle.errorCount <= 3 || handle.errorCount % 10 === 0) this.logger.error(`Watch error for ${label || id} (count: ${handle.errorCount})`, {
 					tags: ["watch", "error"],
-					state: { error: e instanceof Error ? e.message : String(e) }
-				}), o.errorCount >= 50 && (this.logger.error(`Watch ${r || i} disposed due to repeated errors`, { tags: [
-					"watch",
-					"error",
-					"auto-disposed"
-				] }), this.disposeWatcher(i));
+					state: { error: err instanceof Error ? err.message : String(err) }
+				});
+				if (handle.errorCount >= 50) {
+					this.logger.error(`Watch ${label || id} disposed due to repeated errors`, { tags: [
+						"watch",
+						"error",
+						"auto-disposed"
+					] });
+					this.disposeWatcher(id);
+				}
 			}
 		};
-		return s(), o.intervalId = setInterval(s, this.config.pollingInterval || 250), this.watchers.set(i, o), { dispose: () => this.disposeWatcher(i) };
+		check();
+		handle.intervalId = setInterval(check, this.config.pollingInterval || 250);
+		this.watchers.set(id, handle);
+		return { dispose: () => this.disposeWatcher(id) };
 	}
-	when(e, t, r) {
-		if (this.disposed) throw Error("WatcherEngine has been disposed");
-		let i = this.generateId(), a = typeof e == "function" ? e : () => e, o = {
-			id: i,
-			getValue: a,
-			predicate: t,
-			onTrigger: r,
+	when(source, predicate, onTrigger) {
+		if (this.disposed) throw new Error("WatcherEngine has been disposed");
+		const id = this.generateId();
+		const getValue = typeof source === "function" ? source : () => source;
+		const handler = {
+			id,
+			getValue,
+			predicate,
+			onTrigger,
 			lastValue: void 0,
 			intervalId: null,
 			errorCount: 0,
-			disposed: !1
+			disposed: false
 		};
-		return o.intervalId = setInterval(() => {
-			if (!(o.disposed || this.disposed)) try {
+		const check = () => {
+			if (handler.disposed || this.disposed) return;
+			try {
 				this.circuitBreaker.executeSync(() => {
-					let e = a(), i = o.lastValue === void 0 ? void 0 : n(o.lastValue), s = n(e);
-					t(i, s) && r(s, i), o.lastValue = s, o.errorCount = 0;
+					const currentValue = getValue();
+					const prevClone = handler.lastValue !== void 0 ? deepClone(handler.lastValue) : void 0;
+					const currClone = deepClone(currentValue);
+					if (predicate(prevClone, currClone)) onTrigger(currClone, prevClone);
+					handler.lastValue = currClone;
+					handler.errorCount = 0;
 				});
-			} catch (e) {
-				o.errorCount++, (o.errorCount <= 3 || o.errorCount % 10 == 0) && this.logger.error(`When condition error for ${i} (count: ${o.errorCount})`, {
+			} catch (err) {
+				handler.errorCount++;
+				if (handler.errorCount <= 3 || handler.errorCount % 10 === 0) this.logger.error(`When condition error for ${id} (count: ${handler.errorCount})`, {
 					tags: ["when", "error"],
-					state: { error: e instanceof Error ? e.message : String(e) }
-				}), o.errorCount >= 50 && (this.logger.error(`When handler ${i} disposed due to repeated errors`, { tags: [
-					"when",
-					"error",
-					"auto-disposed"
-				] }), this.disposeWhenHandler(i));
+					state: { error: err instanceof Error ? err.message : String(err) }
+				});
+				if (handler.errorCount >= 50) {
+					this.logger.error(`When handler ${id} disposed due to repeated errors`, { tags: [
+						"when",
+						"error",
+						"auto-disposed"
+					] });
+					this.disposeWhenHandler(id);
+				}
 			}
-		}, this.config.pollingInterval || 250), this.whenHandlers.set(i, o), { dispose: () => this.disposeWhenHandler(i) };
+		};
+		handler.intervalId = setInterval(check, this.config.pollingInterval || 250);
+		this.whenHandlers.set(id, handler);
+		return { dispose: () => this.disposeWhenHandler(id) };
 	}
-	disposeWatcher(e) {
-		let t = this.watchers.get(e);
-		t && (t.disposed = !0, t.intervalId && clearInterval(t.intervalId), this.watchers.delete(e));
+	disposeWatcher(id) {
+		const watcher = this.watchers.get(id);
+		if (watcher) {
+			watcher.disposed = true;
+			if (watcher.intervalId) clearInterval(watcher.intervalId);
+			this.watchers.delete(id);
+		}
 	}
-	disposeWhenHandler(e) {
-		let t = this.whenHandlers.get(e);
-		t && (t.disposed = !0, t.intervalId && clearInterval(t.intervalId), this.whenHandlers.delete(e));
+	disposeWhenHandler(id) {
+		const handler = this.whenHandlers.get(id);
+		if (handler) {
+			handler.disposed = true;
+			if (handler.intervalId) clearInterval(handler.intervalId);
+			this.whenHandlers.delete(id);
+		}
 	}
 	generateId() {
 		return Math.random().toString(36).substring(2, 11);
 	}
-	formatValue(e) {
-		return e === void 0 ? "undefined" : e === null ? "null" : typeof e == "string" ? `"${e}"` : typeof e == "number" || typeof e == "boolean" ? String(e) : Array.isArray(e) ? `Array(${e.length})` : typeof e == "object" ? `Object(${Object.keys(e).length} keys)` : String(e);
+	formatValue(value) {
+		if (value === void 0) return "undefined";
+		if (value === null) return "null";
+		if (typeof value === "string") return `"${value}"`;
+		if (typeof value === "number" || typeof value === "boolean") return String(value);
+		if (Array.isArray(value)) return `Array(${value.length})`;
+		if (typeof value === "object") return `Object(${Object.keys(value).length} keys)`;
+		return String(value);
 	}
+	/**
+	* Get the number of active watchers
+	*/
 	getWatcherCount() {
 		return this.watchers.size + this.whenHandlers.size;
 	}
+	/**
+	* Get circuit breaker state
+	*/
 	getCircuitState() {
 		return this.circuitBreaker.getState();
 	}
+	/**
+	* Dispose all watchers and clean up
+	*/
 	dispose() {
-		this.disposed || (this.disposed = !0, this.watchers.forEach((e) => {
-			e.disposed = !0, e.intervalId && clearInterval(e.intervalId);
-		}), this.whenHandlers.forEach((e) => {
-			e.disposed = !0, e.intervalId && clearInterval(e.intervalId);
-		}), this.watchers.clear(), this.whenHandlers.clear());
+		if (this.disposed) return;
+		this.disposed = true;
+		this.watchers.forEach((watcher) => {
+			watcher.disposed = true;
+			if (watcher.intervalId) clearInterval(watcher.intervalId);
+		});
+		this.whenHandlers.forEach((handler) => {
+			handler.disposed = true;
+			if (handler.intervalId) clearInterval(handler.intervalId);
+		});
+		this.watchers.clear();
+		this.whenHandlers.clear();
 	}
+	/**
+	* Check if the engine has been disposed
+	*/
 	isDisposed() {
 		return this.disposed;
 	}
-}, ie = {
+};
+// src/logger/createLogger.ts
+const BUILTIN_LEVELS$1 = {
 	debug: 0,
 	info: 1,
 	warn: 2,
 	error: 3
-}, N = class e {
+};
+var ScopedLogger = class ScopedLogger {
 	scope;
 	config;
 	bus;
@@ -890,142 +1424,237 @@ var M = class {
 	inheritedCause;
 	inheritedCauseEventId;
 	watcherEngine;
-	disposed = !1;
+	disposed = false;
 	levelSeverities;
-	constructor(e, t, n, r) {
-		if (this.scope = e, this.config = t, this.bus = n, this.lastEventId = r, this.watcherEngine = new M(this, t), this.levelSeverities = { ...ie }, t.customLevels) for (let e of t.customLevels) this.levelSeverities[e.name] = e.severity;
+	constructor(scope, config, bus, lastEventId) {
+		this.scope = scope;
+		this.config = config;
+		this.bus = bus;
+		this.lastEventId = lastEventId;
+		this.watcherEngine = new WatcherEngine(this, config);
+		this.levelSeverities = { ...BUILTIN_LEVELS$1 };
+		if (config.customLevels) for (const level of config.customLevels) this.levelSeverities[level.name] = level.severity;
 	}
-	event(e, t) {
-		this.log("info", e, t);
+	event(message, options) {
+		this.log("info", message, options);
 	}
-	info(e, t) {
-		this.log("info", e, t);
+	info(message, options) {
+		this.log("info", message, options);
 	}
-	warn(e, t) {
-		this.log("warn", e, t);
+	warn(message, options) {
+		this.log("warn", message, options);
 	}
-	error(e, t) {
-		this.log("error", e, t);
+	error(message, options) {
+		this.log("error", message, options);
 	}
-	debug(e, t) {
-		this.log("debug", e, t);
+	debug(message, options) {
+		this.log("debug", message, options);
 	}
-	log(e, t, n) {
+	/**
+	* Log with any level (built-in or custom)
+	*/
+	log(level, message, options) {
 		if (this.disposed) {
 			console.warn(`Attempted to log on disposed logger (scope: ${this.scope})`);
 			return;
 		}
-		e in this.levelSeverities || (console.warn(`Unknown log level: ${e}, defaulting to info`), e = "info");
-		let r = this.config.logLevel || "info", i = this.levelSeverities[r] ?? 1;
-		if ((this.levelSeverities[e] ?? 1) < i) return;
-		let a = j({
-			level: e,
+		if (!(level in this.levelSeverities)) {
+			console.warn(`Unknown log level: ${level}, defaulting to info`);
+			level = "info";
+		}
+		const minLevel = this.config.logLevel || "info";
+		const minSeverity = this.levelSeverities[minLevel] ?? 1;
+		if ((this.levelSeverities[level] ?? 1) < minSeverity) return;
+		const entry = enrichEvent({
+			level,
 			scope: this.scope,
-			message: t,
-			options: n,
+			message,
+			options,
 			inheritedTags: this.inheritedTags,
 			inheritedCause: this.inheritedCause,
 			inheritedCauseEventId: this.inheritedCauseEventId
-		}, this.config, this.lastEventId), o = this.inheritedCauseEventId ? [this.inheritedCauseEventId] : void 0;
-		D(this.scope, a.id, o), this.lastEventId = a.id, this.bus.publish(a);
+		}, this.config, this.lastEventId);
+		const causeEventIds = this.inheritedCauseEventId ? [this.inheritedCauseEventId] : void 0;
+		updateCausalLink(this.scope, entry.id, causeEventIds);
+		this.lastEventId = entry.id;
+		this.bus.publish(entry);
 	}
-	tag(...t) {
-		let n = new e(this.scope, this.config, this.bus, this.lastEventId);
-		return n.inheritedTags = [...this.inheritedTags, ...t], n.inheritedCause = this.inheritedCause, n.inheritedCauseEventId = this.inheritedCauseEventId, n;
+	tag(...tags) {
+		const newLogger = new ScopedLogger(this.scope, this.config, this.bus, this.lastEventId);
+		newLogger.inheritedTags = [...this.inheritedTags, ...tags];
+		newLogger.inheritedCause = this.inheritedCause;
+		newLogger.inheritedCauseEventId = this.inheritedCauseEventId;
+		return newLogger;
 	}
-	causedBy(t) {
-		let n = new e(this.scope, this.config, this.bus, this.lastEventId);
-		return n.inheritedTags = [...this.inheritedTags], typeof t == "string" ? n.inheritedCause = t : (n.inheritedCause = t.message, n.inheritedCauseEventId = t.id), n;
+	causedBy(messageOrEvent) {
+		const newLogger = new ScopedLogger(this.scope, this.config, this.bus, this.lastEventId);
+		newLogger.inheritedTags = [...this.inheritedTags];
+		if (typeof messageOrEvent === "string") newLogger.inheritedCause = messageOrEvent;
+		else {
+			newLogger.inheritedCause = messageOrEvent.message;
+			newLogger.inheritedCauseEventId = messageOrEvent.id;
+		}
+		return newLogger;
 	}
-	watch(e, t) {
-		if (this.disposed) throw Error(`Cannot create watch on disposed logger (scope: ${this.scope})`);
-		return this.watcherEngine.watch(e, t);
+	watch(source, label) {
+		if (this.disposed) throw new Error(`Cannot create watch on disposed logger (scope: ${this.scope})`);
+		return this.watcherEngine.watch(source, label);
 	}
-	when(e, t, n) {
-		if (this.disposed) throw Error(`Cannot create when handler on disposed logger (scope: ${this.scope})`);
-		return this.watcherEngine.when(e, t, n);
+	when(source, predicate, onTrigger) {
+		if (this.disposed) throw new Error(`Cannot create when handler on disposed logger (scope: ${this.scope})`);
+		return this.watcherEngine.when(source, predicate, onTrigger);
 	}
+	/**
+	* Get the number of active watchers on this logger
+	*/
 	getWatcherCount() {
 		return this.watcherEngine.getWatcherCount();
 	}
+	/**
+	* Dispose this logger and all its watchers
+	*/
 	dispose() {
-		this.disposed || (this.disposed = !0, this.watcherEngine.dispose());
+		if (this.disposed) return;
+		this.disposed = true;
+		this.watcherEngine.dispose();
 	}
+	/**
+	* Check if this logger has been disposed
+	*/
 	isDisposed() {
 		return this.disposed;
 	}
-}, P = [
+};
+// src/core/validation.ts
+const VALID_LOG_LEVELS = [
 	"debug",
 	"info",
 	"warn",
 	"error"
 ];
-function F(e) {
-	let t = [], n = [];
-	if (e.enableCallsite !== void 0 && typeof e.enableCallsite != "boolean" && t.push("enableCallsite must be a boolean"), e.enableEnvInfo !== void 0 && typeof e.enableEnvInfo != "boolean" && t.push("enableEnvInfo must be a boolean"), e.enableStateSnapshot !== void 0 && typeof e.enableStateSnapshot != "boolean" && t.push("enableStateSnapshot must be a boolean"), e.enableCausalLinks !== void 0 && typeof e.enableCausalLinks != "boolean" && t.push("enableCausalLinks must be a boolean"), e.stateSelectors !== void 0 && (Array.isArray(e.stateSelectors) ? e.stateSelectors.forEach((e, n) => {
-		typeof e != "function" && t.push(`stateSelectors[${n}] must be a function`);
-	}) : t.push("stateSelectors must be an array")), e.maxBufferSize !== void 0 && (typeof e.maxBufferSize == "number" ? e.maxBufferSize < 1 ? t.push("maxBufferSize must be at least 1") : e.maxBufferSize > 1e5 && n.push("maxBufferSize is very large (>100000), this may cause memory issues") : t.push("maxBufferSize must be a number")), e.logLevel !== void 0 && (P.includes(e.logLevel) || t.push(`logLevel must be one of: ${P.join(", ")}`)), e.appVersion !== void 0 && typeof e.appVersion != "string" && t.push("appVersion must be a string"), e.pollingInterval !== void 0 && (typeof e.pollingInterval == "number" ? e.pollingInterval < 10 ? t.push("pollingInterval must be at least 10ms") : e.pollingInterval < 50 && n.push("pollingInterval is very low (<50ms), this may impact performance") : t.push("pollingInterval must be a number")), e.rateLimiting !== void 0) {
-		if (typeof e.rateLimiting != "object" || e.rateLimiting === null) t.push("rateLimiting must be an object");
+function validateConfig(config) {
+	const errors = [];
+	const warnings = [];
+	if (config.enableCallsite !== void 0 && typeof config.enableCallsite !== "boolean") errors.push("enableCallsite must be a boolean");
+	if (config.enableEnvInfo !== void 0 && typeof config.enableEnvInfo !== "boolean") errors.push("enableEnvInfo must be a boolean");
+	if (config.enableStateSnapshot !== void 0 && typeof config.enableStateSnapshot !== "boolean") errors.push("enableStateSnapshot must be a boolean");
+	if (config.enableCausalLinks !== void 0 && typeof config.enableCausalLinks !== "boolean") errors.push("enableCausalLinks must be a boolean");
+	if (config.stateSelectors !== void 0) {
+		if (!Array.isArray(config.stateSelectors)) errors.push("stateSelectors must be an array");
+		else config.stateSelectors.forEach((selector, index) => {
+			if (typeof selector !== "function") errors.push(`stateSelectors[${index}] must be a function`);
+		});
+	}
+	if (config.maxBufferSize !== void 0) {
+		if (typeof config.maxBufferSize !== "number") errors.push("maxBufferSize must be a number");
+		else if (config.maxBufferSize < 1) errors.push("maxBufferSize must be at least 1");
+		else if (config.maxBufferSize > 1e5) warnings.push("maxBufferSize is very large (>100000), this may cause memory issues");
+	}
+	if (config.logLevel !== void 0) {
+		if (!VALID_LOG_LEVELS.includes(config.logLevel)) errors.push(`logLevel must be one of: ${VALID_LOG_LEVELS.join(", ")}`);
+	}
+	if (config.appVersion !== void 0 && typeof config.appVersion !== "string") errors.push("appVersion must be a string");
+	if (config.pollingInterval !== void 0) {
+		if (typeof config.pollingInterval !== "number") errors.push("pollingInterval must be a number");
+		else if (config.pollingInterval < 10) errors.push("pollingInterval must be at least 10ms");
+		else if (config.pollingInterval < 50) warnings.push("pollingInterval is very low (<50ms), this may impact performance");
+	}
+	if (config.rateLimiting !== void 0) {
+		if (typeof config.rateLimiting !== "object" || config.rateLimiting === null) errors.push("rateLimiting must be an object");
 		else {
-			let n = e.rateLimiting;
-			n.enabled !== void 0 && typeof n.enabled != "boolean" && t.push("rateLimiting.enabled must be a boolean"), n.maxEventsPerSecond !== void 0 && (typeof n.maxEventsPerSecond == "number" ? n.maxEventsPerSecond < 1 && t.push("rateLimiting.maxEventsPerSecond must be at least 1") : t.push("rateLimiting.maxEventsPerSecond must be a number")), n.samplingRate !== void 0 && (typeof n.samplingRate == "number" ? (n.samplingRate < 0 || n.samplingRate > 1) && t.push("rateLimiting.samplingRate must be between 0 and 1") : t.push("rateLimiting.samplingRate must be a number"));
+			const rl = config.rateLimiting;
+			if (rl.enabled !== void 0 && typeof rl.enabled !== "boolean") errors.push("rateLimiting.enabled must be a boolean");
+			if (rl.maxEventsPerSecond !== void 0) {
+				if (typeof rl.maxEventsPerSecond !== "number") errors.push("rateLimiting.maxEventsPerSecond must be a number");
+				else if (rl.maxEventsPerSecond < 1) errors.push("rateLimiting.maxEventsPerSecond must be at least 1");
+			}
+			if (rl.samplingRate !== void 0) {
+				if (typeof rl.samplingRate !== "number") errors.push("rateLimiting.samplingRate must be a number");
+				else if (rl.samplingRate < 0 || rl.samplingRate > 1) errors.push("rateLimiting.samplingRate must be between 0 and 1");
+			}
 		}
 	}
-	if (e.deduplication !== void 0) {
-		if (typeof e.deduplication != "object" || e.deduplication === null) t.push("deduplication must be an object");
+	if (config.deduplication !== void 0) {
+		if (typeof config.deduplication !== "object" || config.deduplication === null) errors.push("deduplication must be an object");
 		else {
-			let n = e.deduplication;
-			if (n.enabled !== void 0 && typeof n.enabled != "boolean" && t.push("deduplication.enabled must be a boolean"), n.windowMs !== void 0 && (typeof n.windowMs == "number" ? n.windowMs < 100 && t.push("deduplication.windowMs must be at least 100ms") : t.push("deduplication.windowMs must be a number")), n.fields !== void 0) {
-				if (!Array.isArray(n.fields)) t.push("deduplication.fields must be an array");
+			const dd = config.deduplication;
+			if (dd.enabled !== void 0 && typeof dd.enabled !== "boolean") errors.push("deduplication.enabled must be a boolean");
+			if (dd.windowMs !== void 0) {
+				if (typeof dd.windowMs !== "number") errors.push("deduplication.windowMs must be a number");
+				else if (dd.windowMs < 100) errors.push("deduplication.windowMs must be at least 100ms");
+			}
+			if (dd.fields !== void 0) {
+				if (!Array.isArray(dd.fields)) errors.push("deduplication.fields must be an array");
 				else {
-					let e = [
+					const validFields = [
 						"message",
 						"scope",
 						"level",
 						"tags",
 						"state"
 					];
-					n.fields.forEach((n, r) => {
-						typeof n == "string" ? e.includes(n) || t.push(`deduplication.fields[${r}] "${n}" is not a valid field. Valid fields: ${e.join(", ")}`) : t.push(`deduplication.fields[${r}] must be a string`);
+					dd.fields.forEach((field, index) => {
+						if (typeof field !== "string") errors.push(`deduplication.fields[${index}] must be a string`);
+						else if (!validFields.includes(field)) errors.push(`deduplication.fields[${index}] "${field}" is not a valid field. Valid fields: ${validFields.join(", ")}`);
 					});
 				}
 			}
 		}
 	}
-	if (e.customLevels !== void 0) {
-		if (!Array.isArray(e.customLevels)) t.push("customLevels must be an array");
+	if (config.customLevels !== void 0) {
+		if (!Array.isArray(config.customLevels)) errors.push("customLevels must be an array");
 		else {
-			let r = /* @__PURE__ */ new Set(), i = ["log", "event"];
-			e.customLevels.forEach((e, a) => {
-				typeof e.name != "string" || e.name.trim() === "" ? t.push(`customLevels[${a}].name must be a non-empty string`) : (r.has(e.name) && t.push(`customLevels[${a}].name "${e.name}" is a duplicate`), r.add(e.name), i.includes(e.name.toLowerCase()) && t.push(`customLevels[${a}].name "${e.name}" is a reserved method name`), P.includes(e.name) && n.push(`customLevels[${a}].name "${e.name}" shadows a built-in level`)), typeof e.severity != "number" && t.push(`customLevels[${a}].severity must be a number`);
+			const seenNames = /* @__PURE__ */ new Set();
+			const reservedNames = ["log", "event"];
+			config.customLevels.forEach((level, index) => {
+				if (typeof level.name !== "string" || level.name.trim() === "") errors.push(`customLevels[${index}].name must be a non-empty string`);
+				else {
+					if (seenNames.has(level.name)) errors.push(`customLevels[${index}].name "${level.name}" is a duplicate`);
+					seenNames.add(level.name);
+					if (reservedNames.includes(level.name.toLowerCase())) errors.push(`customLevels[${index}].name "${level.name}" is a reserved method name`);
+					if (VALID_LOG_LEVELS.includes(level.name)) warnings.push(`customLevels[${index}].name "${level.name}" shadows a built-in level`);
+				}
+				if (typeof level.severity !== "number") errors.push(`customLevels[${index}].severity must be a number`);
 			});
 		}
 	}
 	return {
-		valid: t.length === 0,
-		errors: t,
-		warnings: n
+		valid: errors.length === 0,
+		errors,
+		warnings
 	};
 }
-function ae(e) {
-	let t = F(e);
-	if (!t.valid) throw Error(`Invalid Satori configuration:
-${t.errors.join("\n")}`);
+/**
+* Throws an error if config is invalid
+*/
+function assertValidConfig(config) {
+	const result = validateConfig(config);
+	if (!result.valid) throw new Error(`Invalid Satori configuration:\n${result.errors.join("\n")}`);
 }
 // src/persistence/adapters.ts
-var oe = class {
+/**
+* In-memory persistence adapter (useful for testing)
+*/
+var MemoryAdapter = class {
 	name = "memory";
 	store = [];
 	maxSize;
-	constructor(e = 1e4) {
-		this.maxSize = e;
+	constructor(maxSize = 1e4) {
+		this.maxSize = maxSize;
 	}
-	async write(e) {
-		this.store.push(...e), this.store.length > this.maxSize && (this.store = this.store.slice(-this.maxSize));
+	async write(entries) {
+		this.store.push(...entries);
+		if (this.store.length > this.maxSize) this.store = this.store.slice(-this.maxSize);
 	}
-	async read(e) {
-		let t = [...this.store];
-		return e?.startTime && (t = t.filter((t) => t.timestamp >= e.startTime)), e?.endTime && (t = t.filter((t) => t.timestamp <= e.endTime)), e?.levels?.length && (t = t.filter((t) => e.levels.includes(t.level))), e?.scopes?.length && (t = t.filter((t) => e.scopes.includes(t.scope))), e?.offset && (t = t.slice(e.offset)), e?.limit && (t = t.slice(0, e.limit)), t;
+	async read(options) {
+		let results = [...this.store];
+		if (options?.startTime) results = results.filter((e) => e.timestamp >= options.startTime);
+		if (options?.endTime) results = results.filter((e) => e.timestamp <= options.endTime);
+		if (options?.levels?.length) results = results.filter((e) => options.levels.includes(e.level));
+		if (options?.scopes?.length) results = results.filter((e) => options.scopes.includes(e.scope));
+		if (options?.offset) results = results.slice(options.offset);
+		if (options?.limit) results = results.slice(0, options.limit);
+		return results;
 	}
 	async clear() {
 		this.store = [];
@@ -1034,102 +1663,146 @@ var oe = class {
 	getSize() {
 		return this.store.length;
 	}
-}, se = class {
+};
+/**
+* LocalStorage persistence adapter (browser only)
+*/
+var LocalStorageAdapter = class {
 	name = "localStorage";
 	storageKey;
 	maxSize;
-	constructor(e = "satori_logs", t = 1e3) {
-		this.storageKey = e, this.maxSize = t;
+	constructor(storageKey = "satori_logs", maxSize = 1e3) {
+		this.storageKey = storageKey;
+		this.maxSize = maxSize;
 	}
-	async write(e) {
-		if (typeof localStorage > "u") throw Error("localStorage is not available in this environment");
-		let t = [...await this.read(), ...e].slice(-this.maxSize);
-		localStorage.setItem(this.storageKey, JSON.stringify(t));
+	async write(entries) {
+		if (typeof localStorage === "undefined") throw new Error("localStorage is not available in this environment");
+		const trimmed = [...await this.read(), ...entries].slice(-this.maxSize);
+		localStorage.setItem(this.storageKey, JSON.stringify(trimmed));
 	}
-	async read(e) {
-		if (typeof localStorage > "u") return [];
-		let t = localStorage.getItem(this.storageKey);
-		if (!t) return [];
-		let n;
+	async read(options) {
+		if (typeof localStorage === "undefined") return [];
+		const stored = localStorage.getItem(this.storageKey);
+		if (!stored) return [];
+		let results;
 		try {
-			n = JSON.parse(t);
+			results = JSON.parse(stored);
 		} catch {
 			return [];
 		}
-		return e?.startTime && (n = n.filter((t) => t.timestamp >= e.startTime)), e?.endTime && (n = n.filter((t) => t.timestamp <= e.endTime)), e?.levels?.length && (n = n.filter((t) => e.levels.includes(t.level))), e?.scopes?.length && (n = n.filter((t) => e.scopes.includes(t.scope))), e?.offset && (n = n.slice(e.offset)), e?.limit && (n = n.slice(0, e.limit)), n;
+		if (options?.startTime) results = results.filter((e) => e.timestamp >= options.startTime);
+		if (options?.endTime) results = results.filter((e) => e.timestamp <= options.endTime);
+		if (options?.levels?.length) results = results.filter((e) => options.levels.includes(e.level));
+		if (options?.scopes?.length) results = results.filter((e) => options.scopes.includes(e.scope));
+		if (options?.offset) results = results.slice(options.offset);
+		if (options?.limit) results = results.slice(0, options.limit);
+		return results;
 	}
 	async clear() {
-		typeof localStorage < "u" && localStorage.removeItem(this.storageKey);
+		if (typeof localStorage !== "undefined") localStorage.removeItem(this.storageKey);
 	}
 	async close() {}
-}, ce = class {
+};
+/**
+* IndexedDB persistence adapter (browser only, larger capacity)
+*/
+var IndexedDBAdapter = class {
 	name = "indexedDB";
 	dbName;
 	storeName = "logs";
 	db = null;
 	maxSize;
-	constructor(e = "satori", t = 1e5) {
-		this.dbName = e, this.maxSize = t;
+	constructor(dbName = "satori", maxSize = 1e5) {
+		this.dbName = dbName;
+		this.maxSize = maxSize;
 	}
 	async getDB() {
-		return this.db ? this.db : new Promise((e, t) => {
-			if (typeof indexedDB > "u") {
-				t(/* @__PURE__ */ Error("IndexedDB is not available in this environment"));
+		if (this.db) return this.db;
+		return new Promise((resolve, reject) => {
+			if (typeof indexedDB === "undefined") {
+				reject(/* @__PURE__ */ new Error("IndexedDB is not available in this environment"));
 				return;
 			}
-			let n = indexedDB.open(this.dbName, 1);
-			n.onerror = () => t(n.error), n.onsuccess = () => {
-				this.db = n.result, e(this.db);
-			}, n.onupgradeneeded = () => {
-				let e = n.result;
-				if (!e.objectStoreNames.contains(this.storeName)) {
-					let t = e.createObjectStore(this.storeName, { keyPath: "id" });
-					t.createIndex("timestamp", "timestamp"), t.createIndex("level", "level"), t.createIndex("scope", "scope");
+			const request = indexedDB.open(this.dbName, 1);
+			request.onerror = () => reject(request.error);
+			request.onsuccess = () => {
+				this.db = request.result;
+				resolve(this.db);
+			};
+			request.onupgradeneeded = () => {
+				const db = request.result;
+				if (!db.objectStoreNames.contains(this.storeName)) {
+					const store = db.createObjectStore(this.storeName, { keyPath: "id" });
+					store.createIndex("timestamp", "timestamp");
+					store.createIndex("level", "level");
+					store.createIndex("scope", "scope");
 				}
 			};
 		});
 	}
-	async write(e) {
-		let t = await this.getDB();
-		return new Promise((n, r) => {
-			let i = t.transaction(this.storeName, "readwrite"), a = i.objectStore(this.storeName);
-			for (let t of e) a.put(t);
-			i.oncomplete = () => n(), i.onerror = () => r(i.error);
+	async write(entries) {
+		const db = await this.getDB();
+		return new Promise((resolve, reject) => {
+			const transaction = db.transaction(this.storeName, "readwrite");
+			const store = transaction.objectStore(this.storeName);
+			for (const entry of entries) store.put(entry);
+			transaction.oncomplete = () => resolve();
+			transaction.onerror = () => reject(transaction.error);
 		});
 	}
-	async read(e) {
-		let t = await this.getDB();
-		return new Promise((n, r) => {
-			let i = t.transaction(this.storeName, "readonly").objectStore(this.storeName).index("timestamp"), a = [], o = i.openCursor();
-			o.onsuccess = () => {
-				let t = o.result;
-				if (t) {
-					let n = t.value, r = !0;
-					e?.startTime && n.timestamp < e.startTime && (r = !1), e?.endTime && n.timestamp > e.endTime && (r = !1), e?.levels?.length && !e.levels.includes(n.level) && (r = !1), e?.scopes?.length && !e.scopes.includes(n.scope) && (r = !1), r && a.push(n), t.continue();
+	async read(options) {
+		const db = await this.getDB();
+		return new Promise((resolve, reject) => {
+			const index = db.transaction(this.storeName, "readonly").objectStore(this.storeName).index("timestamp");
+			const results = [];
+			const request = index.openCursor();
+			request.onsuccess = () => {
+				const cursor = request.result;
+				if (cursor) {
+					const entry = cursor.value;
+					let include = true;
+					if (options?.startTime && entry.timestamp < options.startTime) include = false;
+					if (options?.endTime && entry.timestamp > options.endTime) include = false;
+					if (options?.levels?.length && !options.levels.includes(entry.level)) include = false;
+					if (options?.scopes?.length && !options.scopes.includes(entry.scope)) include = false;
+					if (include) results.push(entry);
+					cursor.continue();
 				} else {
-					let t = a;
-					e?.offset && (t = t.slice(e.offset)), e?.limit && (t = t.slice(0, e.limit)), n(t);
+					let finalResults = results;
+					if (options?.offset) finalResults = finalResults.slice(options.offset);
+					if (options?.limit) finalResults = finalResults.slice(0, options.limit);
+					resolve(finalResults);
 				}
-			}, o.onerror = () => r(o.error);
+			};
+			request.onerror = () => reject(request.error);
 		});
 	}
 	async clear() {
-		let e = await this.getDB();
-		return new Promise((t, n) => {
-			let r = e.transaction(this.storeName, "readwrite").objectStore(this.storeName).clear();
-			r.onsuccess = () => t(), r.onerror = () => n(r.error);
+		const db = await this.getDB();
+		return new Promise((resolve, reject) => {
+			const request = db.transaction(this.storeName, "readwrite").objectStore(this.storeName).clear();
+			request.onsuccess = () => resolve();
+			request.onerror = () => reject(request.error);
 		});
 	}
 	async close() {
-		this.db &&= (this.db.close(), null);
+		if (this.db) {
+			this.db.close();
+			this.db = null;
+		}
 	}
-}, le = class {
+};
+/**
+* Console adapter (logs to console, useful for debugging)
+*/
+var ConsoleAdapter = class {
 	name = "console";
 	inMemory = [];
-	async write(e) {
-		for (let t of e) {
-			let e = t.level;
-			(console[e === "debug" ? "log" : e] ?? console.log)(`[${t.scope}] ${t.message}`, t), this.inMemory.push(t);
+	async write(entries) {
+		for (const entry of entries) {
+			const level = entry.level;
+			(console[level === "debug" ? "log" : level] ?? console.log)(`[${entry.scope}] ${entry.message}`, entry);
+			this.inMemory.push(entry);
 		}
 	}
 	async read() {
@@ -1139,201 +1812,275 @@ var oe = class {
 		this.inMemory = [];
 	}
 	async close() {}
-}, I = class {
+};
+/**
+* Persistence manager for batched writes
+*/
+var PersistenceManager = class {
 	buffer = [];
 	flushTimer = null;
 	config;
-	constructor(e) {
-		this.config = e, e.enabled && e.flushInterval && this.startAutoFlush();
+	constructor(config) {
+		this.config = config;
+		if (config.enabled && config.flushInterval) this.startAutoFlush();
 	}
-	add(e) {
-		this.config.enabled && (this.buffer.push(e), this.config.batchSize && this.buffer.length >= this.config.batchSize && this.flush());
+	/**
+	* Add an entry to the persistence buffer
+	*/
+	add(entry) {
+		if (!this.config.enabled) return;
+		this.buffer.push(entry);
+		if (this.config.batchSize && this.buffer.length >= this.config.batchSize) this.flush();
 	}
+	/**
+	* Flush the buffer to the adapter
+	*/
 	async flush() {
 		if (this.buffer.length === 0) return;
-		let e = [...this.buffer];
+		const toFlush = [...this.buffer];
 		this.buffer = [];
 		try {
-			await this.config.adapter.write(e);
-		} catch (t) {
-			throw this.buffer.length < 1e4 && (this.buffer = [...e, ...this.buffer]), t;
+			await this.config.adapter.write(toFlush);
+		} catch (error) {
+			if (this.buffer.length < 1e4) this.buffer = [...toFlush, ...this.buffer];
+			throw error;
 		}
 	}
+	/**
+	* Start auto-flush timer
+	*/
 	startAutoFlush() {
-		this.flushTimer ||= setInterval(() => {
+		if (this.flushTimer) return;
+		this.flushTimer = setInterval(() => {
 			this.flush().catch(console.error);
 		}, this.config.flushInterval);
 	}
+	/**
+	* Stop auto-flush and close adapter
+	*/
 	async close() {
-		this.flushTimer &&= (clearInterval(this.flushTimer), null), await this.flush(), await this.config.adapter.close?.();
+		if (this.flushTimer) {
+			clearInterval(this.flushTimer);
+			this.flushTimer = null;
+		}
+		await this.flush();
+		await this.config.adapter.close?.();
 	}
+	/**
+	* Get buffer size
+	*/
 	getBufferSize() {
 		return this.buffer.length;
 	}
 };
 // src/logger/createSatori.ts
-function L(e = {}) {
-	let t = F(e);
-	if (!t.valid) throw Error(`Invalid Satori configuration:
-${t.errors.join("\n")}`);
-	t.warnings.length > 0 && console.warn("Satori configuration warnings:", t.warnings);
-	let n = {
-		...p,
-		...e,
+function createSatori(config = {}) {
+	const validation = validateConfig(config);
+	if (!validation.valid) throw new Error(`Invalid Satori configuration:\n${validation.errors.join("\n")}`);
+	if (validation.warnings.length > 0) console.warn("Satori configuration warnings:", validation.warnings);
+	const resolvedConfig = {
+		...DEFAULT_CONFIG,
+		...config,
 		rateLimiting: {
-			...p.rateLimiting,
-			...e.rateLimiting
+			...DEFAULT_CONFIG.rateLimiting,
+			...config.rateLimiting
 		},
 		deduplication: {
-			...p.deduplication,
-			...e.deduplication
+			...DEFAULT_CONFIG.deduplication,
+			...config.deduplication
 		},
 		circuitBreaker: {
-			...p.circuitBreaker,
-			...e.circuitBreaker
+			...DEFAULT_CONFIG.circuitBreaker,
+			...config.circuitBreaker
 		}
-	}, r = new m({
-		maxBufferSize: n.maxBufferSize,
-		rateLimiting: n.rateLimiting,
-		deduplication: n.deduplication,
-		circuitBreaker: n.circuitBreaker,
-		enableMetrics: n.enableMetrics
+	};
+	const bus = new SimpleEventBus({
+		maxBufferSize: resolvedConfig.maxBufferSize,
+		rateLimiting: resolvedConfig.rateLimiting,
+		deduplication: resolvedConfig.deduplication,
+		circuitBreaker: resolvedConfig.circuitBreaker,
+		enableMetrics: resolvedConfig.enableMetrics
 	});
-	(typeof process > "u" || process.env.NODE_ENV !== "test") && n.enableConsole !== !1 && typeof console < "u" && r.subscribe((e) => {
-		let t = e.level;
-		(console[t === "debug" ? "log" : t] ?? console.log)(`[${e.scope}] ${e.message}`, e);
+	if (!(typeof process !== "undefined" && process.env?.NODE_ENV === "test") && resolvedConfig.enableConsole !== false && typeof console !== "undefined") bus.subscribe((entry) => {
+		const level = entry.level;
+		(console[level === "debug" ? "log" : level] ?? console.log)(`[${entry.scope}] ${entry.message}`, entry);
 	});
-	let i = new N("root", n, r), a = /* @__PURE__ */ new Map();
-	a.set("root", i);
-	let o = null;
-	n.persistence?.enabled && (o = new I(n.persistence), r.subscribe((e) => {
-		o?.add(e);
-	}));
-	let c = new s(), l = Date.now();
+	const rootLogger = new ScopedLogger("root", resolvedConfig, bus);
+	const loggers = /* @__PURE__ */ new Map();
+	loggers.set("root", rootLogger);
+	let persistenceManager = null;
+	if (resolvedConfig.persistence?.enabled) {
+		persistenceManager = new PersistenceManager(resolvedConfig.persistence);
+		bus.subscribe((entry) => {
+			persistenceManager?.add(entry);
+		});
+	}
+	const metrics = new MetricsCollector();
+	const startTime = Date.now();
 	return {
-		config: n,
-		bus: r,
-		rootLogger: i,
-		createLogger(e) {
-			let t = new N(e, n, r);
-			return a.set(e, t), c.setLoggerCount(a.size), t;
+		config: resolvedConfig,
+		bus,
+		rootLogger,
+		createLogger(scope) {
+			const logger = new ScopedLogger(scope, resolvedConfig, bus);
+			loggers.set(scope, logger);
+			metrics.setLoggerCount(loggers.size);
+			return logger;
 		},
 		getMetrics() {
-			let e = 0;
-			for (let t of a.values()) t.isDisposed() || (e += t.getWatcherCount());
-			return c.setWatcherCount(e), {
-				bus: r.getMetrics(),
-				loggerCount: a.size,
-				watcherCount: e,
-				circuitState: r.getCircuitBreaker().getState(),
-				uptime: Date.now() - l
+			let watcherCount = 0;
+			for (const logger of loggers.values()) if (!logger.isDisposed()) watcherCount += logger.getWatcherCount();
+			metrics.setWatcherCount(watcherCount);
+			return {
+				bus: bus.getMetrics(),
+				loggerCount: loggers.size,
+				watcherCount,
+				circuitState: bus.getCircuitBreaker().getState(),
+				uptime: Date.now() - startTime
 			};
 		},
 		async flush() {
-			o && await o.flush();
+			if (persistenceManager) await persistenceManager.flush();
 		},
 		dispose() {
-			for (let e of a.values()) e.dispose();
-			a.clear();
-			let e = r.getReplayBuffer?.();
-			e && (e.length = 0), r.reset(), o && o.close().catch(console.error);
+			for (const logger of loggers.values()) logger.dispose();
+			loggers.clear();
+			const buffer = bus.getReplayBuffer?.();
+			if (buffer) buffer.length = 0;
+			bus.reset();
+			if (persistenceManager) persistenceManager.close().catch(console.error);
 		}
 	};
 }
 // src/overlay/filters.ts
-var R = {
+const BUILTIN_LEVELS = {
 	debug: 0,
 	info: 1,
 	warn: 2,
 	error: 3
 };
-function z(e, t, n) {
-	if (!t) return e;
-	let r = { ...R };
-	if (n) for (let e of n) r[e.name] = e.severity;
-	let i = r[t] ?? 1;
-	return e.filter((e) => (r[e.level] ?? 1) >= i);
+function filterByLevel(events, minLevel, customLevels) {
+	if (!minLevel) return events;
+	const levels = { ...BUILTIN_LEVELS };
+	if (customLevels) for (const level of customLevels) levels[level.name] = level.severity;
+	const minSeverity = levels[minLevel] ?? 1;
+	return events.filter((event) => (levels[event.level] ?? 1) >= minSeverity);
 }
-function B(e, t) {
-	return t.length === 0 ? e : e.filter((e) => t.includes(e.scope));
+function filterByScopes(events, scopes) {
+	if (scopes.length === 0) return events;
+	return events.filter((event) => scopes.includes(event.scope));
 }
-function V(e, t) {
-	let n = typeof t == "string" ? new RegExp(t) : t;
-	return e.filter((e) => n.test(e.scope));
+function filterByScopePattern(events, pattern) {
+	const regex = typeof pattern === "string" ? new RegExp(pattern) : pattern;
+	return events.filter((event) => regex.test(event.scope));
 }
-function H(e, t) {
-	return t.length === 0 ? e : e.filter((e) => t.some((t) => e.tags.includes(t)));
+function filterByTags(events, tags) {
+	if (tags.length === 0) return events;
+	return events.filter((event) => tags.some((tag) => event.tags.includes(tag)));
 }
-function U(e, t) {
-	return t.length === 0 ? e : e.filter((e) => t.every((t) => e.tags.includes(t)));
+function filterByAllTags(events, tags) {
+	if (tags.length === 0) return events;
+	return events.filter((event) => tags.every((tag) => event.tags.includes(tag)));
 }
-function W(e, t) {
-	if (!t || t.trim() === "") return e;
-	let n = t.toLowerCase();
-	return e.filter((e) => e.message.toLowerCase().includes(n) || e.scope.toLowerCase().includes(n) || e.tags.some((e) => e.toLowerCase().includes(n)));
+function filterByText(events, searchText) {
+	if (!searchText || searchText.trim() === "") return events;
+	const term = searchText.toLowerCase();
+	return events.filter((event) => event.message.toLowerCase().includes(term) || event.scope.toLowerCase().includes(term) || event.tags.some((tag) => tag.toLowerCase().includes(term)));
 }
-function G(e, t) {
-	let n = typeof t == "string" ? new RegExp(t, "i") : t;
-	return e.filter((e) => n.test(e.message) || n.test(e.scope) || e.tags.some((e) => n.test(e)));
+function filterByRegex(events, pattern) {
+	const regex = typeof pattern === "string" ? new RegExp(pattern, "i") : pattern;
+	return events.filter((event) => regex.test(event.message) || regex.test(event.scope) || event.tags.some((tag) => regex.test(tag)));
 }
-function K(e, t, n) {
-	return e.filter((e) => !(t && e.timestamp < t || n && e.timestamp > n));
+function filterByTimeRange(events, startTime, endTime) {
+	return events.filter((event) => {
+		if (startTime && event.timestamp < startTime) return false;
+		if (endTime && event.timestamp > endTime) return false;
+		return true;
+	});
 }
-function q(e, t) {
-	let n = Date.now() - t;
-	return e.filter((e) => e.timestamp >= n);
+function filterByRelativeTime(events, msAgo) {
+	const cutoff = Date.now() - msAgo;
+	return events.filter((event) => event.timestamp >= cutoff);
 }
-function J(e, t) {
-	return e.filter((e) => e.causeEventId === t);
+function filterByCause(events, causeEventId) {
+	return events.filter((event) => event.causeEventId === causeEventId);
 }
-function Y(e) {
-	return e.filter((e) => e.causeEventId !== void 0);
+function filterByHasCause(events) {
+	return events.filter((event) => event.causeEventId !== void 0);
 }
-function X(e, t) {
-	return e.filter((e) => t(e.state));
+function filterByState(events, predicate) {
+	return events.filter((event) => predicate(event.state));
 }
-function Z(e, t) {
-	return e.filter((e) => e.state && t in e.state);
+function filterByStateKey(events, key) {
+	return events.filter((event) => event.state && key in event.state);
 }
-function ue(e, t, n) {
-	return e.filter((e) => e.state && e.state[t] === n);
+function filterByStateValue(events, key, value) {
+	return events.filter((event) => event.state && event.state[key] === value);
 }
-function Q(e, t) {
-	let n = e;
-	"level" in t && t.level && (n = z(n, t.level, t.customLevels)), "scopes" in t && t.scopes && t.scopes.length > 0 && (n = B(n, t.scopes)), "scopePattern" in t && t.scopePattern && (n = V(n, t.scopePattern)), "tags" in t && t.tags && t.tags.length > 0 && (n = H(n, t.tags)), "allTags" in t && t.allTags && t.allTags.length > 0 && (n = U(n, t.allTags)), "text" in t && t.text && (n = W(n, t.text)), "regex" in t && t.regex && (n = G(n, t.regex));
-	let r = t;
-	return (r.startTime || r.endTime) && (n = K(n, r.startTime, r.endTime)), r.relativeTime && (n = q(n, r.relativeTime)), r.causeEventId && (n = J(n, r.causeEventId)), r.hasCause && (n = Y(n)), r.stateKey && (n = Z(n, r.stateKey)), r.statePredicate && (n = X(n, r.statePredicate)), n;
+function applyAllFilters(events, filters) {
+	let filtered = events;
+	if ("level" in filters && filters.level) filtered = filterByLevel(filtered, filters.level, filters.customLevels);
+	if ("scopes" in filters && filters.scopes && filters.scopes.length > 0) filtered = filterByScopes(filtered, filters.scopes);
+	if ("scopePattern" in filters && filters.scopePattern) filtered = filterByScopePattern(filtered, filters.scopePattern);
+	if ("tags" in filters && filters.tags && filters.tags.length > 0) filtered = filterByTags(filtered, filters.tags);
+	if ("allTags" in filters && filters.allTags && filters.allTags.length > 0) filtered = filterByAllTags(filtered, filters.allTags);
+	if ("text" in filters && filters.text) filtered = filterByText(filtered, filters.text);
+	if ("regex" in filters && filters.regex) filtered = filterByRegex(filtered, filters.regex);
+	const opts = filters;
+	if (opts.startTime || opts.endTime) filtered = filterByTimeRange(filtered, opts.startTime, opts.endTime);
+	if (opts.relativeTime) filtered = filterByRelativeTime(filtered, opts.relativeTime);
+	if (opts.causeEventId) filtered = filterByCause(filtered, opts.causeEventId);
+	if (opts.hasCause) filtered = filterByHasCause(filtered);
+	if (opts.stateKey) filtered = filterByStateKey(filtered, opts.stateKey);
+	if (opts.statePredicate) filtered = filterByState(filtered, opts.statePredicate);
+	return filtered;
 }
-function de(e, t) {
-	let n = /* @__PURE__ */ new Map();
-	for (let r of e) {
-		let e = r[t], i = n.get(e) || [];
-		i.push(r), n.set(e, i);
+/**
+* Group events by a specified field
+*/
+function groupBy(events, field) {
+	const groups = /* @__PURE__ */ new Map();
+	for (const event of events) {
+		const key = event[field];
+		const existing = groups.get(key) || [];
+		existing.push(event);
+		groups.set(key, existing);
 	}
-	return n;
+	return groups;
 }
-function fe(e, t) {
-	let n = /* @__PURE__ */ new Map();
-	if (e.length === 0) return n;
-	let r = Math.min(...e.map((e) => e.timestamp));
-	for (let i of e) {
-		let e = Math.floor((i.timestamp - r) / t) * t + r, a = n.get(e) || [];
-		a.push(i), n.set(e, a);
+/**
+* Aggregate events by time buckets
+*/
+function aggregateByTime(events, bucketSizeMs) {
+	const buckets = /* @__PURE__ */ new Map();
+	if (events.length === 0) return buckets;
+	const base = Math.min(...events.map((e) => e.timestamp));
+	for (const event of events) {
+		const bucket = Math.floor((event.timestamp - base) / bucketSizeMs) * bucketSizeMs + base;
+		const existing = buckets.get(bucket) || [];
+		existing.push(event);
+		buckets.set(bucket, existing);
 	}
-	return n;
+	return buckets;
 }
-function pe(e) {
-	let t = {};
-	for (let n of e) t[n.level] = (t[n.level] || 0) + 1;
-	return t;
+/**
+* Get event counts by level
+*/
+function countByLevel(events) {
+	const counts = {};
+	for (const event of events) counts[event.level] = (counts[event.level] || 0) + 1;
+	return counts;
 }
-function me(e) {
-	let t = {};
-	for (let n of e) t[n.scope] = (t[n.scope] || 0) + 1;
-	return t;
+/**
+* Get event counts by scope
+*/
+function countByScope(events) {
+	const counts = {};
+	for (const event of events) counts[event.scope] = (counts[event.scope] || 0) + 1;
+	return counts;
 }
 // src/overlay/state.ts
-var $ = class {
+var OverlayState = class {
 	events = [];
 	selectedEventId;
 	filters = {
@@ -1342,100 +2089,110 @@ var $ = class {
 		tags: [],
 		text: void 0
 	};
-	addEvent(e) {
-		this.events.push(e);
+	addEvent(event) {
+		this.events.push(event);
 	}
 	getAllEvents() {
 		return [...this.events];
 	}
 	getFilteredEvents() {
-		return Q(this.events, this.filters);
+		return applyAllFilters(this.events, this.filters);
 	}
-	selectEvent(e) {
-		this.selectedEventId = e;
+	selectEvent(id) {
+		this.selectedEventId = id;
 	}
 	getSelectedEventId() {
 		return this.selectedEventId;
 	}
 	getSelectedEvent() {
-		if (this.selectedEventId) return this.events.find((e) => e.id === this.selectedEventId);
+		if (!this.selectedEventId) return void 0;
+		return this.events.find((event) => event.id === this.selectedEventId);
 	}
-	getEventById(e) {
-		return this.events.find((t) => t.id === e);
+	getEventById(id) {
+		return this.events.find((event) => event.id === id);
 	}
-	setLevelFilter(e) {
-		this.filters.level = e;
+	setLevelFilter(level) {
+		this.filters.level = level;
 	}
 	getLevelFilter() {
 		return this.filters.level;
 	}
-	setScopeFilter(e) {
-		this.filters.scopes = [...e];
+	setScopeFilter(scopes) {
+		this.filters.scopes = [...scopes];
 	}
 	getScopeFilter() {
 		return [...this.filters.scopes];
 	}
-	setTagFilter(e) {
-		this.filters.tags = [...e];
+	setTagFilter(tags) {
+		this.filters.tags = [...tags];
 	}
 	getTagFilter() {
 		return [...this.filters.tags];
 	}
-	setTextFilter(e) {
-		this.filters.text = e;
+	setTextFilter(text) {
+		this.filters.text = text;
 	}
 	getTextFilter() {
 		return this.filters.text;
 	}
 	clear() {
-		this.events.length = 0, this.selectedEventId = void 0, this.filters = {
+		this.events.length = 0;
+		this.selectedEventId = void 0;
+		this.filters = {
 			level: void 0,
 			scopes: [],
 			tags: [],
 			text: void 0
 		};
 	}
-}, he = class {
+};
+// src/overlay/bridge.ts
+var OverlayBridge = class {
 	eventBus;
-	state = new $();
+	state = new OverlayState();
 	unsubscribe;
-	constructor(e) {
-		this.eventBus = e, this.subscribe();
+	constructor(eventBus) {
+		this.eventBus = eventBus;
+		this.subscribe();
 	}
 	subscribe() {
-		this.unsubscribe = this.eventBus.subscribe((e) => {
-			this.state.addEvent(e);
+		this.unsubscribe = this.eventBus.subscribe((entry) => {
+			this.state.addEvent(entry);
 		});
 	}
 	getFilteredEvents() {
 		return this.state.getFilteredEvents();
 	}
-	setLevelFilter(e) {
-		this.state.setLevelFilter(e);
+	setLevelFilter(level) {
+		this.state.setLevelFilter(level);
 	}
-	setScopeFilter(e) {
-		this.state.setScopeFilter(e);
+	setScopeFilter(scopes) {
+		this.state.setScopeFilter(scopes);
 	}
-	setTagFilter(e) {
-		this.state.setTagFilter(e);
+	setTagFilter(tags) {
+		this.state.setTagFilter(tags);
 	}
-	setTextFilter(e) {
-		this.state.setTextFilter(e);
+	setTextFilter(text) {
+		this.state.setTextFilter(text);
 	}
-	selectEvent(e) {
-		this.state.selectEvent(e);
+	selectEvent(id) {
+		this.state.selectEvent(id);
 	}
 	getSelectedEvent() {
 		return this.state.getSelectedEvent();
 	}
-	getEventById(e) {
-		return this.state.getEventById(e);
+	getEventById(id) {
+		return this.state.getEventById(id);
 	}
 	clearEvents() {
 		this.state.clear();
 	}
 	dispose() {
-		this.unsubscribe &&= (this.unsubscribe(), void 0), this.state.clear();
+		if (this.unsubscribe) {
+			this.unsubscribe();
+			this.unsubscribe = void 0;
+		}
+		this.state.clear();
 	}
 	getState() {
 		return {
@@ -1453,33 +2210,34 @@ var $ = class {
 	}
 };
 // src/bus/middleware.ts
-function ge(e) {
-	let t = {
+function createLevelFilter(minLevel) {
+	const levels = {
 		debug: 0,
 		info: 1,
 		warn: 2,
 		error: 3
-	}, n = t[e];
-	return (e, r) => {
-		(t[e.level] ?? 0) >= n && r();
+	};
+	const minSeverity = levels[minLevel];
+	return (entry, next) => {
+		if ((levels[entry.level] ?? 0) >= minSeverity) next();
 	};
 }
-function _e(e) {
-	return (t, n) => {
-		(e.length === 0 || t.tags.some((t) => e.includes(t))) && n();
+function createTagFilter(allowedTags) {
+	return (entry, next) => {
+		if (allowedTags.length === 0 || entry.tags.some((tag) => allowedTags.includes(tag))) next();
 	};
 }
-function ve(e) {
-	return (t, n) => {
-		(e.length === 0 || e.includes(t.scope)) && n();
+function createScopeFilter(allowedScopes) {
+	return (entry, next) => {
+		if (allowedScopes.length === 0 || allowedScopes.includes(entry.scope)) next();
 	};
 }
-function ye(e) {
-	let t = e.toLowerCase();
-	return (e, n) => {
-		(t === "" || e.message.toLowerCase().includes(t) || e.scope.toLowerCase().includes(t) || e.tags.some((e) => e.toLowerCase().includes(t))) && n();
+function createTextFilter(searchTerm) {
+	const term = searchTerm.toLowerCase();
+	return (entry, next) => {
+		if (term === "" || entry.message.toLowerCase().includes(term) || entry.scope.toLowerCase().includes(term) || entry.tags.some((tag) => tag.toLowerCase().includes(term))) next();
 	};
 }
-export { a as CircuitBreaker, o as CircuitOpenError, le as ConsoleAdapter, f as DEFAULT_CIRCUIT_BREAKER_CONFIG, p as DEFAULT_CONFIG, d as DEFAULT_DEDUP_CONFIG, u as DEFAULT_RATE_LIMIT_CONFIG, i as Deduplicator, ce as IndexedDBAdapter, se as LocalStorageAdapter, oe as MemoryAdapter, s as MetricsCollector, he as OverlayBridge, $ as OverlayState, I as PersistenceManager, e as RateLimiter, N as ScopedLogger, m as SimpleEventBus, M as WatcherEngine, fe as aggregateByTime, Q as applyAllFilters, ae as assertValidConfig, x as captureStateSnapshot, A as causalGraph, O as clearCausalLinks, r as computeHash, pe as countByLevel, me as countByScope, ge as createLevelFilter, L as createSatori, ve as createScopeFilter, re as createStateSelector, _e as createTagFilter, ye as createTextFilter, n as deepClone, t as deepEqual, y as detectPlatform, C as diffSnapshots, v as extractCallsite, U as filterByAllTags, J as filterByCause, Y as filterByHasCause, z as filterByLevel, G as filterByRegex, q as filterByRelativeTime, V as filterByScopePattern, B as filterByScopes, X as filterByState, Z as filterByStateKey, ue as filterByStateValue, H as filterByTags, W as filterByText, K as filterByTimeRange, _ as formatTimestamp, h as generateId, k as getCausalGraph, E as getCausalLink, b as getEnvInfo, l as getGlobalMetrics, de as groupBy, S as mergeSnapshots, g as now, ee as resetGlobalMetrics, D as updateCausalLink, F as validateConfig };
+export { CircuitBreaker, CircuitOpenError, ConsoleAdapter, DEFAULT_CIRCUIT_BREAKER_CONFIG, DEFAULT_CONFIG, DEFAULT_DEDUP_CONFIG, DEFAULT_RATE_LIMIT_CONFIG, Deduplicator, IndexedDBAdapter, LocalStorageAdapter, MemoryAdapter, MetricsCollector, OverlayBridge, OverlayState, PersistenceManager, RateLimiter, ScopedLogger, SimpleEventBus, WatcherEngine, aggregateByTime, applyAllFilters, assertValidConfig, captureStateSnapshot, causalGraph, clearCausalLinks, computeHash, countByLevel, countByScope, createLevelFilter, createSatori, createScopeFilter, createStateSelector, createTagFilter, createTextFilter, deepClone, deepEqual, detectPlatform, diffSnapshots, extractCallsite, filterByAllTags, filterByCause, filterByHasCause, filterByLevel, filterByRegex, filterByRelativeTime, filterByScopePattern, filterByScopes, filterByState, filterByStateKey, filterByStateValue, filterByTags, filterByText, filterByTimeRange, formatTimestamp, generateId, getCausalGraph, getCausalLink, getEnvInfo, getGlobalMetrics, groupBy, mergeSnapshots, now, resetGlobalMetrics, updateCausalLink, validateConfig };
 
 //# sourceMappingURL=satori.mjs.map
