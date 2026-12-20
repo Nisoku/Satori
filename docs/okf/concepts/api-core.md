@@ -7,7 +7,7 @@ path: /api/core/
 updated: 2026-12-20
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-20T08:58:53.170Z"
+  generated_at: "2026-12-20T09:06:08.665Z"
 ---
 ---
 title: "Core API"

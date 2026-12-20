@@ -7,7 +7,7 @@ path: /guide/filtering/
 updated: 2026-12-20
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-20T08:58:53.171Z"
+  generated_at: "2026-12-20T09:06:08.666Z"
 ---
 ---
 title: "Filtering Events"
