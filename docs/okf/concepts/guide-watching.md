@@ -4,10 +4,10 @@ title: "State Watching"
 description: "Automatically track and log state changes"
 source: "https://nisoku.org/Satori/docs/guide/watching/"
 path: /guide/watching/
-updated: 2026-12-19
+updated: 2026-12-20
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-19T00:53:40.182Z"
+  generated_at: "2026-12-20T08:04:30.270Z"
 ---
 ---
 title: "State Watching"
