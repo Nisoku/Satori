@@ -12,6 +12,8 @@
 
 ## Checklist
 
+Run these checks from the repository root:
+
 - [ ] Tests pass (`npm --prefix Build test`)
 - [ ] Lint passes (`npm --prefix Build run lint`)
 - [ ] Typecheck passes (`npm --prefix Build run typecheck`)

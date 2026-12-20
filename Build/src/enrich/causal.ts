@@ -226,7 +226,6 @@ const globalCausalGraph = new CausalGraph();
 
 // Legacy API for backwards compatibility
 const scopeLastEvent = new Map<string, string>();
-let _globalLastEvent: string | undefined;
 
 export function getCausalLink(
   scope: string,
@@ -242,15 +241,13 @@ export function updateCausalLink(
 ): void {
   globalCausalGraph.addEvent(eventId, scope, causeEventIds);
 
-  // Also maintain legacy maps for compatibility
+  // Also maintain the legacy map for compatibility
   scopeLastEvent.set(scope, eventId);
-  _globalLastEvent = eventId;
 }
 
 export function clearCausalLinks(): void {
   globalCausalGraph.clear();
   scopeLastEvent.clear();
-  _globalLastEvent = undefined;
 }
 
 // Export the graph for advanced usage

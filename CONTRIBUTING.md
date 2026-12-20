@@ -11,12 +11,13 @@ Thanks for your interest in contributing!
 
 ## Development from the repository root
 
+Run these commands from the repository root:
+
 ```bash
-cd Build
-npm run dev      # watch mode
-npm test         # run tests
-npm run lint     # check lint
-npm run typecheck  # type-check
+npm --prefix Build run dev         # watch mode
+npm --prefix Build test            # run tests
+npm --prefix Build run lint        # check lint
+npm --prefix Build run typecheck   # type-check
 ```
 
 ## Pull Requests
@@ -28,7 +29,7 @@ npm run typecheck  # type-check
 
 ## Code Style
 
-- ESLint and Prettier are configured. Run `npm run make-pretty` before committing.
+- ESLint and Prettier are configured. From the repository root, run `npm --prefix Build run make-pretty` before committing.
 - Follow the existing patterns in the codebase
 - Avoid adding comments unless necessary for clarity
 
