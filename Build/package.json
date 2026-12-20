@@ -4,20 +4,28 @@
   "description": "Event-centric observability layer for complex apps.",
   "main": "./dist/satori.js",
   "module": "./dist/satori.mjs",
-  "types": "./dist/index.d.ts",
+  "types": "./dist/satori.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/satori.mjs",
-      "require": "./dist/satori.js"
+      "import": {
+        "types": "./dist/satori.d.mts",
+        "default": "./dist/satori.mjs"
+      },
+      "require": {
+        "types": "./dist/satori.d.ts",
+        "default": "./dist/satori.js"
+      }
     }
   },
   "files": [
     "dist"
   ],
+  "engines": {
+    "node": "^22.18.0 || ^24.11.0 || >=26.0.0"
+  },
   "scripts": {
-    "build": "vite build && tsc --emitDeclarationOnly",
-    "dev": "vite build --watch",
+    "build": "tsdown",
+    "dev": "tsdown --watch",
     "typecheck": "tsc --noEmit",
     "make-pretty": "prettier --write 'src/**/*.{ts,tsx,js,jsx,json,css,scss,md,html,cjs}'",
     "lint": "eslint .",
@@ -44,8 +52,8 @@
     "jiti": "^2.7.0",
     "prettier": "^3.8.1",
     "ts-jest": "^29.4.6",
+    "tsdown": "^0.23.11",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.63.0",
-    "vite": "^8.0.16"
+    "typescript-eslint": "^8.63.0"
   }
 }
