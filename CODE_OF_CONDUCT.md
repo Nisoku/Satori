@@ -13,7 +13,13 @@ We pledge to make participation in this project a harassment-free experience for
 
 ## Enforcement
 
-Project maintainers are responsible for clarifying and enforcing standards. Instances of abusive behavior may be reported by contacting the project team.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ff237a79eb5f0ccfc97a802c7470e34fb23ecd6da8900eeda6b3fb2ea309578f -->
+
+Maintainers clarify and enforce these standards. Report abusive behavior privately to [nellowtcs@gmail.com](mailto:nellowtcs@gmail.com).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Attribution
 
