@@ -9,6 +9,6 @@
   },
   "dependencies": {
     "@docmd/core": "^0.10.0",
-    "docmd-search": "^0.1.0-alpha.0"
+    "docmd-search": "^0.2.0"
   }
 }
