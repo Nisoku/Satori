@@ -4,10 +4,10 @@ title: "Advanced Features"
 description: "Circuit breakers, persistence, metrics, and more"
 source: "https://nisoku.org/Satori/docs/guide/advanced/"
 path: /guide/advanced/
-updated: 2026-12-21
+updated: 2026-12-24
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-21T22:14:31.834Z"
+  generated_at: "2026-12-24T19:30:12.904Z"
 ---
 ---
 title: "Advanced Features"

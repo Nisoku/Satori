@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "model": "Xenova/all-MiniLM-L6-v2",
+  "model": "Snowflake/snowflake-arctic-embed-xs",
   "dimensions": 384,
   "status": "complete",
   "totalFiles": 12,
@@ -9,62 +9,62 @@
   "batchCount": 1,
   "files": {
     "api/core.md": {
-      "mtime": 1797891234593.296,
+      "mtime": 1798140568108.1902,
       "size": 6510,
       "batches": []
     },
     "api/filters.md": {
-      "mtime": 1797891234593.3718,
+      "mtime": 1798140568108.2566,
       "size": 3712,
       "batches": []
     },
     "api/index.md": {
-      "mtime": 1797891234593.3718,
+      "mtime": 1798140568108.2566,
       "size": 850,
       "batches": []
     },
     "getting-started/configuration.md": {
-      "mtime": 1797891234593.3718,
+      "mtime": 1798140568108.2566,
       "size": 5347,
       "batches": []
     },
     "getting-started/quickstart.md": {
-      "mtime": 1797891234593.4868,
+      "mtime": 1798140568108.3647,
       "size": 2794,
       "batches": []
     },
     "guide/advanced.md": {
-      "mtime": 1797891234593.4868,
+      "mtime": 1798140568108.3647,
       "size": 5504,
       "batches": []
     },
     "guide/causal.md": {
-      "mtime": 1797891234593.5813,
+      "mtime": 1798140568108.4502,
       "size": 4091,
       "batches": []
     },
     "guide/examples.md": {
-      "mtime": 1797891234593.5813,
+      "mtime": 1798140568108.4502,
       "size": 13848,
       "batches": []
     },
     "guide/filtering.md": {
-      "mtime": 1797891234593.5813,
+      "mtime": 1798140568108.4502,
       "size": 4872,
       "batches": []
     },
     "guide/index.md": {
-      "mtime": 1797891234593.5813,
+      "mtime": 1798140568108.4502,
       "size": 1482,
       "batches": []
     },
     "guide/watching.md": {
-      "mtime": 1797891234593.6035,
+      "mtime": 1798140568108.4502,
       "size": 4100,
       "batches": []
     },
     "index.md": {
-      "mtime": 1797891234593.6035,
+      "mtime": 1798140568108.4502,
       "size": 1916,
       "batches": []
     }

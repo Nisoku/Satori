@@ -4,10 +4,10 @@ title: "Quick Start"
 description: "Get started with Satori in minutes"
 source: "https://nisoku.org/Satori/docs/getting-started/quickstart/"
 path: /getting-started/quickstart/
-updated: 2026-12-21
+updated: 2026-12-24
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-21T22:14:31.834Z"
+  generated_at: "2026-12-24T19:30:12.904Z"
 ---
 ---
 title: "Quick Start"
