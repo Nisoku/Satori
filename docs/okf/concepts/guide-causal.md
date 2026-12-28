@@ -4,10 +4,10 @@ title: "Causal Linking"
 description: "Trace cause-and-effect relationships between events"
 source: "https://nisoku.org/Satori/docs/guide/causal/"
 path: /guide/causal/
-updated: 2026-12-25
+updated: 2026-12-28
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-25T10:57:56.158Z"
+  generated_at: "2026-12-28T22:55:08.161Z"
 ---
 ---
 title: "Causal Linking"

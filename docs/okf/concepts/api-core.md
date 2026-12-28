@@ -4,10 +4,10 @@ title: "Core API"
 description: "Core Satori API reference"
 source: "https://nisoku.org/Satori/docs/api/core/"
 path: /api/core/
-updated: 2026-12-25
+updated: 2026-12-28
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-25T10:57:56.156Z"
+  generated_at: "2026-12-28T22:55:08.160Z"
 ---
 ---
 title: "Core API"
