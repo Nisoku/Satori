@@ -4,10 +4,10 @@ title: Satori
 description: "Observable event logging library for JavaScript and TypeScript"
 source: "https://nisoku.org/Satori/docs/"
 path: /
-updated: 2026-12-30
+updated: 2026-12-31
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-30T04:47:28.657Z"
+  generated_at: "2026-12-31T04:06:26.744Z"
 ---
 ---
 title: "Satori"
