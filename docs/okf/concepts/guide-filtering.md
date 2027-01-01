@@ -4,10 +4,10 @@ title: "Filtering Events"
 description: "Query and filter events by various criteria"
 source: "https://nisoku.org/Satori/docs/guide/filtering/"
 path: /guide/filtering/
-updated: 2026-12-31
+updated: 2027-01-01
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-31T04:06:26.744Z"
+  generated_at: "2027-01-01T10:53:57.494Z"
 ---
 ---
 title: "Filtering Events"

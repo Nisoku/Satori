@@ -4,10 +4,10 @@ title: Guide
 description: "In-depth guides for using Satori effectively"
 source: "https://nisoku.org/Satori/docs/guide/"
 path: /guide/
-updated: 2026-12-31
+updated: 2027-01-01
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-31T04:06:26.744Z"
+  generated_at: "2027-01-01T10:53:57.494Z"
 ---
 ---
 title: "Guide"
